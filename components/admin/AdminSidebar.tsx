@@ -9,13 +9,14 @@ import {
   KeyRound, Bell, Image as ImageIcon, LayoutGrid, FileCheck2,
   LayoutDashboard, ClipboardList, Users,
   BarChart3, Settings, Package, LogOut, ChevronRight,
-  GraduationCap, FileText, ShieldCheck, Phone, ShoppingBag, Store, Quote, CalendarDays } from "lucide-react";
+  GraduationCap, FileText, ShieldCheck, Phone, ShoppingBag, Store, Quote, CalendarDays, CreditCard } from "lucide-react";
 
 const navItems = [
   { label: "Dashboard",       href: "/admin",              icon: LayoutDashboard, exact: true },
   { label: "Pesanan",         href: "/admin/pesanan",      icon: ClipboardList },
   { label: "Cek Turnitin & DrillBit", href: "/admin/cek-manual", icon: FileCheck2 },
   { label: "Pesanan Produk",  href: "/admin/pesanan-produk", icon: ShoppingBag },
+  { label: "Pembayaran",      href: "/admin/pembayaran",   icon: CreditCard },
   { label: "Sesi Bimbingan",  href: "/admin/sesi",         icon: CalendarDays },
   { label: "Notifikasi",      href: "/admin/notifikasi",   icon: Bell },
   { label: "Booking Leads",   href: "/admin/booking-leads",icon: Phone },
