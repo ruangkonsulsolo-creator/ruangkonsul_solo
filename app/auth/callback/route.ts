@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeRedirectPath } from "@/lib/utils/safe-redirect";
 import { ambilStatusProfil, HALAMAN_LENGKAPI } from "@/lib/auth/status-profil";
@@ -21,10 +22,34 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${origin}/login?error=${kode}&alasan=${alasan}`);
   }
 
-  if (code) {
+  // Link "reset password" dari email. Dua bentuk yang mungkin:
+  //  - ?code=...                       (PKCE, template bawaan Supabase)
+  //  - ?token_hash=...&type=recovery   (template email yang diubah di dasbor)
+  // Keduanya langsung diarahkan ke form password baru, bukan ke dashboard/login.
+  const tokenHash = searchParams.get("token_hash");
+  const tipe = searchParams.get("type") as EmailOtpType | null;
+  const pemulihan = tipe === "recovery" || next === HALAMAN_RESET;
+  const gagalPemulihan = () => NextResponse.redirect(`${origin}/lupa-password?error=link_kedaluwarsa`);
+
+  if (tokenHash && tipe) {
     const supabase = createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (error) console.warn("[auth/callback] exchange gagal:", error.message);
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: tipe });
+    if (error) {
+      console.warn("[auth/callback] verifyOtp gagal:", error.message);
+      return pemulihan ? gagalPemulihan() : NextResponse.redirect(`${origin}/login?error=link_kedaluwarsa`);
+    }
+    if (pemulihan) return NextResponse.redirect(`${origin}${HALAMAN_RESET}`);
+    // Konfirmasi email / magic link: lanjut seperti login biasa di bawah.
+  }
+
+  if (code || (tokenHash && tipe)) {
+    const supabase = createClient();
+    let error: { message: string } | null = null;
+    if (code) {
+      ({ error } = await supabase.auth.exchangeCodeForSession(code));
+      if (error) console.warn("[auth/callback] exchange gagal:", error.message);
+      if (pemulihan) return error ? gagalPemulihan() : NextResponse.redirect(`${origin}${HALAMAN_RESET}`);
+    }
 
     if (!error) {
       // Akun baru dari Google: wajib lengkapi pendaftaran dulu.
@@ -64,6 +89,8 @@ export async function GET(request: Request) {
 
   return NextResponse.redirect(`${origin}/login?error=auth_callback_failed`);
 }
+
+const HALAMAN_RESET = "/auth/reset-password";
 
 /** URL home sesuai role */
 function roleHomeUrl(role: string): string {

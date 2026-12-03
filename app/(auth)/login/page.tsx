@@ -40,6 +40,7 @@ export default function LoginPage() {
       dibatalkan: "Masuk dengan Google dibatalkan.",
       provider: "Masuk dengan Google sedang tidak tersedia. Coba lagi atau gunakan email.",
       auth_callback_failed: "Sesi masuk kedaluwarsa. Silakan coba masuk lagi.",
+      link_kedaluwarsa: "Link dari email sudah kedaluwarsa atau sudah dipakai. Silakan masuk atau minta link baru.",
     };
     showToast(`${pesan[kode] ?? "Gagal masuk. Silakan coba lagi."}${alasan ? ` (${alasan})` : ""}`, "error");
     // eslint-disable-next-line react-hooks/exhaustive-deps

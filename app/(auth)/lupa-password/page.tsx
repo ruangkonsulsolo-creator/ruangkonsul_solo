@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -15,13 +15,20 @@ export default function LupaPasswordPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [linkKedaluwarsa, setLinkKedaluwarsa] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("error") === "link_kedaluwarsa") setLinkKedaluwarsa(true);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/reset-password`,
+      // Lewat /auth/callback supaya link berbentuk ?code= maupun ?token_hash=
+      // (template email kustom) sama-sama sampai ke form password baru.
+      redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset-password`,
     });
 
     if (error) {
@@ -40,7 +47,7 @@ export default function LupaPasswordPage() {
           <CardTitle>Email terkirim!</CardTitle>
           <CardDescription>
             Cek inbox <span className="font-medium text-foreground">{email}</span> untuk
-            link reset password.
+            link reset password (cek juga folder Spam). Buka link-nya di browser ini.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -62,6 +69,13 @@ export default function LupaPasswordPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {linkKedaluwarsa && (
+            <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700">
+              Link reset tidak bisa dipakai: sudah kedaluwarsa, sudah pernah dipakai, atau dibuka di browser
+              yang berbeda dari tempat kamu memintanya. Minta link baru di bawah, lalu buka link di email
+              <b> dengan browser yang sama</b>.
+            </p>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
