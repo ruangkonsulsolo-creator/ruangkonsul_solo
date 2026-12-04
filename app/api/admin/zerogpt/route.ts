@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { wajibStaf } from "@/lib/auth/wajib-staf";
 import { cariUserIdZeroGpt, headerAuth, sensor } from "@/lib/periksa/penyedia-zerogpt";
 
@@ -30,6 +31,13 @@ export async function GET() {
     const d = json?.data ?? {};
     const paket = (d.balancePackage ?? {}) as Record<string, unknown>;
     const uid = await cariUserIdZeroGpt();
+    // Pemeriksaan gagal terakhir + alasannya (untuk diagnosis staf).
+    const { data: gagal } = await createAdminClient()
+      .from("pemeriksaan")
+      .select("jenis, jumlah_kata, pesan_galat, dibuat_pada")
+      .eq("status", "gagal")
+      .order("dibuat_pada", { ascending: false })
+      .limit(5);
     return NextResponse.json({
       status_zerogpt: res.status,
       saldo_usd: d.balance ?? null,
@@ -41,6 +49,12 @@ export async function GET() {
       ...(uid.galat ? { catatan: uid.galat } : {}),
       riwayat_terbaru: uid.userId ? undefined : uid.riwayat,
       mystats_disensor: res.ok ? undefined : sensor(json),
+      gagal_terbaru: (gagal ?? []).map((g) => ({
+        waktu: g.dibuat_pada,
+        jenis: g.jenis,
+        kata: g.jumlah_kata,
+        alasan: typeof g.pesan_galat === "string" ? g.pesan_galat.replace(/[A-Za-z0-9_-]{32,}/g, "[disensor]").slice(0, 500) : null,
+      })),
     });
   } catch (e) {
     return NextResponse.json({ error: `Gagal menghubungi ZeroGPT: ${e instanceof Error ? e.message : e}` }, { status: 502 });
