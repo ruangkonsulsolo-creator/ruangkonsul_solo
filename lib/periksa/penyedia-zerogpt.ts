@@ -24,7 +24,8 @@ import { PERINGATAN_AI } from "./types";
  * tanggapannya lain, kita melempar galat berisi potongan tanggapan asli
  * alih-alih diam-diam menghasilkan skor keliru.
  *
- * Teks panjang dipecah per ±45.000 karakter (paket Beginner: 50.000/deteksi),
+ * Teks panjang dipecah agar tiap potongan ≤ 45.000 karakter dan ≤ 4.500 kata
+ * (paket Beginner: 50.000 karakter & 5.000 kata per deteksi),
  * lalu skornya digabung dengan bobot jumlah kata tiap potongan.
  *
  * Catatan: ZeroGPT meminta "IP whitelist" di dasbor. Vercel (paket Hobby)
@@ -40,33 +41,70 @@ import { PERINGATAN_AI } from "./types";
  */
 
 const URL_BAWAAN = "https://api.zerogpt.com/api/detect/detectText";
-// Paket Beginner: 50.000 karakter per deteksi. Sisakan ruang aman.
-const MAKS_KARAKTER = 45_000;
+// Batas paket Beginner per deteksi (myStats → balancePackage): allowedCharacters
+// 50.000 dan allowedWords 5.000. Melewati salah satunya dibalas 403
+// "Please make a purchase before accessing this resource". Sisakan ruang aman.
+const MAKS_KARAKTER = Number(process.env.ZEROGPT_MAKS_KARAKTER) || 45_000;
+const MAKS_KATA = Number(process.env.ZEROGPT_MAKS_KATA) || 4_500;
 
 function hitungKata(s: string) {
   return s.trim() ? s.trim().split(/\s+/).length : 0;
 }
 
-/** Pecah teks per paragraf/kalimat agar tiap potongan ≤ batas karakter. */
-export function pecahTeks(teks: string, maks = MAKS_KARAKTER): string[] {
+/**
+ * Pecah teks per kalimat/paragraf agar tiap potongan ≤ batas karakter DAN
+ * ≤ batas kata. Jumlah potongan dibuat seminimal mungkin dan isinya dibagi
+ * rata (bukan "isi penuh lalu sisa kecil"), supaya skor tiap bagian sebanding.
+ */
+export function pecahTeks(teks: string, maksKar = MAKS_KARAKTER, maksKata = MAKS_KATA): string[] {
   const bersih = teks.trim();
-  if (bersih.length <= maks) return [bersih];
-  const satuan = bersih.split(/(?<=[.!?…])\s+|\n{2,}/);
-  const hasil: string[] = [];
-  let kini = "";
-  for (const s of satuan) {
-    // Satu "kalimat" yang terlalu panjang (mis. tanpa titik): potong paksa.
-    const potong = s.length > maks ? s.match(new RegExp(`[\\s\\S]{1,${maks}}`, "g")) ?? [s] : [s];
-    for (const p of potong) {
-      if ((kini + " " + p).trim().length > maks && kini) {
-        hasil.push(kini.trim());
-        kini = p;
-      } else {
-        kini = kini ? `${kini} ${p}` : p;
-      }
+  const totalKata = hitungKata(bersih);
+  if (bersih.length <= maksKar && totalKata <= maksKata) return [bersih];
+
+  // Satuan = kalimat; kalimat yang sendirian melebihi batas dipotong per kata.
+  const satuan: string[] = [];
+  for (const k of bersih.split(/(?<=[.!?…])\s+|\n{2,}/).map((x) => x.trim()).filter(Boolean)) {
+    if (k.length <= maksKar && hitungKata(k) <= maksKata) {
+      satuan.push(k);
+      continue;
     }
+    let buf: string[] = [];
+    let panjang = 0;
+    for (const w of k.split(/\s+/)) {
+      if (buf.length && (buf.length + 1 > maksKata || panjang + w.length + 1 > maksKar)) {
+        satuan.push(buf.join(" "));
+        buf = [];
+        panjang = 0;
+      }
+      buf.push(w);
+      panjang += w.length + 1;
+    }
+    if (buf.length) satuan.push(buf.join(" "));
   }
-  if (kini.trim()) hasil.push(kini.trim());
+
+  const n = Math.max(Math.ceil(bersih.length / maksKar), Math.ceil(totalKata / maksKata));
+  const targetKar = Math.ceil(bersih.length / n);
+  const targetKata = Math.ceil(totalKata / n);
+
+  const hasil: string[] = [];
+  let kini: string[] = [];
+  let kar = 0;
+  let kata = 0;
+  for (const u of satuan) {
+    const uk = hitungKata(u);
+    const lewatBatas = kar + u.length + 1 > maksKar || kata + uk > maksKata;
+    const capaiTarget = kar >= targetKar || kata >= targetKata;
+    if (kini.length && (lewatBatas || capaiTarget)) {
+      hasil.push(kini.join(" "));
+      kini = [];
+      kar = 0;
+      kata = 0;
+    }
+    kini.push(u);
+    kar += u.length + 1;
+    kata += uk;
+  }
+  if (kini.length) hasil.push(kini.join(" "));
   return hasil;
 }
 
@@ -136,7 +174,14 @@ async function satuPermintaan(teks: string, kunci: string): Promise<Potongan> {
     }
     throw new Error(`ZeroGPT menolak permintaan (${res.status}). ${badan.slice(0, 200)}`);
   }
-  return petakanPotonganZeroGpt(await res.json(), hitungKata(teks));
+  const json = (await res.json()) as { success?: unknown; message?: unknown };
+  if (json?.success === false && typeof json.message === "string" && /make a purchase/i.test(json.message)) {
+    throw new Error(
+      `ZeroGPT menolak potongan ${hitungKata(teks)} kata / ${teks.length} karakter: melebihi batas paket per deteksi ` +
+        `atau paket API tidak aktif (${json.message}). Atur ZEROGPT_MAKS_KATA / ZEROGPT_MAKS_KARAKTER bila paketnya berbeda.`
+    );
+  }
+  return petakanPotonganZeroGpt(json, hitungKata(teks));
 }
 
 export async function periksaAIZeroGpt(teks: string): Promise<HasilAI> {
