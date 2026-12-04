@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  * akun (dicari otomatis dari riwayat deteksi) untuk laporan PDF resmi.
  * Semua nilai rahasia (apiKey, token, …) DISENSOR sebelum ditampilkan.
  */
-export async function GET() {
+export async function GET(request: Request) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Masuk dulu." }, { status: 401 });
@@ -31,6 +31,30 @@ export async function GET() {
     const d = json?.data ?? {};
     const paket = (d.balancePackage ?? {}) as Record<string, unknown>;
     const uid = await cariUserIdZeroGpt();
+    // ?uji=1 → satu deteksi kecil (±60 kata, biaya ±$0,003) untuk memastikan
+    // akun boleh memakai detectText; ?uji=panjang → 40.000 karakter (±$0,3)
+    // untuk menguji batas panjang per deteksi.
+    const mode = new URL(request.url).searchParams.get("uji");
+    let uji: unknown;
+    if (mode === "1" || mode === "panjang") {
+      const kalimat = "Penelitian ini membahas pengaruh kualitas layanan terhadap kepuasan pelanggan pada platform belanja daring di Indonesia. ";
+      const teks = mode === "panjang" ? kalimat.repeat(Math.ceil(40_000 / kalimat.length)).slice(0, 40_000) : kalimat.repeat(5);
+      const r = await fetch(process.env.ZEROGPT_API_URL || `${dasar}/api/detect/detectText`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...headerAuth(kunci) },
+        body: JSON.stringify({ input_text: teks }),
+        signal: AbortSignal.timeout(60_000),
+      });
+      const j = (await r.json().catch(() => null)) as { success?: unknown; code?: unknown; message?: unknown; data?: Record<string, unknown> | null } | null;
+      uji = {
+        karakter: teks.length,
+        http: r.status,
+        success: j?.success,
+        code: j?.code,
+        message: j?.message,
+        fakePercentage: j?.data?.fakePercentage ?? null,
+      };
+    }
     // Pemeriksaan gagal terakhir + alasannya (untuk diagnosis staf).
     const { data: gagal } = await createAdminClient()
       .from("pemeriksaan")
@@ -48,7 +72,8 @@ export async function GET() {
       sumber_user_id: process.env.ZEROGPT_USER_ID ? "env ZEROGPT_USER_ID" : "otomatis dari riwayat deteksi",
       ...(uid.galat ? { catatan: uid.galat } : {}),
       riwayat_terbaru: uid.userId ? undefined : uid.riwayat,
-      mystats_disensor: res.ok ? undefined : sensor(json),
+      mystats_disensor: sensor(json),
+      ...(uji ? { uji } : {}),
       gagal_terbaru: (gagal ?? []).map((g) => ({
         waktu: g.dibuat_pada,
         jenis: g.jenis,
