@@ -46,9 +46,26 @@ function bersihkan(s: string): string {
   return (pagar ? pagar[1] : t).trim();
 }
 
-/** Pengaturan parafrase lengkap? Tanpa ini layanan tidak ditawarkan/ditagih. */
+const URL_BAWAAN = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+const MODEL_BAWAAN = "gemini-2.5-flash-lite";
+
+/**
+ * Cukup satu kunci: PARAFRASE_API_KEY (atau GEMINI_API_KEY). URL dan model
+ * memakai Gemini bila tidak disetel.
+ */
+export function konfigParafrase(): { url: string; kunci: string; model: string } | null {
+  const kunci = process.env.PARAFRASE_API_KEY || process.env.GEMINI_API_KEY || "";
+  if (!kunci) return null;
+  return {
+    url: process.env.PARAFRASE_API_URL || URL_BAWAAN,
+    kunci,
+    model: process.env.PARAFRASE_MODEL || MODEL_BAWAAN,
+  };
+}
+
+/** Pengaturan parafrase lengkap? Tanpa ini layanan tidak bisa dibayar/ditagih. */
 export function parafraseSiap(): boolean {
-  return !!(process.env.PARAFRASE_API_URL && process.env.PARAFRASE_API_KEY && process.env.PARAFRASE_MODEL);
+  return konfigParafrase() !== null;
 }
 
 // Naskah panjang dipecah per kelompok paragraf: satu permintaan raksasa rawan
@@ -101,7 +118,7 @@ export function bagiParagraf(teks: string, maks = KATA_PER_BAGIAN): string[] {
 
 export async function parafraseLlm(teks: string): Promise<HasilParafrase> {
   if (!parafraseSiap()) {
-    throw new Error("PARAFRASE_API_URL, PARAFRASE_API_KEY, atau PARAFRASE_MODEL belum disetel.");
+    throw new Error("PARAFRASE_API_KEY belum disetel.");
   }
   const bagian = bagiParagraf(teks);
   const keluar: string[] = new Array(bagian.length);
@@ -117,9 +134,7 @@ export async function parafraseLlm(teks: string): Promise<HasilParafrase> {
 }
 
 async function parafraseSatu(teks: string): Promise<string> {
-  const url = process.env.PARAFRASE_API_URL!;
-  const kunci = process.env.PARAFRASE_API_KEY!;
-  const model = process.env.PARAFRASE_MODEL!;
+  const { url, kunci, model } = konfigParafrase()!;
 
   const res = await fetch(url, {
     method: "POST",

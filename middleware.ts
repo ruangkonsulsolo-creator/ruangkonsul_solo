@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { guardFor, homeForRole, type DbRole } from "@/lib/auth/roles";
 import { ambilStatusProfil, HALAMAN_LENGKAPI } from "@/lib/auth/status-profil";
+import { COOKIE_ADMIN, gerbangAktif, tokenAdminSah } from "@/lib/auth/gerbang-admin";
 
 /**
  * Guard route berbasis role.
@@ -33,6 +34,16 @@ export async function middleware(request: NextRequest) {
 
   if (pathname === "/dashboard/dashboard") {
     return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
+  // API admin: role tetap dicek di tiap rute + RLS; di sini wajib kode akses admin.
+  if (pathname.startsWith("/api/admin")) {
+    if (!gerbangAktif()) return NextResponse.next();
+    const uid = await uidDariCookie(request);
+    if (!uid || !(await tokenAdminSah(request.cookies.get(COOKIE_ADMIN)?.value, uid))) {
+      return NextResponse.json({ error: "Verifikasi kode akses admin diperlukan." }, { status: 401 });
+    }
+    return NextResponse.next();
   }
 
   const guard = guardFor(pathname);
@@ -98,9 +109,31 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(homeForRole(role), request.url));
   }
 
+  // Panel admin: selain role, wajib lolos kode akses admin (cookie bertanda tangan).
+  if (pathname.startsWith("/admin") && gerbangAktif()) {
+    const sah = await tokenAdminSah(request.cookies.get(COOKIE_ADMIN)?.value, user.id);
+    if (!sah) {
+      const url = new URL("/login", request.url);
+      url.searchParams.set("sebagai", "admin");
+      url.searchParams.set("next", pathname);
+      return NextResponse.redirect(url);
+    }
+  }
+
   return supabaseResponse;
 }
 
+/** User id dari sesi Supabase (diverifikasi ke server Auth), untuk rute API. */
+async function uidDariCookie(request: NextRequest): Promise<string | null> {
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { cookies: { getAll: () => request.cookies.getAll(), setAll: () => {} } }
+  );
+  const { data: { user } } = await supabase.auth.getUser();
+  return user && !user.is_anonymous ? user.id : null;
+}
+
 export const config = {
-  matcher: ["/", "/dashboard/:path*", "/admin/:path*", "/mentor/:path*"],
+  matcher: ["/", "/dashboard/:path*", "/admin/:path*", "/mentor/:path*", "/api/admin/:path*"],
 };

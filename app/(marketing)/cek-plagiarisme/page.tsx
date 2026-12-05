@@ -44,6 +44,7 @@ export default async function CekPlagiarismePage({ searchParams }: { searchParam
             aktif={tarif.aktif}
             manual={tarif.manual}
             minimum={tarif.minimum}
+            parafraseSiap={tarif.parafraseSiap}
             awalRiwayat={searchParams.tab === "riwayat"}
           />
         </div>

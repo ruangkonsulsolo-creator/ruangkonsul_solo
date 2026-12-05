@@ -20,6 +20,8 @@ export type StatusPeriksa = {
   manual: TarifManual;
   /** Biaya minimum per pemeriksaan instan. */
   minimum: Record<JenisPeriksa, number>;
+  /** Kunci model bahasa untuk parafrase sudah disetel? */
+  parafraseSiap: boolean;
 };
 
 /**
@@ -38,8 +40,7 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
   const minimum: Record<JenisPeriksa, number> = { kemiripan: 0, ai: 0, parafrase: 0 };
   try {
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      if (!parafraseSiap()) aktif.parafrase = false;
-      return { tarif, aktif, manual, minimum };
+      return { tarif, aktif, manual, minimum, parafraseSiap: parafraseSiap() };
     }
     const { data } = await createAdminClient()
       .from("services")
@@ -68,7 +69,7 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
   } catch (err) {
     console.warn("[periksa] tarif dari DB gagal dibaca, pakai bawaan:", err);
   }
-  // Parafrase butuh kunci model bahasa; tanpa itu jangan ditawarkan (apalagi ditagih).
-  if (!parafraseSiap()) aktif.parafrase = false;
-  return { tarif, aktif, manual, minimum };
+  // Tab parafrase tetap tampil; tanpa kunci model bahasa tombol bayarnya
+  // dinonaktifkan (dan /api/periksa menolak dengan 503 tanpa memotong saldo).
+  return { tarif, aktif, manual, minimum, parafraseSiap: parafraseSiap() };
 }

@@ -11,7 +11,7 @@ import {
 import {
   hitungBiaya,
   hitungKata,
-  MAKS_KATA,
+  maksKata,
   MIN_KATA,
   TARIF,
   type HasilPeriksa,
@@ -30,6 +30,7 @@ import { RiwayatPeriksa } from "@/components/periksa/RiwayatPeriksa";
 import { bersihkanKodeSitasi } from "@/lib/periksa/bersihkan";
 import { StatusPesanan } from "@/components/periksa/StatusPesanan";
 import { AjakSimpanWa } from "@/components/periksa/AjakSimpanWa";
+import { FormRefund } from "@/components/periksa/FormRefund";
 
 const rupiah = (n: number) => formatRupiah(n);
 const angka = (n: number) => n.toLocaleString("id-ID");
@@ -80,7 +81,10 @@ export function KotakPeriksa({
   manual = { kecil: 15000, besar: 20000, aktif: false, drillbit: 10000, drillbitAktif: false },
   minimum = { kemiripan: 0, ai: 0, parafrase: 0 },
   awalRiwayat = false,
+  parafraseSiap = true,
 }: {
+  /** Kunci model bahasa parafrase sudah disetel di server? */
+  parafraseSiap?: boolean;
   /** Buka sub tab Riwayat Pesanan lebih dulu (?tab=riwayat). */
   awalRiwayat?: boolean;
   /** Tarif per 1.000 kata dari Admin > Tarif Pemeriksaan. */
@@ -109,6 +113,8 @@ export function KotakPeriksa({
   const [tempel, setTempel] = useState(false);
   const [memproses, setMemproses] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
+  /** Pemeriksaan gagal yang biayanya bisa dicairkan ke rekening. */
+  const [refund, setRefund] = useState<{ id: string; biaya: number } | null>(null);
   const [aksi, setAksi] = useState<string | null>(null);
   const [kurang, setKurang] = useState<number>(0);
   const [hasil, setHasil] = useState<HasilPeriksa | null>(null);
@@ -149,10 +155,11 @@ export function KotakPeriksa({
   const total = instan ? biayaInstan : totalManual;
 
   const terlaluPendek = jumlahKata > 0 && jumlahKata < MIN_KATA;
-  const terlaluPanjang = instan && jumlahKata > MAKS_KATA;
+  const terlaluPanjang = instan && jumlahKata > maksKata(jenis);
   const waValid = wa.replace(/\D/g, "").length >= 9;
+  const parafraseMati = tab === "parafrase" && !parafraseSiap;
   const siap = instan
-    ? jumlahKata >= MIN_KATA && !terlaluPanjang && !memproses && !membaca && !tunggu
+    ? !parafraseMati && jumlahKata >= MIN_KATA && !terlaluPanjang && !memproses && !membaca && !tunggu
     : daftar.length > 0 && waValid && !memproses && !adaMembaca;
 
   const adaPanel = memproses || !!tunggu || !!galat || !!hasil || !!pesananManual;
@@ -393,6 +400,7 @@ export function KotakPeriksa({
         } else {
           setAksi(json.action ?? null);
           setKurang(kr);
+          setRefund(json.action === "refund" && json.pemeriksaan_id ? { id: json.pemeriksaan_id, biaya: Number(json.biaya ?? 0) } : null);
           throw new Error(json.error ?? "Pemeriksaan gagal.");
         }
       } else {
@@ -574,7 +582,7 @@ export function KotakPeriksa({
     } else {
       baris.push(`Tiap 1.000 kata ${rupiah(t)} (dibulatkan ke atas).`);
     }
-    baris.push(`Minimal ${angka(MIN_KATA)} kata, maksimal ${angka(MAKS_KATA)} kata sekali cek.`);
+    baris.push(`Minimal ${angka(MIN_KATA)} kata, maksimal ${angka(maksKata(j))} kata sekali cek.`);
     return baris;
   }
 
@@ -607,7 +615,7 @@ export function KotakPeriksa({
       deskripsi:
         `Deteksi indikasi tulisan buatan AI pada skripsi, tugas, atau artikel${pAI ? ` memakai ${pAI.nama}` : ""}. ` +
         "Hasilnya berupa persentase, kalimat yang ditandai, dan laporan PDF yang bisa diunduh.",
-      chips: [`${rupiah(tarif.ai)} / 1.000 kata`, "Hasil instan", "Laporan PDF"],
+      chips: [`${rupiah(tarif.ai)} / 1.000 kata`, `Maks. ${angka(maksKata("ai"))} kata`, "Hasil instan", "Laporan PDF"],
       rumus: rumusInstan("ai"),
       badge: "Hasil instan",
       tombol: "Bayar Cek AI (QRIS)",
@@ -708,6 +716,11 @@ export function KotakPeriksa({
             </span>
           ))}
         </div>
+        {parafraseMati && (
+          <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+            Jasa Parafrase sedang disiapkan dan belum bisa dipesan. Coba lagi nanti atau hubungi admin lewat WhatsApp.
+          </p>
+        )}
       </div>
 
       {/* ── Dua kolom ── */}
@@ -856,7 +869,7 @@ export function KotakPeriksa({
               <p className="mt-3 text-sm font-semibold text-amber-700">
                 {terlaluPendek
                   ? `Naskah terlalu pendek: minimal ${angka(MIN_KATA)} kata (sekarang ${angka(jumlahKata)}).`
-                  : `Naskah terlalu panjang: maksimal ${angka(MAKS_KATA)} kata sekali cek. Pecah per bab.`}
+                  : `Naskah terlalu panjang: maksimal ${angka(maksKata(jenis))} kata sekali cek (sekarang ${angka(jumlahKata)}). Pecah per bab.`}
               </p>
             )}
 
@@ -1004,7 +1017,7 @@ export function KotakPeriksa({
             />
           ) : galat ? (
             <div className="rounded-3xl border border-slate-200 bg-white p-6">
-              <PanelGalat pesan={galat} aksi={aksi} kurang={kurang} onBayar={() => void kirim(true)} />
+              <PanelGalat pesan={galat} aksi={aksi} kurang={kurang} onBayar={() => void kirim(true)} refund={refund} wa={wa} />
             </div>
           ) : pesananManual ? (
             <StatusPesanan
@@ -1174,10 +1187,28 @@ function bacaTertunda(): Tertunda | null {
   }
 }
 
-function PanelGalat({ pesan, aksi, kurang = 0, onBayar }: { pesan: string; aksi: string | null; kurang?: number; onBayar?: () => void }) {
+function PanelGalat({
+  pesan, aksi, kurang = 0, onBayar, refund = null, wa = "",
+}: {
+  pesan: string; aksi: string | null; kurang?: number; onBayar?: () => void;
+  refund?: { id: string; biaya: number } | null; wa?: string;
+}) {
+  const [bukaRefund, setBukaRefund] = useState(false);
   return (
     <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
       <p className="text-sm font-medium text-red-800">{pesan}</p>
+      {aksi === "refund" && refund && refund.biaya > 0 && (
+        bukaRefund ? (
+          <div className="mt-3">
+            <FormRefund pemeriksaanId={refund.id} jumlah={refund.biaya} waAwal={wa} onTutup={() => setBukaRefund(false)} />
+          </div>
+        ) : (
+          <button type="button" onClick={() => setBukaRefund(true)}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-white px-4 py-2 text-sm font-bold text-red-800 hover:bg-red-100">
+            Refund {formatRupiah(refund.biaya)} ke rekening / e-wallet
+          </button>
+        )
+      )}
       {aksi === "login" && (
         <Link href="/login" className="mt-1 inline-block text-sm font-bold text-red-900 underline">
           Masuk dulu

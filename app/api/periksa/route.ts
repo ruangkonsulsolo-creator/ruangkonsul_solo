@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   hitungBiaya,
   hitungKata,
-  MAKS_KATA,
+  maksKata,
   MIN_KATA,
   type HasilPeriksa,
 } from "@/lib/periksa/types";
@@ -63,11 +63,11 @@ export async function POST(request: NextRequest) {
       { status: 422 }
     );
   }
-  if (jumlahKata > MAKS_KATA) {
+  if (jumlahKata > maksKata(jenis)) {
     return NextResponse.json(
       {
         error:
-          `Teks melebihi ${MAKS_KATA.toLocaleString("id-ID")} kata. ` +
+          `Teks melebihi ${maksKata(jenis).toLocaleString("id-ID")} kata. Tidak ada biaya yang dipotong. ` +
           `Kirim per bab supaya hasilnya lebih mudah ditindaklanjuti.`,
       },
       { status: 422 }
@@ -212,9 +212,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "Pemeriksaan gagal di sisi penyedia. Saldomu sudah dikembalikan " +
-          "sepenuhnya — tidak ada yang terpotong." +
+          "Pemeriksaan gagal di sisi penyedia. Biayanya sudah dikembalikan ke saldomu — bisa dipakai cek ulang, " +
+          "atau ajukan refund ke rekening / e-wallet." +
           (staf === true ? ` [Admin: ${pesan.slice(0, 300)}]` : ""),
+        action: biaya > 0 ? "refund" : null,
+        pemeriksaan_id: idPemeriksaan,
+        biaya,
       },
       { status: 502 }
     );

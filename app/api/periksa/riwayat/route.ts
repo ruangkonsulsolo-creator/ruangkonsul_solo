@@ -13,6 +13,10 @@ export type ItemRiwayat = {
   tahap: "menunggu" | "diproses" | "selesai" | "batal" | "gagal";
   skor: number | null;
   href: string | null;
+  /** Biaya pemeriksaan instan (untuk refund bila gagal). */
+  biaya?: number | null;
+  /** Status permintaan refund ke rekening, bila pernah diajukan. */
+  refund?: { status: "menunggu" | "selesai" | "ditolak"; catatan: string | null } | null;
 };
 
 const TAHAP_ORDER: Record<string, ItemRiwayat["tahap"]> = {
@@ -33,10 +37,10 @@ export async function GET() {
   const user = await getUserTermasukTamu(supabase);
   if (!user) return NextResponse.json({ data: { item: [], sesi: false, tamu: true } });
 
-  const [instan, manual] = await Promise.all([
+  const [instan, manual, refunds] = await Promise.all([
     supabase
       .from("pemeriksaan")
-      .select("id, jenis, status, jumlah_kata, cuplikan, hasil, dibuat_pada")
+      .select("id, jenis, status, jumlah_kata, biaya_idr, cuplikan, hasil, dibuat_pada")
       .eq("user_id", user.id)
       .order("dibuat_pada", { ascending: false })
       .limit(40),
@@ -47,7 +51,16 @@ export async function GET() {
       .not("mesin_laporan", "is", null)
       .order("created_at", { ascending: false })
       .limit(40),
+    // Tabel ada setelah migration 051; sebelum itu kosong saja.
+    supabase
+      .from("permintaan_refund")
+      .select("pemeriksaan_id, status, catatan_admin")
+      .eq("user_id", user.id)
+      .limit(100),
   ]);
+  const petaRefund = new Map(
+    (refunds.data ?? []).map((r) => [r.pemeriksaan_id as string, { status: r.status, catatan: r.catatan_admin ?? null }])
+  );
 
   const item: ItemRiwayat[] = [];
 
@@ -70,6 +83,8 @@ export async function GET() {
       tahap,
       skor: typeof skor === "number" ? Math.round(skor) : null,
       href: tahap === "selesai" ? `/cek-plagiarisme/hasil/${r.id}` : null,
+      biaya: Number(r.biaya_idr ?? 0),
+      refund: (petaRefund.get(r.id) as ItemRiwayat["refund"]) ?? null,
     });
   }
 

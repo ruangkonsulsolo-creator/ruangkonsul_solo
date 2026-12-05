@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Clock, FileSearch, History, Info, Loader2, RefreshCw } from "lucide-react";
 import type { ItemRiwayat } from "@/app/api/periksa/riwayat/route";
+import { FormRefund } from "@/components/periksa/FormRefund";
 
 const LABEL_JENIS: Record<ItemRiwayat["jenis"], string> = {
   ai: "Cek AI",
@@ -26,7 +27,7 @@ const STATUS: Record<ItemRiwayat["tahap"], { label: string; kelas: string }> = {
   diproses: { label: "Diproses", kelas: "bg-blue-50 text-blue-800" },
   selesai: { label: "Selesai", kelas: "bg-emerald-50 text-emerald-800" },
   batal: { label: "Dibatalkan", kelas: "bg-slate-100 text-slate-600" },
-  gagal: { label: "Gagal · saldo dikembalikan", kelas: "bg-red-50 text-red-700" },
+  gagal: { label: "Gagal · biaya kembali ke saldo", kelas: "bg-red-50 text-red-700" },
 };
 
 function waktuWIB(iso: string) {
@@ -55,6 +56,7 @@ export function RiwayatPeriksa({
   const [data, setData] = useState<{ item: ItemRiwayat[]; sesi: boolean; tamu: boolean } | null>(null);
   const [galat, setGalat] = useState(false);
   const [muat, setMuat] = useState(0);
+  const [formRefund, setFormRefund] = useState<string | null>(null);
 
   useEffect(() => {
     let batal = false;
@@ -165,7 +167,36 @@ export function RiwayatPeriksa({
                     {isi}
                   </Link>
                 ) : (
-                  <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">{isi}</div>
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                    <div className="flex items-center gap-3">{isi}</div>
+                    {it.tahap === "gagal" && (it.biaya ?? 0) > 0 && (
+                      <div className="mt-3 border-t border-slate-100 pt-3">
+                        {it.refund ? (
+                          <p className={`text-xs font-semibold ${
+                            it.refund.status === "selesai" ? "text-emerald-700" : it.refund.status === "ditolak" ? "text-red-700" : "text-amber-700"
+                          }`}>
+                            {it.refund.status === "selesai"
+                              ? `Refund Rp${(it.biaya ?? 0).toLocaleString("id-ID")} sudah ditransfer.`
+                              : it.refund.status === "ditolak"
+                                ? `Refund ditolak${it.refund.catatan ? `: ${it.refund.catatan}` : ""}. Biaya kembali ke saldo.`
+                                : `Refund Rp${(it.biaya ?? 0).toLocaleString("id-ID")} sedang diproses admin (maks. 1×24 jam hari kerja).`}
+                          </p>
+                        ) : formRefund === it.id ? (
+                          <FormRefund
+                            pemeriksaanId={it.id}
+                            jumlah={it.biaya ?? 0}
+                            onTutup={() => setFormRefund(null)}
+                            onSelesai={() => setTimeout(() => { setFormRefund(null); setMuat((n) => n + 1); }, 4000)}
+                          />
+                        ) : (
+                          <button type="button" onClick={() => setFormRefund(it.id)}
+                            className="text-xs font-bold text-brand hover:underline">
+                            Refund Rp{(it.biaya ?? 0).toLocaleString("id-ID")} ke rekening / e-wallet →
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 )}
               </li>
             );

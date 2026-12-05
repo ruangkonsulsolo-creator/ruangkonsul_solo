@@ -7,7 +7,7 @@ import type {
 import { CATATAN_PARAFRASE, PERINGATAN_AI } from "./types";
 import { periksaAIGptZero } from "./penyedia-gptzero";
 import { periksaAIZeroGpt } from "./penyedia-zerogpt";
-import { parafraseLlm } from "./penyedia-parafrase";
+import { parafraseLlm, parafraseSiap } from "./penyedia-parafrase";
 
 /**
  * Lapisan penyedia pemeriksaan naskah.
@@ -173,13 +173,7 @@ class PenyediaGabungan implements Penyedia {
   }
 
   async parafrase(teks: string): Promise<HasilParafrase> {
-    if (
-      !process.env.PARAFRASE_API_URL ||
-      !process.env.PARAFRASE_API_KEY ||
-      !process.env.PARAFRASE_MODEL
-    ) {
-      throw new PenyediaBelumSiap();
-    }
+    if (!parafraseSiap()) throw new PenyediaBelumSiap();
     return parafraseLlm(teks);
   }
 }

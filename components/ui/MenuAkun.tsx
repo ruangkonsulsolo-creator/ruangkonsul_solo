@@ -157,6 +157,7 @@ export function MenuAkun() {
   async function logout() {
     setKeluar(true);
     const supabase = createClient();
+    await fetch("/api/auth/admin-verify", { method: "DELETE" }).catch(() => {});
     await supabase.auth.signOut();
     setBuka(false);
     // refresh() membuang cache router, supaya halaman yang sudah dirender

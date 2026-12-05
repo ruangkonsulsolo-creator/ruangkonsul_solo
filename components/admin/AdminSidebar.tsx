@@ -55,6 +55,7 @@ export function AdminSidebar({ role = "admin" }: { role?: string }) {
   const supabase = createClient();
 
   async function handleLogout() {
+    await fetch("/api/auth/admin-verify", { method: "DELETE" }).catch(() => {});
     await supabase.auth.signOut();
     router.push("/login");
     router.refresh();

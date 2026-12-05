@@ -58,6 +58,20 @@ export const MIN_KATA = 150;
 /** Batas atas sekali kirim, supaya biaya dan waktu proses terkendali. */
 export const MAKS_KATA = 20_000;
 
+/**
+ * Batas kata per jenis. Cek AI dibatasi 7.000 kata sekali cek (paket ZeroGPT
+ * Beginner: naskah dipecah jadi maks. 2 bagian, tetap cepat dan murah).
+ */
+export const MAKS_KATA_JENIS: Record<JenisPeriksa, number> = {
+  kemiripan: MAKS_KATA,
+  ai: 7_000,
+  parafrase: MAKS_KATA,
+};
+
+export function maksKata(jenis: JenisPeriksa): number {
+  return MAKS_KATA_JENIS[jenis] ?? MAKS_KATA;
+}
+
 /** Pembulatan tagihan ke atas per 1.000 kata, minimal satu satuan. */
 export function hitungBiaya(
   jumlahKata: number,
