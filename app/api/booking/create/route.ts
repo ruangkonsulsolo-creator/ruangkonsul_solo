@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { startPayment, getCustomerDetails, requireWhatsApp } from "@/lib/payment/checkout";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { lepasBookingKedaluwarsa } from "@/lib/booking/lepas-kedaluwarsa";
-import { perluPilihJadwal } from "@/lib/katalog/checkout";
+import { perluPilihJadwal, etalaseProdukAktif } from "@/lib/katalog/checkout";
 
 /** Lama slot dikunci menunggu pembayaran. */
 const BATAS_BAYAR_MENIT = 60;
@@ -122,10 +122,10 @@ export async function POST(request: NextRequest) {
   if (produk_id) {
     const { data: p } = await admin
       .from("produk")
-      .select("nama, harga, harga_mulai, satuan, is_active")
+      .select("nama, harga, harga_mulai, satuan, is_active, etalase_id, kategori_id")
       .eq("id", produk_id)
       .maybeSingle();
-    if (!p || !p.is_active || p.harga_mulai || !(p.harga > 0) || !perluPilihJadwal(p)) {
+    if (!p || !p.is_active || !(await etalaseProdukAktif(admin, p)) || p.harga_mulai || !(p.harga > 0) || !perluPilihJadwal(p)) {
       return NextResponse.json({ error: "Paket tidak tersedia untuk pemesanan jadwal." }, { status: 422 });
     }
     paket = { nama: p.nama, harga: p.harga };

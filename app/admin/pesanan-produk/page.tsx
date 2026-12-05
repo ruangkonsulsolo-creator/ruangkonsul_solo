@@ -13,22 +13,28 @@ export const metadata: Metadata = { title: `Pesanan Produk | Admin ${BRAND.name}
 
 const FILTER = ["dibayar", "diproses", "dikirim", "selesai", "menunggu_pembayaran", "dibatalkan", "semua"];
 
-export default async function AdminPesananProdukPage({ searchParams }: { searchParams: { status?: string } }) {
+const PER_HAL = 50;
+
+export default async function AdminPesananProdukPage({ searchParams }: { searchParams: { status?: string; hal?: string } }) {
   const supabase = createClient();
   const status = FILTER.includes(searchParams.status ?? "") ? searchParams.status! : "dibayar";
+  const hal = Math.max(1, parseInt(searchParams.hal ?? "1", 10) || 1);
 
   let q = supabase
     .from("pesanan_produk")
-    .select("*, profiles!pesanan_produk_user_id_fkey(full_name)") // "*": kolom jasa (048) mungkin belum ada
+    .select("*, profiles!pesanan_produk_user_id_fkey(full_name)", { count: "exact" }) // "*": kolom jasa (048) mungkin belum ada
     .order("created_at", { ascending: false })
-    .limit(100);
+    .range((hal - 1) * PER_HAL, hal * PER_HAL - 1);
   if (status !== "semua") q = q.eq("status", status);
 
-  const [{ data: rows }, { data: pays }] = await Promise.all([
-    q,
-    supabase.from("payments").select("id, reference_id, receipt_number").eq("purpose", "produk").eq("status", "paid").limit(500),
-  ]);
+  const { data: rows, count } = await q;
+  // Receipt hanya untuk pesanan di halaman ini (tidak terpotong batas baris).
+  const ids = (rows ?? []).map((o) => o.id as string);
+  const { data: pays } = ids.length
+    ? await supabase.from("payments").select("id, reference_id, receipt_number").eq("purpose", "produk").eq("status", "paid").in("reference_id", ids)
+    : { data: [] as { id: string; reference_id: string; receipt_number: string | null }[] };
   const receiptBy = new Map((pays ?? []).map((p) => [p.reference_id, p]));
+  const totalHal = Math.max(1, Math.ceil((count ?? 0) / PER_HAL));
 
   return (
     <div className="space-y-5">
@@ -56,7 +62,6 @@ export default async function AdminPesananProdukPage({ searchParams }: { searchP
                 <p className="font-mono text-xs text-slate-500">
                   {o.nomor}
                   {o.jasa_berkas === true && <span className="ml-1.5 rounded bg-brand px-1.5 py-0.5 font-sans text-[10px] font-bold text-white">JASA</span>}
-                  {" · "}<a href={`/dashboard/pesanan-produk/${o.id}`} className="font-sans font-semibold text-brand hover:underline">lihat sebagai customer</a>
                 </p>
                 <p className="mt-1 text-sm font-bold">{formatRupiah(o.total)}{o.ongkir > 0 && <span className="text-xs font-normal text-slate-500"> (ongkir {formatRupiah(o.ongkir)})</span>}</p>
                 <span className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-[11px] font-bold ${st.cls}`}>{st.label}</span>
@@ -83,6 +88,15 @@ export default async function AdminPesananProdukPage({ searchParams }: { searchP
           );
         })}
       </div>
+      {totalHal > 1 && (
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-slate-500">Halaman {hal} dari {totalHal} · {count} pesanan</span>
+          <div className="flex gap-2">
+            {hal > 1 && <a href={`?status=${status}&hal=${hal - 1}`} className="rounded-md border bg-white px-3 py-1 hover:bg-slate-50">← Sebelumnya</a>}
+            {hal < totalHal && <a href={`?status=${status}&hal=${hal + 1}`} className="rounded-md border bg-white px-3 py-1 hover:bg-slate-50">Berikutnya →</a>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -24,10 +24,13 @@ function namaBulan(ym: string) {
  */
 export default async function AdminLaporanPage() {
   const supabase = createClient();
-  const [om, ordersByService, ordersByStatus] = await Promise.all([
+  // Hitung per status dengan count di database: select baris mentah
+  // terpotong batas 1.000 baris PostgREST begitu pesanan sudah banyak.
+  const STATUS_ORDER = ["menunggu_pembayaran", "dibayar", "diproses", "processing_failed", "selesai", "dibatalkan"];
+  const [om, ordersByService, ...hitungStatus] = await Promise.all([
     ambilRingkasanOmzet(supabase),
-    supabase.from("orders").select("services(name), id").gte("created_at", awalBulanWIB().toISOString()).neq("status", "dibatalkan"),
-    supabase.from("orders").select("status, id"),
+    supabase.from("orders").select("services(name), id").gte("created_at", awalBulanWIB().toISOString()).neq("status", "dibatalkan").limit(10000),
+    ...STATUS_ORDER.map((st) => supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", st)),
   ]);
 
   const serviceCount: Record<string, number> = {};
@@ -36,7 +39,7 @@ export default async function AdminLaporanPage() {
     serviceCount[name] = (serviceCount[name] ?? 0) + 1;
   }
   const statusCount: Record<string, number> = {};
-  for (const o of ordersByStatus.data ?? []) statusCount[o.status] = (statusCount[o.status] ?? 0) + 1;
+  STATUS_ORDER.forEach((st, i) => { statusCount[st] = hitungStatus[i]?.count ?? 0; });
   const totalOrders = Object.values(statusCount).reduce((s, v) => s + v, 0);
 
   const stats = [

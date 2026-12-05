@@ -10,7 +10,7 @@ export async function ambilPaketPromo(): Promise<PaketPromo[]> {
       .select("id, judul, harga_mulai, satuan, kategori, image_url, fitur, cta_label, cta_href")
       .eq("is_active", true)
       .order("sort_order", { ascending: true })
-      .limit(12);
+      .limit(50);
     if (error) return [];
     return (data ?? []) as PaketPromo[];
   } catch (e) {

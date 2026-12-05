@@ -726,7 +726,7 @@ export default async function LandingPage() {
                   { label: "Paket Hemat", href: "/paket-hemat" },
                   { label: "Blog",        href: "/blog" },
                   { label: "Referral",    href: "/referral" },
-                  { label: "Cek Pesanan", href: "/dashboard/riwayat-pesanan" },
+                  { label: "Cek Pesanan", href: "/cek-plagiarisme?tab=riwayat" },
                 ].map((m) => (
                   <li key={m.label}>
                     <Link href={m.href}

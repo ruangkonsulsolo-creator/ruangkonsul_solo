@@ -28,3 +28,23 @@ export function jadwalViaWhatsApp(p: { nama: string; satuan: string | null }): b
 export function bisaDibayarLangsung(p: { harga: number; harga_mulai: boolean }): boolean {
   return p.harga > 0 && !p.harga_mulai;
 }
+
+/**
+ * Produk hanya boleh dijual bila etalase (dan kategorinya, kalau ada) juga
+ * aktif. Admin yang menonaktifkan etalase berharap seluruh isinya berhenti
+ * dijual, termasuk lewat tautan langsung yang sudah tersebar.
+ */
+export async function etalaseProdukAktif(
+  admin: { from: (t: string) => any },
+  p: { etalase_id: string | null; kategori_id?: string | null }
+): Promise<boolean> {
+  if (p.etalase_id) {
+    const { data } = await admin.from("etalase").select("is_active").eq("id", p.etalase_id).maybeSingle();
+    if (!data || data.is_active === false) return false;
+  }
+  if (p.kategori_id) {
+    const { data } = await admin.from("kategori_produk").select("is_active").eq("id", p.kategori_id).maybeSingle();
+    if (data && data.is_active === false) return false;
+  }
+  return true;
+}

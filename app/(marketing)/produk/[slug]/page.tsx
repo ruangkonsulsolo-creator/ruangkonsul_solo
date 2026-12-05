@@ -33,6 +33,8 @@ async function konteks(slug: string) {
       ? supabase.from("kategori_produk").select("nama").eq("id", produk.kategori_id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
+  // Etalase nonaktif tidak terbaca pengunjung (RLS): isinya ikut disembunyikan.
+  if (!etalase) return null;
 
   return {
     produk,

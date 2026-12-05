@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { startPayment, getCustomerDetails, requireWhatsApp } from "@/lib/payment/checkout";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { nomorUnik } from "@/lib/utils/nomor-unik";
-import { ongkirFlat, bisaDibayarLangsung, perluPilihJadwal } from "@/lib/katalog/checkout";
+import { ongkirFlat, bisaDibayarLangsung, perluPilihJadwal, etalaseProdukAktif } from "@/lib/katalog/checkout";
 import { skemaBerkas, periksaNaskah, MAKS_NASKAH } from "@/lib/katalog/berkas-jasa";
 import { ESTIMASI_BAWAAN } from "@/lib/katalog/tipe";
 
@@ -49,7 +49,9 @@ export async function POST(request: NextRequest) {
     .eq("id", input.produk_id)
     .maybeSingle();
 
-  if (!produk || !produk.is_active) return NextResponse.json({ error: "Produk tidak tersedia." }, { status: 404 });
+  if (!produk || !produk.is_active || !(await etalaseProdukAktif(admin, produk))) {
+    return NextResponse.json({ error: "Produk tidak tersedia." }, { status: 404 });
+  }
   if (!bisaDibayarLangsung(produk)) {
     return NextResponse.json({ error: "Harga produk ini perlu dikonfirmasi dulu via WhatsApp." }, { status: 400 });
   }
