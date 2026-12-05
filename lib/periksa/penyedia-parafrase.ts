@@ -47,7 +47,7 @@ function bersihkan(s: string): string {
 }
 
 const URL_BAWAAN = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-const MODEL_BAWAAN = "gemini-2.5-flash-lite";
+const MODEL_BAWAAN = "gemini-flash-lite-latest";
 
 /**
  * Cukup satu kunci: PARAFRASE_API_KEY (atau GEMINI_API_KEY). URL dan model
@@ -71,7 +71,7 @@ export function parafraseSiap(): boolean {
 // Naskah panjang dipecah per kelompok paragraf: satu permintaan raksasa rawan
 // melewati batas waktu fungsi dan batas panjang jawaban model.
 const KATA_PER_BAGIAN = 1200;
-const PARALEL = 3;
+const PARALEL = 4;
 
 function hitung(s: string) {
   return s.trim() ? s.trim().split(/\s+/).length : 0;
@@ -133,10 +133,25 @@ export async function parafraseLlm(teks: string): Promise<HasilParafrase> {
   return { teks: keluar.join("\n\n"), catatan: CATATAN_PARAFRASE };
 }
 
-async function parafraseSatu(teks: string): Promise<string> {
-  const { url, kunci, model } = konfigParafrase()!;
+/**
+ * Urutan model yang dicoba bila model yang disetel tidak ada (404). Google
+ * berkala mempensiunkan nama model; alias "-latest" selalu menunjuk versi aktif.
+ */
+const MODEL_CADANGAN = [
+  "gemini-flash-lite-latest",
+  "gemini-flash-latest",
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
+  "gemini-2.0-flash",
+];
 
-  const res = await fetch(url, {
+/** Model yang terbukti jalan, diingat selama instance server hidup. */
+let modelTerpilih: string | null = null;
+
+const jeda = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function kirimSekali(url: string, kunci: string, model: string, teks: string) {
+  return fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -154,17 +169,63 @@ async function parafraseSatu(teks: string): Promise<string> {
     }),
     signal: AbortSignal.timeout(100_000),
   });
+}
 
-  if (!res.ok) {
-    const badan = await res.text().catch(() => "");
-    if (res.status === 429) {
-      throw new Error(
-        "Penyedia parafrase sedang membatasi permintaan. Coba lagi sebentar lagi."
-      );
+/** Daftar model dari endpoint /models penyedia (format OpenAI), bila tersedia. */
+async function modelTersedia(url: string, kunci: string): Promise<string[]> {
+  try {
+    const res = await fetch(url.replace(/\/chat\/completions\/?$/, "/models"), {
+      headers: { Authorization: `Bearer ${kunci}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return [];
+    const j = (await res.json()) as { data?: { id?: string }[] };
+    const ids = (j.data ?? []).map((m) => String(m.id ?? "").replace(/^models\//, "")).filter(Boolean);
+    // Utamakan flash-lite, lalu flash; hindari model khusus (tts, image, embedding, live).
+    const umum = ids.filter((id) => /gemini/.test(id) && !/(tts|image|embed|live|audio|vision|thinking|exp)/.test(id));
+    return [...umum.filter((id) => /flash-lite/.test(id)), ...umum.filter((id) => /flash/.test(id) && !/flash-lite/.test(id))];
+  } catch {
+    return [];
+  }
+}
+
+async function parafraseSatu(teks: string): Promise<string> {
+  const { url, kunci, model } = konfigParafrase()!;
+
+  const antrean = [...new Set([modelTerpilih ?? model, model, ...MODEL_CADANGAN])];
+  let sudahCariDaftar = false;
+  let res: Response | null = null;
+  let galatTerakhir = "";
+
+  for (let i = 0; i < antrean.length; i++) {
+    const m = antrean[i];
+    // Coba ulang bila penyedia sibuk / membatasi (429, 500, 503).
+    for (let coba = 0; coba < 3; coba++) {
+      res = await kirimSekali(url, kunci, m, teks);
+      if (![429, 500, 502, 503, 504].includes(res.status)) break;
+      if (coba < 2) await jeda(2_000 * (coba + 1) + Math.random() * 1_000);
     }
-    throw new Error(
-      `Penyedia parafrase menolak permintaan (${res.status}). ${badan.slice(0, 200)}`
-    );
+    if (res!.ok) {
+      modelTerpilih = m;
+      break;
+    }
+    galatTerakhir = await res!.text().catch(() => "");
+    // 404 = nama model tidak ada: coba model berikutnya, sekali ambil daftar resmi.
+    if (res!.status === 404 || (res!.status === 400 && /model/i.test(galatTerakhir))) {
+      if (!sudahCariDaftar) {
+        sudahCariDaftar = true;
+        for (const id of await modelTersedia(url, kunci)) if (!antrean.includes(id)) antrean.push(id);
+      }
+      continue;
+    }
+    break;
+  }
+
+  if (!res || !res.ok) {
+    if (res?.status === 429) {
+      throw new Error("Penyedia parafrase sedang membatasi permintaan (kuota). Coba lagi sebentar lagi.");
+    }
+    throw new Error(`Penyedia parafrase menolak permintaan (${res?.status ?? "?"}). ${galatTerakhir.slice(0, 200)}`);
   }
 
   const data = (await res.json()) as {
