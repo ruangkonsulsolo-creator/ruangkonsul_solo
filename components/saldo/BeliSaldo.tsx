@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gift, Loader2, Star, Wallet } from "lucide-react";
 import { hitungBonus } from "@/lib/saldo/bonus";
@@ -22,11 +22,26 @@ export function BeliSaldo({
   kembaliKe?: "/isi-saldo" | "/dashboard/isi-saldo";
 }) {
   const router = useRouter();
-  const { pay, busy } = useSnapCheckout();
+  const { pay, busy, reset } = useSnapCheckout();
+  const [bolehBatal, setBolehBatal] = useState(false);
   const [aktif, setAktif] = useState<string | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [nominal, setNominal] = useState("");
+  // Bila pembayaran terlihat macet (popup sudah ditutup tapi tombol masih
+  // memuat), tampilkan tombol Batalkan setelah beberapa detik.
+  useEffect(() => {
+    if (aktif === null) { setBolehBatal(false); return; }
+    const t = setTimeout(() => setBolehBatal(true), 6000);
+    return () => clearTimeout(t);
+  }, [aktif]);
+
+  function batalkan() {
+    reset();
+    setAktif(null);
+    setInfo("Pembayaran dibatalkan. Klik paketnya lagi bila ingin melanjutkan — QRIS yang sama masih bisa dipakai.");
+  }
+
   const angkaNominal = Number(nominal.replace(/\D/g, "")) || 0;
   const nominalValid = angkaNominal >= 10_000 && angkaNominal <= 5_000_000;
 
@@ -142,6 +157,12 @@ export function BeliSaldo({
           <p className="mt-2 text-xs font-bold text-amber-800">Dapat bonus isi pertama {formatRupiah(hitungBonus(angkaNominal))} → total saldo {formatRupiah(angkaNominal + hitungBonus(angkaNominal))}</p>
         )}
       </div>
+      {bolehBatal && aktif !== null && (
+        <p className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
+          Sudah menutup jendela pembayaran?
+          <button type="button" onClick={batalkan} className="font-bold text-brand underline">Batalkan</button>
+        </p>
+      )}
       {galat && <p role="alert" className="text-sm text-red-600">{galat}</p>}
       {info && <p className="text-sm text-slate-700">{info}</p>}
       <p className="text-xs text-slate-500">Pembayaran QRIS (semua m-banking &amp; e-wallet) diproses aman oleh Midtrans. Saldo tidak dapat diuangkan kembali.</p>

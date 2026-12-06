@@ -56,12 +56,49 @@ export function loadSnap(): Promise<void> {
 export async function openSnap(token: string): Promise<SnapOutcome> {
   await loadSnap();
   return new Promise<SnapOutcome>((resolve) => {
-    window.snap!.pay(token, {
-      onSuccess: () => resolve("success"),
-      onPending: () => resolve("pending"),
-      onError: () => resolve("error"),
-      onClose: () => resolve("closed"),
-    });
+    let selesai = false;
+    let pernahTampil = false;
+    let jagaan: ReturnType<typeof setInterval> | null = null;
+    const akhiri = (hasil: SnapOutcome) => {
+      if (selesai) return;
+      selesai = true;
+      if (jagaan) clearInterval(jagaan);
+      resolve(hasil);
+    };
+
+    // Penjaga: di layar QRIS, tombol "x" Snap kadang menutup popup tanpa
+    // memanggil callback apa pun → tombol bayar berputar selamanya. Bila
+    // iframe Snap sudah pernah tampil lalu hilang, anggap ditutup.
+    const snapTerlihat = () => {
+      const el = document.getElementById("snap-midtrans") as HTMLElement | null;
+      if (!el) return false;
+      const gaya = window.getComputedStyle(el);
+      return gaya.display !== "none" && gaya.visibility !== "hidden" && el.offsetWidth > 0;
+    };
+    let hilangSejak = 0;
+    jagaan = setInterval(() => {
+      if (snapTerlihat()) {
+        pernahTampil = true;
+        hilangSejak = 0;
+      } else if (pernahTampil) {
+        // Beri jeda singkat agar callback resmi (success/pending) menang lebih dulu.
+        hilangSejak ||= Date.now();
+        if (Date.now() - hilangSejak > 1200) akhiri("closed");
+      }
+    }, 400);
+
+    try {
+      window.snap!.pay(token, {
+        onSuccess: () => akhiri("success"),
+        onPending: () => akhiri("pending"),
+        onError: () => akhiri("error"),
+        onClose: () => akhiri("closed"),
+      });
+    } catch {
+      // Snap menolak membuka (mis. popup sebelumnya masih terbuka).
+      try { window.snap?.hide(); } catch { /* abaikan */ }
+      akhiri("error");
+    }
   });
 }
 
@@ -118,5 +155,11 @@ export function useSnapCheckout() {
     }
   }, []);
 
-  return { pay, busy };
+  /** Lepas status sibuk secara manual (tombol "Batalkan" bila popup macet). */
+  const reset = useCallback(() => {
+    try { window.snap?.hide(); } catch { /* abaikan */ }
+    setBusy(false);
+  }, []);
+
+  return { pay, busy, reset };
 }
