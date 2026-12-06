@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { TANPA_HABIS, type TabLayanan } from "@/lib/periksa/stok";
 import Link from "next/link";
 import {
   AlertTriangle, CheckCircle2,
@@ -82,8 +83,11 @@ export function KotakPeriksa({
   minimum = { kemiripan: 0, ai: 0, parafrase: 0 },
   awalRiwayat = false,
   parafraseSiap = true,
+  habis = TANPA_HABIS,
   awalTab,
 }: {
+  /** Layanan yang ditutup admin karena stok habis: tab abu-abu "Habis", tidak bisa diklik. */
+  habis?: Record<TabLayanan, boolean>;
   /** Tab yang langsung terbuka (halaman layanan /cek-ai, /parafrase, dst). */
   awalTab?: Tab;
   /** Kunci model bahasa parafrase sudah disetel di server? */
@@ -110,9 +114,14 @@ export function KotakPeriksa({
     ].filter(Boolean) as { id: Tab; label: string }[]
   );
 
+  const tersedia = TABS.filter((t) => !habis[t.id]);
+  const semuaHabis = TABS.length > 0 && tersedia.length === 0;
   const [tab, setTab] = useState<Tab>(
-    (awalTab && TABS.some((t) => t.id === awalTab) ? awalTab : TABS[0]?.id) ?? "ai"
+    (awalTab && tersedia.some((t) => t.id === awalTab) ? awalTab : tersedia[0]?.id ?? TABS[0]?.id) ?? "ai"
   );
+  // Halaman layanan (/cek-ai dll.) yang layanannya sedang habis dialihkan ke tab lain.
+  const [awalHabis, setAwalHabis] = useState(!!awalTab && !!habis[awalTab] && !semuaHabis);
+  const tabHabis = !!habis[tab];
   const [riwayat, setRiwayat] = useState(awalRiwayat);
   const [teks, setTeks] = useState("");
   const [tempel, setTempel] = useState(false);
@@ -163,7 +172,9 @@ export function KotakPeriksa({
   const terlaluPanjang = instan && jumlahKata > maksKata(jenis);
   const waValid = wa.replace(/\D/g, "").length >= 9;
   const parafraseMati = tab === "parafrase" && !parafraseSiap;
-  const siap = instan
+  const siap = tabHabis
+    ? false
+    : instan
     ? !parafraseMati && jumlahKata >= MIN_KATA && !terlaluPanjang && !memproses && !membaca && !tunggu
     : daftar.length > 0 && waValid && !memproses && !adaMembaca;
 
@@ -176,6 +187,8 @@ export function KotakPeriksa({
   }, [hasil, pesananManual, galat, tunggu]);
 
   function gantiTab(t: Tab) {
+    if (habis[t]) return;
+    setAwalHabis(false);
     setRiwayat(false);
     setTab(t);
     setHasil(null);
@@ -669,20 +682,38 @@ export function KotakPeriksa({
       {/* ── Tab layanan ── */}
       <div className="pb-1">
         <div role="tablist" aria-label="Layanan cek naskah" className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm sm:inline-flex">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={!riwayat && tab === t.id}
-              onClick={() => gantiTab(t.id)}
-              className={`whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold transition-colors sm:px-5 ${
-                !riwayat && tab === t.id ? "bg-brand text-white shadow-brand-sm" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+          {TABS.map((t) =>
+            habis[t.id] ? (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                disabled
+                aria-disabled="true"
+                aria-selected={false}
+                title={`${t.label} sedang habis`}
+                className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-100 px-3 py-2.5 text-sm font-bold text-slate-400 sm:px-5"
+              >
+                <span className="line-through decoration-slate-300">{t.label}</span>
+                <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-red-600 no-underline">
+                  Habis
+                </span>
+              </button>
+            ) : (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={!riwayat && tab === t.id}
+                onClick={() => gantiTab(t.id)}
+                className={`whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold transition-colors sm:px-5 ${
+                  !riwayat && tab === t.id ? "bg-brand text-white shadow-brand-sm" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                {t.label}
+              </button>
+            )
+          )}
           <button
             type="button"
             role="tab"
@@ -721,6 +752,13 @@ export function KotakPeriksa({
             </span>
           ))}
         </div>
+        {(tabHabis || awalHabis) && (
+          <p className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+            {semuaHabis
+              ? "Semua layanan cek naskah sedang habis/ditutup sementara. Silakan cek lagi nanti atau hubungi admin lewat WhatsApp."
+              : `${TABS.find((t) => t.id === awalTab)?.label ?? "Layanan tersebut"} sedang habis/ditutup sementara. Kamu tetap bisa memakai layanan lain di bawah ini.`}
+          </p>
+        )}
         {parafraseMati && (
           <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
             Jasa Parafrase sedang disiapkan dan belum bisa dipesan. Coba lagi nanti atau hubungi admin lewat WhatsApp.

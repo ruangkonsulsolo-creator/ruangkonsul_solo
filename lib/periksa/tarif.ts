@@ -4,6 +4,7 @@ import { unstable_noStore as noStore } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TARIF, type JenisPeriksa } from "@/lib/periksa/types";
 import { SLUG_MANUAL } from "@/lib/periksa/manual";
+import { LAYANAN_24JAM, TANPA_HABIS, type TabLayanan } from "@/lib/periksa/stok";
 
 /** Slug layanan di tabel services untuk tiap jenis periksa (lihat migration 024/035). */
 export const SLUG_PERIKSA: Record<JenisPeriksa, string> = {
@@ -22,6 +23,8 @@ export type StatusPeriksa = {
   minimum: Record<JenisPeriksa, number>;
   /** Kunci model bahasa untuk parafrase sudah disetel? */
   parafraseSiap: boolean;
+  /** Ditutup admin karena stok habis (tab tampil abu-abu "Habis"). Kolom dari migration 052. */
+  habis: Record<TabLayanan, boolean>;
 };
 
 /**
@@ -38,9 +41,10 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
   // Mode manual baru aktif bila migration 042 sudah menambah layanannya.
   const manual: TarifManual = { kecil: 15000, besar: 20000, aktif: false, drillbit: 10000, drillbitAktif: false };
   const minimum: Record<JenisPeriksa, number> = { kemiripan: 0, ai: 0, parafrase: 0 };
+  const habis: Record<TabLayanan, boolean> = { ...TANPA_HABIS };
   try {
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      return { tarif, aktif, manual, minimum, parafraseSiap: parafraseSiap() };
+      return { tarif, aktif, manual, minimum, parafraseSiap: parafraseSiap(), habis };
     }
     const { data } = await createAdminClient()
       .from("services")
@@ -61,6 +65,9 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
       manual.besar = besar?.price_idr ?? kecil.price_idr;
       manual.aktif = kecil.is_active !== false;
     }
+    for (const l of LAYANAN_24JAM) {
+      habis[l.tab] = l.slugs.some((sl) => data?.find((r) => r.slug === sl)?.stok_habis === true);
+    }
     const db = data?.find((r) => r.slug === SLUG_MANUAL.drillbit);
     if (db) {
       manual.drillbit = db.price_idr;
@@ -71,5 +78,5 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
   }
   // Tab parafrase tetap tampil; tanpa kunci model bahasa tombol bayarnya
   // dinonaktifkan (dan /api/periksa menolak dengan 503 tanpa memotong saldo).
-  return { tarif, aktif, manual, minimum, parafraseSiap: parafraseSiap() };
+  return { tarif, aktif, manual, minimum, parafraseSiap: parafraseSiap(), habis };
 }

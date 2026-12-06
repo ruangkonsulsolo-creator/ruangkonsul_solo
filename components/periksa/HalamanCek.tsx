@@ -47,6 +47,7 @@ export async function HalamanCek({
             manual={tarif.manual}
             minimum={tarif.minimum}
             parafraseSiap={tarif.parafraseSiap}
+            habis={tarif.habis}
             awalRiwayat={awalRiwayat}
             awalTab={awalTab}
           />

@@ -7,6 +7,7 @@ import { startPayment, requireWhatsApp } from "@/lib/payment/checkout";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { generateOrderNumber } from "@/lib/utils/generate-order-number";
 import { BATAS_KATA_BESAR, JENIS_MANUAL, SLUG_MANUAL } from "@/lib/periksa/manual";
+import { PESAN_HABIS } from "@/lib/periksa/stok";
 
 export const dynamic = "force-dynamic";
 
@@ -84,10 +85,14 @@ export async function POST(request: NextRequest) {
   const formatLaporan = drillbit ? null : d.format_laporan ?? "baru";
   const slugUntuk = (kata: number) => (drillbit ? SLUG_MANUAL.drillbit : kata > BATAS_KATA_BESAR ? SLUG_MANUAL.besar : SLUG_MANUAL.kecil);
   const slugDipakai = [...new Set(daftar.map((b) => slugUntuk(b.jumlah_kata)))];
-  const { data: layananRows } = await admin.from("services").select("id, slug, name, price_idr, is_active").in("slug", slugDipakai);
+  const { data: layananRows } = await admin.from("services").select("*").in("slug", slugDipakai);
   const layananPer = new Map((layananRows ?? []).map((l) => [l.slug, l]));
   if (slugDipakai.some((sl) => !layananPer.get(sl)?.is_active)) {
     return NextResponse.json({ error: drillbit ? "Cek DrillBit sedang tidak tersedia." : "Cek plagiarisme manual sedang tidak tersedia." }, { status: 409 });
+  }
+  // Ditutup admin karena stok habis (kolom stok_habis, migration 052).
+  if (slugDipakai.some((sl) => layananPer.get(sl)?.stok_habis === true)) {
+    return NextResponse.json({ error: PESAN_HABIS, action: "habis" }, { status: 409 });
   }
 
   const awalHari = new Date();

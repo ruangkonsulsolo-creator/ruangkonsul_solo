@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ClipboardList, Users, TrendingUp, Clock } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import { StatusStokLayanan } from "@/components/admin/StatusStokLayanan";
+import { LAYANAN_24JAM } from "@/lib/periksa/stok";
 import type { Metadata } from "next";
 import { formatRupiah } from "@/lib/utils/format-currency";
 export const metadata: Metadata = { title: `Admin Dashboard | ${BRAND.name}` };
@@ -23,13 +25,14 @@ const STATUS_BADGE: Record<string, { label: string; variant: "success"|"warning"
 export default async function AdminDashboardPage() {
   const supabase = createClient();
   const awalHari = awalHariWIB().toISOString();
-  const [{ count: totalOrders }, { count: pendingOrders }, { count: todayOrders }, totalUsers, revenueResult, recentOrders] = await Promise.all([
+  const [{ count: totalOrders }, { count: pendingOrders }, { count: todayOrders }, totalUsers, revenueResult, recentOrders, layanan24] = await Promise.all([
     supabase.from("orders").select("*", { count: "exact", head: true }),
     supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "diproses"),
     supabase.from("orders").select("*", { count: "exact", head: true }).gte("created_at", awalHari),
     hitungPengguna(supabase),
     supabase.rpc("omzet_harian", { p_dari: awalHari }),
     supabase.from("orders").select("id, order_number, status, created_at, services(name), profiles:profiles!orders_user_id_fkey(full_name)").order("created_at", { ascending: false }).limit(8),
+    supabase.from("services").select("*").in("slug", LAYANAN_24JAM.flatMap((l) => l.slugs)),
   ]);
   // Semua pembayaran lunas hari ini (WIB): cek naskah, bimbingan, produk, isi saldo.
   const todayRevenue = ((revenueResult.data ?? []) as { jumlah: number }[]).reduce((s, t) => s + Number(t.jumlah ?? 0), 0);
@@ -42,6 +45,7 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <h2 className="text-xl font-bold text-slate-900">Dashboard Admin</h2>
+      <StatusStokLayanan rows={layanan24.data ?? []} />
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         {stats.map((s) => {
           const Icon = s.icon;

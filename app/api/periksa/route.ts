@@ -17,6 +17,7 @@ import {
   susunSaran,
 } from "@/lib/periksa/penyedia";
 import { ambilTarifPeriksa } from "@/lib/periksa/tarif";
+import { PESAN_HABIS } from "@/lib/periksa/stok";
 import { persenBerubah } from "@/lib/periksa/persen-berubah";
 
 export const dynamic = "force-dynamic";
@@ -75,7 +76,10 @@ export async function POST(request: NextRequest) {
   }
 
   // Tarif dari Admin > Tarif Pemeriksaan (per 1.000 kata), bukan dari klien.
-  const { tarif, aktif, minimum } = await ambilTarifPeriksa();
+  const { tarif, aktif, minimum, habis } = await ambilTarifPeriksa();
+  if ((jenis === "ai" && habis.ai) || (jenis === "parafrase" && habis.parafrase)) {
+    return NextResponse.json({ error: PESAN_HABIS, action: "habis" }, { status: 409 });
+  }
   if (!aktif[jenis]) {
     return NextResponse.json(
       { error: "Layanan ini sedang dinonaktifkan admin. Coba jenis pemeriksaan lain." },
