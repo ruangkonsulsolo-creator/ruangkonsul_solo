@@ -19,7 +19,7 @@ const JENDELA_MENIT = 15;
 const skema = z.object({ kode: z.string().trim().min(1).max(100) });
 
 function ipDari(req: NextRequest): string {
-  return (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
+  return req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
 }
 
 /**

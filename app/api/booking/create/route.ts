@@ -133,7 +133,19 @@ export async function POST(request: NextRequest) {
   const harga = paket ? paket.harga : mentor.price_per_hour;
   const catatanFinal = [paket ? `Paket: ${paket.nama}` : null, catatan ?? null].filter(Boolean).join("\n") || null;
 
-  const { data: booking, error } = await supabase
+  // Slot dicek eksplisit (sebelumnya oleh kebijakan RLS insert): milik mentor
+  // ini dan tidak diblokir. Insert lewat service role; customer tidak lagi
+  // punya hak INSERT langsung ke tabel bookings (migration 056).
+  const { data: slotCek } = await admin
+    .from("booking_slots")
+    .select("id, mentor_id, is_blocked")
+    .eq("id", slot_id)
+    .maybeSingle();
+  if (!slotCek || slotCek.mentor_id !== mentor_id || slotCek.is_blocked) {
+    return NextResponse.json({ error: "Jadwal itu sudah tidak bisa dipesan.", action: "refresh_slots" }, { status: 409 });
+  }
+
+  const { data: booking, error } = await admin
     .from("bookings")
     .insert({
       booking_number: bookingNumber(),

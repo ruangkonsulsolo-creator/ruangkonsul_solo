@@ -484,13 +484,26 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 /* Simple markdown → HTML renderer (no external deps) */
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+/** Hanya tautan http(s), mailto, wa.me, atau path internal yang boleh dirender. */
+function hrefAman(url: string): string {
+  const u = url.trim();
+  if (/^(https?:\/\/|mailto:)/i.test(u) || (u.startsWith("/") && !u.startsWith("//"))) return u;
+  return "#";
+}
+
 function renderMarkdown(md: string): string {
-  return md
+  // Konten di-escape dulu: tag HTML / skrip yang ditulis di artikel tampil
+  // sebagai teks, bukan dijalankan (mencegah stored XSS dari akun admin).
+  return escapeHtml(md)
     .trim()
     .replace(/^## (.+)$/gm, '<h2 class="text-xl font-extrabold text-slate-900 mt-8 mb-3">$1</h2>')
     .replace(/^### (.+)$/gm, '<h3 class="text-base font-bold text-slate-800 mt-5 mb-2">$1</h3>')
     .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
-    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" class="font-semibold text-brand hover:underline">$1</a>')
+    .replace(/\[(.+?)\]\((.+?)\)/g, (_m, teks: string, url: string) => `<a href="${hrefAman(url.replace(/&amp;/g, "&"))}" rel="noopener nofollow" class="font-semibold text-brand hover:underline">${teks}</a>`)
     .replace(/^- \[ \] (.+)$/gm, '<li class="flex items-start gap-2 text-slate-700"><span class="mt-1 h-4 w-4 rounded border border-slate-300 flex-shrink-0 inline-block"></span><span>$1</span></li>')
     .replace(/^✅ (.+)$/gm, '<li class="flex items-start gap-2 text-slate-700"><span class="text-brand mt-0.5">✓</span><span>$1</span></li>')
     .replace(/^(\d+)\. (.+)$/gm, '<li class="flex items-start gap-2 text-slate-700"><span class="font-bold text-brand flex-shrink-0">$1.</span><span>$2</span></li>')

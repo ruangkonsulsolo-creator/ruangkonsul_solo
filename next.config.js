@@ -11,6 +11,9 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  // CSP dasar yang tidak mengganggu Midtrans/Google: larang plugin (object),
+  // kunci <base>, larang situs lain membingkai halaman, paksa HTTPS.
+  { key: "Content-Security-Policy", value: "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests" },
 ];
 
 /** @type {import('next').NextConfig} */
