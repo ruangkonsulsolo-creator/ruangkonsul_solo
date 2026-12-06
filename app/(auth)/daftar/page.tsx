@@ -40,6 +40,7 @@ export default function DaftarPage() {
   async function handleDaftar(e: React.FormEvent) {
     e.preventDefault();
     if (password.length < 8) { showToast("Password minimal 8 karakter.", "error"); return; }
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) { showToast("Password harus berisi huruf dan angka.", "error"); return; }
     setLoading(true);
 
     const params = new URLSearchParams(window.location.search);

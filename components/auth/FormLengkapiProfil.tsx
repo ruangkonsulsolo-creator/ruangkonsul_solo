@@ -41,6 +41,7 @@ export function FormLengkapiProfil({ email, namaAwal, waAwal, avatar, next, mode
     const e: Partial<Record<Field, string>> = {};
     if (nama.trim().length < 3) e.full_name = "Nama minimal 3 karakter.";
     if (password.length < 8) e.password = "Password minimal 8 karakter.";
+    else if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) e.password = "Password harus berisi huruf dan angka.";
     if (konfirmasi !== password) e.password_confirm = "Konfirmasi password tidak sama.";
     if (!normalizeWhatsApp(wa)) e.whatsapp = "Format nomor tidak valid (contoh: 0812xxxxxxxx).";
     if (sebagai === "mentor" && !POLA_KODE.test(kode.trim().toUpperCase())) e.kode_mentor = "Kode mentor tidak valid (format: MTR-XXXXXX).";

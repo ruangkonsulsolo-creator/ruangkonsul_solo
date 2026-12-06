@@ -75,6 +75,7 @@ function FormResetPassword() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (password.length < 8) return showToast("Password minimal 8 karakter.", "error");
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return showToast("Password harus berisi huruf dan angka.", "error");
     if (password !== ulang) return showToast("Konfirmasi password tidak sama.", "error");
 
     setLoading(true);
