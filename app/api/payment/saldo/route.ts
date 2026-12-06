@@ -37,7 +37,10 @@ async function pulihkanSaldoTertunda(userId: string): Promise<boolean> {
 const Body = z.union([
   z.object({ paket_id: z.string().uuid() }),
   // Bayar langsung sebesar kekurangan biaya cek naskah (tanpa memilih paket).
-  z.object({ nominal: z.number().int().min(1000).max(5_000_000) }),
+  z.object({
+    nominal: z.number().int().min(1000).max(5_000_000),
+    kembali: z.enum(["/cek-plagiarisme", "/isi-saldo", "/dashboard/isi-saldo"]).optional(),
+  }),
 ]);
 
 /**
@@ -72,7 +75,7 @@ export async function POST(req: NextRequest) {
         items: [{ id: "saldo-cek", price: nominal, quantity: 1, name: "Saldo cek naskah" }],
         itemSnapshot: [{ id: "saldo-cek", price: nominal, quantity: 1, name: "Saldo cek naskah (bayar langsung)", saldo_idr: nominal }],
         customer: await getCustomerDetails(user.id, user.email),
-        finishPath: "/cek-plagiarisme",
+        finishPath: parsed.data.kembali ?? "/cek-plagiarisme",
         expiryMinutes: 30,
       });
       return NextResponse.json({ data: { payment_id: payment.paymentId, snap_token: payment.snapToken, nominal } });
@@ -109,7 +112,7 @@ export async function POST(req: NextRequest) {
         { id: `saldo-${paket.id.slice(0, 8)}`, price: paket.harga_idr, quantity: 1, name: paket.nama, saldo_idr: paket.saldo_idr },
       ],
       customer: await getCustomerDetails(user.id, user.email),
-      finishPath: "/dashboard/isi-saldo",
+      finishPath: "/isi-saldo",
       expiryMinutes: 60,
     });
     return NextResponse.json({ data: { payment_id: payment.paymentId, snap_token: payment.snapToken } });

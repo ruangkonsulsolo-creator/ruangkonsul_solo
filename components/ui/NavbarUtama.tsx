@@ -39,6 +39,7 @@ const UTAMA: Tautan[] = [
 const LAINNYA: Tautan[] = [
   { label: "Paket Bimbingan", href: "/bimbingan" },
   { label: "Paket Hemat", href: "/paket-hemat" },
+  { label: "Isi Saldo · Bonus 20%", href: "/isi-saldo" },
   { label: "Event", href: "/event" },
   { label: "Blog", href: "/blog" },
   { label: "Referral", href: "/referral" },

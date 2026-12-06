@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatRupiah } from "@/lib/utils/format-currency";
 import { BeliSaldo } from "@/components/saldo/BeliSaldo";
+import { BannerBonusSaldo } from "@/components/saldo/BannerBonusSaldo";
+import { statusBonus } from "@/lib/saldo/bonus-server";
 import { ambilTarifPeriksa } from "@/lib/periksa/tarif";
 import { BRAND } from "@/lib/brand";
 
@@ -20,11 +22,12 @@ export default async function IsiSaldoPage() {
   if (!user) redirect("/login?next=/dashboard/isi-saldo");
 
   const admin = createAdminClient();
-  const [{ data: profil }, { data: paket }, { data: mutasi }, { tarif }] = await Promise.all([
+  const [{ data: profil }, { data: paket }, { data: mutasi }, { tarif }, bonus] = await Promise.all([
     admin.from("profiles").select("credit_balance").eq("id", user.id).single(),
     supabase.from("paket_saldo").select("id, nama, harga_idr, saldo_idr, is_populer").eq("is_active", true).order("urutan"),
     admin.from("mutasi_kredit").select("id, jumlah, saldo_akhir, keterangan, dibuat_pada").eq("user_id", user.id).order("dibuat_pada", { ascending: false }).limit(20),
     ambilTarifPeriksa(),
+    statusBonus({ id: user.id, is_anonymous: user.is_anonymous }),
   ]);
 
   return (
@@ -42,7 +45,9 @@ export default async function IsiSaldoPage() {
         </div>
       </div>
 
-      <BeliSaldo paket={paket ?? []} />
+      <BannerBonusSaldo status={bonus} kembaliKe="/dashboard/isi-saldo" />
+
+      <BeliSaldo paket={paket ?? []} bonusAktif={bonus === "layak"} kembaliKe="/dashboard/isi-saldo" />
 
       <div className="flex justify-end">
         <Link href="/cek-plagiarisme" className="text-sm font-semibold text-brand hover:underline">Mulai cek naskah →</Link>

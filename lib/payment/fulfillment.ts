@@ -1,3 +1,4 @@
+import { BONUS_PERSEN, BONUS_MAKS } from "@/lib/saldo/bonus";
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runDetectionPipeline } from "@/lib/detection/pipeline";
@@ -138,6 +139,17 @@ async function fulfilSaldo(admin: Admin, p: PaymentRow) {
   });
   if (error) throw new Error(`Gagal menambah saldo: ${error.message}`);
 
+  // Bonus isi saldo pertama (akun terdaftar, sekali per akun; idempoten di DB).
+  const { data: bonusData, error: eBonus } = await admin.rpc("kredit_bonus_isi_saldo", {
+    p_user_id: p.user_id,
+    p_payment_id: p.id,
+    p_nominal: Math.round(p.amount_idr),
+    p_persen: BONUS_PERSEN,
+    p_maks: BONUS_MAKS,
+  });
+  if (eBonus) console.error("[payment] bonus isi saldo:", eBonus.message);
+  const bonus = Number(bonusData ?? 0);
+
   await admin.from("transactions").insert({
     user_id: p.user_id,
     type: "order_payment",
@@ -151,7 +163,10 @@ async function fulfilSaldo(admin: Admin, p: PaymentRow) {
     user_id: p.user_id,
     channel: "in_app",
     title: "Saldo Bertambah",
-    body: `Saldo cek naskah bertambah Rp${saldo.toLocaleString("id-ID")}. Saldo sekarang Rp${Number(saldoAkhir ?? 0).toLocaleString("id-ID")}.`,
+    body:
+      `Saldo cek naskah bertambah Rp${saldo.toLocaleString("id-ID")}` +
+      (bonus > 0 ? ` + bonus isi saldo pertama Rp${bonus.toLocaleString("id-ID")}` : "") +
+      `. Saldo sekarang Rp${(Number(saldoAkhir ?? 0) + bonus).toLocaleString("id-ID")}.`,
   });
   await sendReceipt(admin, p, `Isi saldo ${snap.nama ?? ""} (+Rp${saldo.toLocaleString("id-ID")})`.trim());
 }

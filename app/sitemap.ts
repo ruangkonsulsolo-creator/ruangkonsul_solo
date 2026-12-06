@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ["/layanan", 0.9, "weekly"],
     ["/bimbingan", 0.9, "weekly"],
     ["/paket-hemat", 0.8, "weekly"],
+    ["/isi-saldo", 0.7, "weekly"],
     ["/mentor-kami", 0.8, "weekly"],
     ["/booking", 0.7, "weekly"],
     ["/merchandise", 0.8, "weekly"],

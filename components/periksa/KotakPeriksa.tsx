@@ -1259,7 +1259,7 @@ function PanelGalat({
               Bayar {formatRupiah(Math.max(1000, Math.ceil(kurang / 500) * 500))} via QRIS & periksa
             </button>
           )}
-          <Link href="/dashboard/isi-saldo" className="text-sm font-bold text-red-900 underline">
+          <Link href="/isi-saldo" className="text-sm font-bold text-red-900 underline">
             atau isi saldo paket (ada bonus)
           </Link>
         </div>
