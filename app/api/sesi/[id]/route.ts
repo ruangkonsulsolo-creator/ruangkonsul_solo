@@ -1,3 +1,4 @@
+import { tolakJikaBanjir } from "@/lib/security/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser, STAFF_ROLES } from "@/lib/auth/require-user";
@@ -38,6 +39,8 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   const params = await props.params;
   const auth = await requireUser(["mentor", ...STAFF_ROLES]);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const banjir = await tolakJikaBanjir(`sesi:${auth.ctx.user.id}`, 600, 30);
+  if (banjir) return banjir;
   const { user, role } = auth.ctx;
 
   const parsed = Body.safeParse(await req.json().catch(() => null));

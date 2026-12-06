@@ -13,6 +13,9 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   // CSP dasar yang tidak mengganggu Midtrans/Google: larang plugin (object),
   // kunci <base>, larang situs lain membingkai halaman, paksa HTTPS.
+  // Halaman lain tidak bisa memegang referensi jendela kita (tabnabbing),
+  // popup pembayaran/login tetap jalan.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   { key: "Content-Security-Policy", value: "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests" },
 ];
 

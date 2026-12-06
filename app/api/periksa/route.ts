@@ -1,3 +1,4 @@
+import { tolakJikaBanjir } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { NextRequest, NextResponse } from "next/server";
 import { bersihkanKodeSitasi } from "@/lib/periksa/bersihkan";
@@ -100,6 +101,8 @@ export async function POST(request: NextRequest) {
       { status: 401 }
     );
   }
+  const banjir = await tolakJikaBanjir(`periksa:${user.id}`, 600, 30);
+  if (banjir) return banjir;
 
   // Penyedia dicek sebelum saldo dipotong: tidak ada gunanya memotong saldo
   // lalu mengembalikannya sedetik kemudian.

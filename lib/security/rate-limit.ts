@@ -34,3 +34,9 @@ export async function clientIp(): Promise<string> {
     "unknown"
   );
 }
+
+/** Balasan 429 bila kunci melewati batas, atau null bila masih boleh. */
+export async function tolakJikaBanjir(key: string, windowSeconds: number, max: number): Promise<Response | null> {
+  if (await rateLimit(key, windowSeconds, max)) return null;
+  return Response.json({ error: "Terlalu banyak permintaan. Coba lagi beberapa saat lagi." }, { status: 429 });
+}

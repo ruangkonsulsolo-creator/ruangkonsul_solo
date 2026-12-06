@@ -1,3 +1,4 @@
+import { tolakJikaBanjir } from "@/lib/security/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -143,6 +144,8 @@ export async function POST(request: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: "Masuk dulu." }, { status: 401 });
   }
+  const banjir = await tolakJikaBanjir(`chat-percakapan:${user.id}`, 600, 10);
+  if (banjir) return banjir;
 
   let raw: unknown;
   try {

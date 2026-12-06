@@ -1,3 +1,4 @@
+import { tolakJikaBanjir } from "@/lib/security/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +36,8 @@ export async function POST(req: NextRequest) {
   const supabase = createClient({ tamu: true });
   const user = await getUserTermasukTamu(supabase);
   if (!user) return NextResponse.json({ error: "Sesi tidak ditemukan. Buka dari browser yang dipakai saat memesan." }, { status: 401 });
+  const banjir = await tolakJikaBanjir(`refund:${user.id}`, 3600, 5);
+  if (banjir) return banjir;
 
   const parsed = skema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {

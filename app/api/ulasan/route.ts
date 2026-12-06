@@ -1,3 +1,4 @@
+import { tolakJikaBanjir } from "@/lib/security/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -81,6 +82,8 @@ export async function POST(request: NextRequest) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Masuk dulu." }, { status: 401 });
+  const banjir = await tolakJikaBanjir(`ulasan:${user.id}`, 3600, 10);
+  if (banjir) return banjir;
 
   let raw: unknown;
   try { raw = await request.json(); }
@@ -126,6 +129,8 @@ export async function PATCH(request: NextRequest) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Masuk dulu." }, { status: 401 });
+  const banjir = await tolakJikaBanjir(`ulasan-ubah:${user.id}`, 3600, 20);
+  if (banjir) return banjir;
 
   let raw: unknown;
   try { raw = await request.json(); }

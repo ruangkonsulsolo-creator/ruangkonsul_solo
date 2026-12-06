@@ -36,6 +36,20 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
+  // Pertahanan CSRF lapis kedua (cookie sesi sudah SameSite=Lax): permintaan
+  // yang mengubah data dari situs lain ditolak. Webhook/cron dipanggil
+  // server tanpa header Origin, jadi tidak terpengaruh.
+  if (pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    const asal = request.headers.get("origin");
+    if (asal) {
+      let host = "";
+      try { host = new URL(asal).host; } catch { /* Origin rusak → tolak */ }
+      if (host !== request.nextUrl.host && host !== request.headers.get("host")) {
+        return NextResponse.json({ error: "Permintaan lintas situs ditolak." }, { status: 403 });
+      }
+    }
+  }
+
   // API admin: role tetap dicek di tiap rute + RLS; di sini wajib kode akses admin.
   if (pathname.startsWith("/api/admin")) {
     if (!gerbangAktif()) return NextResponse.next();
@@ -135,5 +149,5 @@ async function uidDariCookie(request: NextRequest): Promise<string | null> {
 }
 
 export const config = {
-  matcher: ["/", "/dashboard/:path*", "/admin/:path*", "/mentor/:path*", "/api/admin/:path*"],
+  matcher: ["/", "/dashboard/:path*", "/admin/:path*", "/mentor/:path*", "/api/:path*"],
 };
