@@ -1,3 +1,4 @@
+import { createAdminClient } from "@/lib/supabase/admin";
 import { NextRequest, NextResponse } from "next/server";
 import { bersihkanKodeSitasi } from "@/lib/periksa/bersihkan";
 import { parafraseSiap } from "@/lib/periksa/penyedia-parafrase";
@@ -192,7 +193,7 @@ export async function POST(request: NextRequest) {
       penyedia: namaMesin,
     };
 
-    await supabase.rpc("selesaikan_pemeriksaan", {
+    await createAdminClient().rpc("selesaikan_pemeriksaan", {
       p_id: idPemeriksaan,
       p_hasil: hasil,
       p_penyedia: namaMesin,
@@ -204,7 +205,7 @@ export async function POST(request: NextRequest) {
     const pesan = e instanceof Error ? e.message : "Penyedia tidak merespons.";
     console.error("[periksa] penyedia gagal:", pesan);
 
-    await supabase.rpc("selesaikan_pemeriksaan", {
+    await createAdminClient().rpc("selesaikan_pemeriksaan", {
       p_id: idPemeriksaan,
       p_hasil: null,
       p_penyedia: penyedia.nama,
