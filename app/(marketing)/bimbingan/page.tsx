@@ -12,10 +12,11 @@ import { BRAND, waLink } from "@/lib/brand";
 export const revalidate = 120;
 
 export const metadata: Metadata = {
-  title: "Program Bimbingan",
+  title: { absolute: "Jasa Bimbingan Online Skripsi, Tesis, dan Disertasi No.1 di Indonesia" },
   description:
-    `Bimbingan skripsi, tesis, dan disertasi bersama mentor ${BRAND.name}. ` +
-    `Privat per jam maupun langganan bulanan.`,
+    "Bimbingan online skripsi, tesis, dan disertasi bersama mentor berpengalaman. Privat per jam atau langganan bulanan, jadwal fleksibel, sampai paham dan siap sidang.",
+  alternates: { canonical: "/bimbingan" },
+  openGraph: { title: "Jasa Bimbingan Online Skripsi, Tesis, dan Disertasi No.1 di Indonesia", description: "Bimbingan online skripsi, tesis, dan disertasi bersama mentor berpengalaman. Privat per jam atau langganan bulanan, jadwal fleksibel, sampai paham dan siap sidang.", url: "/bimbingan" },
 };
 
 /**

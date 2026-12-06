@@ -3,15 +3,15 @@ import { NavbarUtama } from "@/components/ui/NavbarUtama";
 import { IsiEtalase } from "@/components/katalog/IsiEtalase";
 import { ambilEtalase } from "@/lib/katalog/baca";
 import { ETALASE } from "@/lib/katalog/tipe";
-import { BRAND } from "@/lib/brand";
 
 export const revalidate = 120;
 
 export const metadata: Metadata = {
-  title: "Merchandise",
+  title: { absolute: "Merchandise & Tools Mahasiswa" },
   description:
-    `Buket wisuda, buket uang, buket snack, dan pernak-pernik buatan tangan ` +
-    `dari ${BRAND.name}.`,
+    "Merchandise, buket wisuda, dan tools pendukung mahasiswa dari Ruang Konsul Solo.",
+  alternates: { canonical: "/merchandise" },
+  openGraph: { title: "Merchandise & Tools Mahasiswa", description: "Merchandise, buket wisuda, dan tools pendukung mahasiswa dari Ruang Konsul Solo.", url: "/merchandise" },
 };
 
 /**

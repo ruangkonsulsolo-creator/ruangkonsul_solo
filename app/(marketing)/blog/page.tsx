@@ -8,10 +8,11 @@ import { BRAND } from "@/lib/brand";
 import { NavbarUtama } from "@/components/ui/NavbarUtama";
 
 export const metadata: Metadata = {
-  title: "Blog",
+  title: { absolute: "Blog Kami" },
   description:
-    "Panduan menyusun skripsi, memilih metode penelitian, mengolah data, " +
-    "dan menghadapi sidang — ditulis mentor Ruang Konsul Solo.",
+    "Artikel dan panduan menyusun skripsi, memilih metode penelitian, mengolah data, cek plagiasi, dan menghadapi sidang dari mentor Ruang Konsul Solo.",
+  alternates: { canonical: "/blog" },
+  openGraph: { title: "Blog Kami", description: "Artikel dan panduan menyusun skripsi, memilih metode penelitian, mengolah data, cek plagiasi, dan menghadapi sidang dari mentor Ruang Konsul Solo.", url: "/blog" },
 };
 
 export const dynamic = "force-dynamic";

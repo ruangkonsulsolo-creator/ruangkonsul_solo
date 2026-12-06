@@ -3,15 +3,15 @@ import { NavbarUtama } from "@/components/ui/NavbarUtama";
 import { IsiEtalase } from "@/components/katalog/IsiEtalase";
 import { ambilEtalase } from "@/lib/katalog/baca";
 import { ETALASE } from "@/lib/katalog/tipe";
-import { BRAND } from "@/lib/brand";
 
 export const revalidate = 120;
 
 export const metadata: Metadata = {
-  title: "Layanan Utama",
+  title: { absolute: "Jasa Bimbingan Mahasiswa Offline Solo-Jogja" },
   description:
-    `Bimbingan tatap muka Solo-Jogja, penyusunan jurnal penelitian, dan ` +
-    `olah data bersama mentor ${BRAND.name}.`,
+    "Bimbingan tatap muka di Solo dan Jogja, penyusunan jurnal penelitian, serta olah data dan interpretasi hasil analisis bersama mentor Ruang Konsul Solo.",
+  alternates: { canonical: "/layanan" },
+  openGraph: { title: "Jasa Bimbingan Mahasiswa Offline Solo-Jogja", description: "Bimbingan tatap muka di Solo dan Jogja, penyusunan jurnal penelitian, serta olah data dan interpretasi hasil analisis bersama mentor Ruang Konsul Solo.", url: "/layanan" },
 };
 
 /**

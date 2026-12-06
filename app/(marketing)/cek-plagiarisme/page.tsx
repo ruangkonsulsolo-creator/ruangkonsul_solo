@@ -4,11 +4,11 @@ import type { Tab } from "@/components/periksa/KotakPeriksa";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Cek Plagiarisme, AI & Parafrase",
+  title: { absolute: "Cek Turnitin & AI ZeroGPT mulai 5 Ribuan aja" },
   description:
-    `Cek plagiasi Turnitin & DrillBit, deteksi tulisan AI, dan parafrase naskah skripsi/tesis di ${BRAND.name}. ` +
-    "Bayar per kata lewat QRIS, tanpa daftar akun, laporan bisa diunduh lagi kapan saja.",
+    "Cek plagiasi Turnitin & DrillBit dan deteksi AI ZeroGPT untuk skripsi, tesis, dan jurnal mulai Rp5.000. Bayar QRIS tanpa daftar akun, laporan PDF bisa diunduh lagi kapan saja.",
   alternates: { canonical: "/cek-plagiarisme" },
+  openGraph: { title: "Cek Turnitin & AI ZeroGPT mulai 5 Ribuan aja", description: "Cek plagiasi Turnitin & DrillBit dan deteksi AI ZeroGPT untuk skripsi, tesis, dan jurnal mulai Rp5.000. Bayar QRIS tanpa daftar akun, laporan PDF bisa diunduh lagi kapan saja.", url: "/cek-plagiarisme" },
 };
 
 // Dinamis: ?tab=riwayat membuka sub tab Riwayat Pesanan; ?tab=ai dst membuka tab layanan.

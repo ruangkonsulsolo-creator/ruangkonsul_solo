@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { HalamanCek } from "@/components/periksa/HalamanCek";
 
 export const metadata: Metadata = {
-  title: "Jasa Parafrase Skripsi & Tesis",
-  description: "Parafrase naskah skripsi, tesis dan jurnal tanpa mengubah makna dan tanpa menghapus sitasi. Hasil 1–5 menit, unduh sebagai file Word.",
+  title: { absolute: "Jasa Parafrase File & Proposal" },
+  description:
+    "Parafrase file skripsi, proposal, dan jurnal tanpa mengubah makna dan tanpa menghapus sitasi. Hasil 1–5 menit, unduh sebagai file Word.",
   alternates: { canonical: "/parafrase" },
-  openGraph: { title: "Jasa Parafrase Skripsi & Tesis", description: "Parafrase naskah skripsi, tesis dan jurnal tanpa mengubah makna dan tanpa menghapus sitasi. Hasil 1–5 menit, unduh sebagai file Word.", url: "/parafrase" },
+  openGraph: { title: "Jasa Parafrase File & Proposal", description: "Parafrase file skripsi, proposal, dan jurnal tanpa mengubah makna dan tanpa menghapus sitasi. Hasil 1–5 menit, unduh sebagai file Word.", url: "/parafrase" },
 };
 
 export const dynamic = "force-dynamic";
