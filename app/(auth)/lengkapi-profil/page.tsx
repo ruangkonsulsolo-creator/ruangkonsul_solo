@@ -8,11 +8,12 @@ import { FormLengkapiProfil } from "@/components/auth/FormLengkapiProfil";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Lengkapi Pendaftaran" };
 
-export default async function LengkapiProfilPage({
-  searchParams,
-}: {
-  searchParams: { next?: string };
-}) {
+export default async function LengkapiProfilPage(
+  props: {
+    searchParams: Promise<{ next?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");

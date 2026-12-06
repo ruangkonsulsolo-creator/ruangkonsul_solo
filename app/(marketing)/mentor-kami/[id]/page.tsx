@@ -43,9 +43,8 @@ async function ambil(id: string) {
   return { ...data, nama: nama || "Mentor" };
 }
 
-export async function generateMetadata({
-  params,
-}: { params: { id: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const m = await ambil(params.id);
   if (!m) return { title: "Mentor tidak ditemukan" };
   return {
@@ -70,9 +69,8 @@ function Bagian({
   );
 }
 
-export default async function HalamanMentor({
-  params,
-}: { params: { id: string } }) {
+export default async function HalamanMentor(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const m = await ambil(params.id);
   if (!m) notFound();
 

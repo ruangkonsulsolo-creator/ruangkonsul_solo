@@ -12,7 +12,8 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: `Pesanan Produk | ${BRAND.name}` };
 
-export default async function PesananProdukPage({ searchParams }: { searchParams: { pesanan?: string; pending?: string } }) {
+export default async function PesananProdukPage(props: { searchParams: Promise<{ pesanan?: string; pending?: string }> }) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/dashboard/pesanan-produk");

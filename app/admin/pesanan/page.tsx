@@ -17,7 +17,10 @@ const STATUS_CONFIG: Record<string, { label: string; variant: "success"|"warning
   processing_failed: { label: "Gagal Proses", variant: "destructive" },
 };
 
-export default async function AdminPesananPage({ searchParams }: { searchParams: { status?: string; page?: string; q?: string } }) {
+export default async function AdminPesananPage(
+  props: { searchParams: Promise<{ status?: string; page?: string; q?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   const pageSize = 20;
   const page = Math.max(1, parseInt(searchParams.page ?? "1", 10));

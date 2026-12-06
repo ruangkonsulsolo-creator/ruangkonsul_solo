@@ -23,8 +23,8 @@ export async function rateLimit(key: string, windowSeconds: number, max: number)
 }
 
 /** IP klien (di belakang proxy Vercel/Cloudflare). */
-export function clientIp(): string {
-  const h = headers();
+export async function clientIp(): Promise<string> {
+  const h = await headers();
   // Vercel menimpa x-real-ip / x-forwarded-for dengan IP asli klien.
   // cf-connecting-ip TIDAK dipakai: situs tidak di belakang Cloudflare, jadi
   // header itu bisa dikarang penyerang untuk lolos dari batas per IP.

@@ -17,9 +17,8 @@ export const revalidate = 120;
  * programmer.
  */
 
-export async function generateMetadata({
-  params,
-}: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const { etalase } = await ambilEtalase(params.slug);
   if (!etalase) return { title: "Etalase tidak ditemukan" };
   return {
@@ -28,9 +27,8 @@ export async function generateMetadata({
   };
 }
 
-export default async function HalamanEtalase({
-  params,
-}: { params: { slug: string } }) {
+export default async function HalamanEtalase(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const { etalase, kategori, produk } = await ambilEtalase(params.slug);
   if (!etalase) return notFound();
 

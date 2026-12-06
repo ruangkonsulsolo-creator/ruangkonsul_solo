@@ -82,11 +82,12 @@ const waktu = new Intl.DateTimeFormat("id-ID", {
   day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
 });
 
-export default async function AdminPembayaranPage({
-  searchParams,
-}: {
-  searchParams: { status?: string; jenis?: string; q?: string; hal?: string; tampil?: string };
-}) {
+export default async function AdminPembayaranPage(
+  props: {
+    searchParams: Promise<{ status?: string; jenis?: string; q?: string; hal?: string; tampil?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   if (searchParams.tampil === "refund") return <HalamanRefund status={searchParams.status} />;
   // Akses admin/superadmin sudah dijaga app/admin/layout.tsx + RLS payments_select_staff.
   const supabase = createClient();

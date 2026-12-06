@@ -6,7 +6,7 @@ import { z } from "zod";
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
-  user_id: z.string().uuid(),
+  user_id: z.guid(),
   aksi: z.enum(["angkat", "turunkan", "aktifkan", "nonaktifkan", "foto"]),
   avatar_url: z.string().trim().max(500).regex(/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\//, "Foto harus dari unggahan.").optional(),
   display_name: z.string().trim().min(2).max(120).optional(),

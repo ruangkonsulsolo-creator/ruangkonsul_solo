@@ -15,7 +15,8 @@ const FILTER = ["dibayar", "diproses", "dikirim", "selesai", "menunggu_pembayara
 
 const PER_HAL = 50;
 
-export default async function AdminPesananProdukPage({ searchParams }: { searchParams: { status?: string; hal?: string } }) {
+export default async function AdminPesananProdukPage(props: { searchParams: Promise<{ status?: string; hal?: string }> }) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   const status = FILTER.includes(searchParams.status ?? "") ? searchParams.status! : "dibayar";
   const hal = Math.max(1, parseInt(searchParams.hal ?? "1", 10) || 1);

@@ -43,9 +43,8 @@ async function konteks(slug: string) {
   };
 }
 
-export async function generateMetadata({
-  params,
-}: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const produk = await ambilProduk(params.slug);
   if (!produk) return { title: "Produk tidak ditemukan" };
   return {
@@ -56,9 +55,8 @@ export async function generateMetadata({
   };
 }
 
-export default async function HalamanProduk({
-  params,
-}: { params: { slug: string } }) {
+export default async function HalamanProduk(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const data = await konteks(params.slug);
   // return, bukan sekadar memanggil: penyempitan tipe setelah baris ini
   // jadi tidak bergantung pada notFound() yang bertipe never.

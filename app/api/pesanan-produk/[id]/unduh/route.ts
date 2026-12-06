@@ -10,7 +10,8 @@ export const dynamic = "force-dynamic";
  * ?i=<n>          → file hasil ke-n (pemilik pesanan atau staf)
  * ?naskah=<n>     → naskah customer ke-n (staf saja, atau pemiliknya)
  */
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const auth = await requireUser();
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) return NextResponse.json({ error: "Id tidak valid." }, { status: 400 });

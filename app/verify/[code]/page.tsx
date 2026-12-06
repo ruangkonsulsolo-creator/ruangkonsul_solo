@@ -10,10 +10,11 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: `Verifikasi Receipt | ${BRAND.name}`, robots: { index: false } };
 
 /** Halaman publik: cek keaslian receipt dari nomornya. Hanya data minimal yang ditampilkan. */
-export default async function VerifyReceiptPage({ params }: { params: { code: string } }) {
+export default async function VerifyReceiptPage(props: { params: Promise<{ code: string }> }) {
+  const params = await props.params;
   const code = decodeURIComponent(params.code).slice(0, 40);
   // Anti brute-force enumerasi nomor receipt
-  const allowed = await rateLimit(`verify:${clientIp()}`, 60, 20);
+  const allowed = await rateLimit(`verify:${await clientIp()}`, 60, 20);
   const r = allowed && /^RCP-\d{8}-[A-Z0-9]{8}$/i.test(code) ? await verifyReceipt(code) : null;
   const valid = r && (r.status === "paid" || r.status === "refunded");
 

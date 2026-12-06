@@ -30,11 +30,12 @@ function tanggalId(iso: string): string {
   });
 }
 
-export default async function HalamanLaporan({
-  params,
-}: {
-  params: { id: string };
-}) {
+export default async function HalamanLaporan(
+  props: {
+    params: Promise<{ id: string }>;
+  }
+) {
+  const params = await props.params;
   const supabase = createClient({ tamu: true });
 
   // RLS membatasi baris ke pemiliknya, jadi tidak perlu memeriksa user_id

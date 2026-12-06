@@ -6,7 +6,7 @@ import { lepasBookingKedaluwarsa } from "@/lib/booking/lepas-kedaluwarsa";
 export const dynamic = "force-dynamic";
 
 const querySchema = z.object({
-  mentor_id: z.string().uuid().optional(),
+  mentor_id: z.guid().optional(),
   /** Tanggal awal rentang, format YYYY-MM-DD. Default: hari ini WIB. */
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   /** Jumlah hari ke depan yang diambil. Maksimal 42 (6 minggu kalender). */

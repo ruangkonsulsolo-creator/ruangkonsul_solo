@@ -17,7 +17,7 @@ export function kodeReferralValid(kode: unknown): kode is string {
  * /daftar?ref=… (supaya pendaftaran lewat Google tetap tercatat).
  */
 export async function pasangReferral(userId: string, kodeMetadata?: unknown) {
-  const jar = cookies();
+  const jar = await cookies();
   const kode = kodeReferralValid(kodeMetadata) ? kodeMetadata : jar.get(COOKIE_REF)?.value;
   if (!kodeReferralValid(kode)) return;
   try {

@@ -35,7 +35,7 @@ async function pulihkanSaldoTertunda(userId: string): Promise<boolean> {
 }
 
 const Body = z.union([
-  z.object({ paket_id: z.string().uuid() }),
+  z.object({ paket_id: z.guid() }),
   // Bayar langsung sebesar kekurangan biaya cek naskah (tanpa memilih paket).
   z.object({
     nominal: z.number().int().min(1000).max(5_000_000),

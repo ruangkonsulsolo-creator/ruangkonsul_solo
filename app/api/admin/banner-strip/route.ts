@@ -17,7 +17,7 @@ const tautan = z
   .refine((v) => v === "" || v.startsWith("/") || /^https:\/\//.test(v), "Link harus diawali / atau https://");
 
 const skema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   title: z.string().trim().min(1, "Judul/keterangan wajib diisi.").max(200),
   image_url: z
     .string()

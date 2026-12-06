@@ -9,7 +9,7 @@ import { formatRupiah } from "@/lib/utils/format-currency";
 export const dynamic = "force-dynamic";
 
 const skema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   status: z.enum(["selesai", "ditolak"]),
   catatan: z.string().trim().max(300).optional().default(""),
 });

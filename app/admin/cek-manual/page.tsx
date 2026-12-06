@@ -22,7 +22,8 @@ type KunciTab = keyof typeof TAB;
  * "Perlu dikirim" = sudah dibayar tapi laporan belum diunggah; "Terkirim" =
  * laporan sudah diunggah & customer sudah diberi tahu.
  */
-export default async function AdminCekManualPage({ searchParams }: { searchParams: { tab?: string; q?: string } }) {
+export default async function AdminCekManualPage(props: { searchParams: Promise<{ tab?: string; q?: string }> }) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   const tab: KunciTab = (searchParams.tab as KunciTab) in TAB ? (searchParams.tab as KunciTab) : "pending";
   const q = searchParams.q?.trim();

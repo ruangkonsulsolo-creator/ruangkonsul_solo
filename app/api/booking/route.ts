@@ -8,7 +8,7 @@ const skema = z.object({
   nama: z.string().trim().min(1).max(100),
   prodi: z.string().trim().max(120).optional().nullable(),
   whatsapp: z.string().trim().regex(/^\+?[0-9 ()-]{8,20}$/, "Nomor WhatsApp tidak valid."),
-  mentor_id: z.string().uuid().optional().nullable(),
+  mentor_id: z.guid().optional().nullable(),
   tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable(),
   jam: z.string().regex(/^\d{2}:\d{2}$/).optional().nullable(),
   kebutuhan: z.array(z.string().trim().min(1).max(60)).min(1).max(10),
@@ -17,7 +17,7 @@ const skema = z.object({
 
 export async function POST(request: NextRequest) {
   // Form publik tanpa login: batasi per IP supaya tidak jadi pintu spam.
-  if (!(await rateLimit(`lead:${clientIp()}`, 600, 5))) {
+  if (!(await rateLimit(`lead:${await clientIp()}`, 600, 5))) {
     return NextResponse.json({ error: "Terlalu banyak permintaan. Coba lagi nanti." }, { status: 429 });
   }
 

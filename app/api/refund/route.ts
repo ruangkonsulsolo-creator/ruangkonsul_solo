@@ -14,7 +14,7 @@ const teks = (maks: number, label: string) =>
   z.string().trim().min(2, `${label} wajib diisi.`).max(maks, `${label} terlalu panjang.`);
 
 const skema = z.object({
-  pemeriksaan_id: z.string().uuid(),
+  pemeriksaan_id: z.guid(),
   nama_customer: teks(100, "Nama"),
   no_whatsapp: whatsappSchema,
   bank: teks(50, "Bank / e-wallet"),

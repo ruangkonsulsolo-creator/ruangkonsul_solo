@@ -70,8 +70,8 @@ export async function GET(request: NextRequest) {
 }
 
 const skemaTulis = z.object({
-  mentorId: z.string().uuid(),
-  bookingId: z.string().uuid(),
+  mentorId: z.guid(),
+  bookingId: z.guid(),
   rating: z.number().int().min(1).max(5),
   komentar: z.string().trim().max(2000).optional(),
 });
@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
 }
 
 const skemaBalas = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   balasan: z.string().trim().min(1).max(2000),
 });
 

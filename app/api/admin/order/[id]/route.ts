@@ -2,10 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { updateOrderStatusSchema } from "@/lib/validators/admin.schema";
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -34,7 +32,7 @@ export async function PATCH(
   const parsed = updateOrderStatusSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.errors[0]?.message ?? "Input tidak valid." },
+      { error: parsed.error.issues[0]?.message ?? "Input tidak valid." },
       { status: 422 }
     );
   }

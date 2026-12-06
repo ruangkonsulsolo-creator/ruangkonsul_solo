@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
  */
 
 const skema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   name: z.string().trim().min(2).max(160),
   description: z.string().trim().max(3000).nullable().optional(),
   category: z.string().trim().max(80).nullable().optional(),

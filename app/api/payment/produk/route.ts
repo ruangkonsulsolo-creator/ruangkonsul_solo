@@ -12,7 +12,7 @@ import { ESTIMASI_BAWAAN } from "@/lib/katalog/tipe";
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
-  produk_id: z.string().uuid(),
+  produk_id: z.guid(),
   jumlah: z.number().int().min(1).max(100),
   whatsapp: z.string().max(25),
   catatan: z.string().trim().max(500).optional(),
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
 
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.errors[0]?.message ?? "Input tidak valid." }, { status: 422 });
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Input tidak valid." }, { status: 422 });
   }
   const input = parsed.data;
 

@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
 }
 
 const skema = z.object({
-  percakapanId: z.string().uuid(),
+  percakapanId: z.guid(),
   isi: z.string().trim().min(1).max(MAKS_ISI),
 });
 

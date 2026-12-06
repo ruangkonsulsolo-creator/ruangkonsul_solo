@@ -32,11 +32,12 @@ type MentorRow = {
 };
 
 
-export default async function BookingPage({
-  searchParams,
-}: {
-  searchParams: { mentor?: string; produk?: string; tanggal?: string; slot?: string };
-}) {
+export default async function BookingPage(
+  props: {
+    searchParams: Promise<{ mentor?: string; produk?: string; tanggal?: string; slot?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
 
   // Datang dari halaman paket "per jam": harga mengikuti paket.

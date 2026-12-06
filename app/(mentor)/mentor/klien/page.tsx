@@ -22,7 +22,8 @@ const FILTER: Array<[string, string]> = [
  * selalu kosong. Mentor juga tidak punya akses RLS ke profil customer, jadi
  * data dibaca lewat service role SETELAH kepemilikan mentor dipastikan.
  */
-export default async function KlienMentorPage({ searchParams }: { searchParams: { status?: string } }) {
+export default async function KlienMentorPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/mentor/klien");

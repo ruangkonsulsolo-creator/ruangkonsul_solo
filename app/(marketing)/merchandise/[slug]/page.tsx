@@ -7,10 +7,11 @@ import { permanentRedirect } from "next/navigation";
  * halaman di /produk/<slug>. Tautan yang sudah terlanjur dibagikan ke
  * pelanggan tetap diarahkan ke sana, bukan jatuh ke 404.
  */
-export default function ProdukMerchandiseLama({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export default async function ProdukMerchandiseLama(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   permanentRedirect(`/produk/${params.slug}`);
 }

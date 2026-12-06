@@ -21,7 +21,7 @@ const teks = (maks: number) => z.string().trim().max(maks);
 const opsional = (maks: number) => teks(maks).nullable().optional();
 
 const skemaEtalase = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   slug: teks(80).regex(/^[a-z0-9-]+$/, "Hanya huruf kecil, angka, dan tanda hubung."),
   nama: teks(120).min(2),
   deskripsi: opsional(500),
@@ -31,8 +31,8 @@ const skemaEtalase = z.object({
 });
 
 const skemaKategori = z.object({
-  id: z.string().uuid().optional(),
-  etalase_id: z.string().uuid(),
+  id: z.guid().optional(),
+  etalase_id: z.guid(),
   slug: teks(80).regex(/^[a-z0-9-]+$/, "Hanya huruf kecil, angka, dan tanda hubung."),
   nama: teks(120).min(2),
   urutan: z.number().int().min(0).max(9999).optional(),
@@ -40,9 +40,9 @@ const skemaKategori = z.object({
 });
 
 const skemaProduk = z.object({
-  id: z.string().uuid().optional(),
-  etalase_id: z.string().uuid(),
-  kategori_id: z.string().uuid().nullable().optional(),
+  id: z.guid().optional(),
+  etalase_id: z.guid(),
+  kategori_id: z.guid().nullable().optional(),
   slug: teks(120).regex(/^[a-z0-9-]+$/, "Hanya huruf kecil, angka, dan tanda hubung."),
   nama: teks(200).min(2),
   subjudul: opsional(200),
@@ -69,7 +69,7 @@ const skemaProduk = z.object({
 });
 
 const skemaTestimoni = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   isi: teks(400).min(3),
   penulis: opsional(80),
   layanan: opsional(80),

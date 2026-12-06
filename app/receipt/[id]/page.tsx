@@ -13,7 +13,8 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: `Receipt | ${BRAND.name}`, robots: { index: false } };
 
-export default async function ReceiptPage({ params }: { params: { id: string } }) {
+export default async function ReceiptPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const res = await getReceiptForViewer(params.id);
   if (!res.ok) {
     if (res.status === 401) redirect(`/login?next=/receipt/${params.id}`);

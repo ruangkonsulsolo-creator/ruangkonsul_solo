@@ -9,11 +9,12 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: `Detail Pesanan | ${BRAND.name}` };
 
-export default async function AdminPesananDetailPage({
-  params,
-}: {
-  params: { id: string };
-}) {
+export default async function AdminPesananDetailPage(
+  props: {
+    params: Promise<{ id: string }>;
+  }
+) {
+  const params = await props.params;
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) { if (!PREVIEW_MODE) redirect("/login"); }

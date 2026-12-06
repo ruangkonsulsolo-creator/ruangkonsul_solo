@@ -24,13 +24,14 @@ const TAHAP: Record<string, TahapPesanan> = {
 };
 
 /** Status satu pesanan produk/jasa: Dibuat → Dibayar → Diproses → Selesai. */
-export default async function StatusPesananProdukPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: { baru?: string; pending?: string };
-}) {
+export default async function StatusPesananProdukPage(
+  props: {
+    params: Promise<{ id: string }>;
+    searchParams: Promise<{ baru?: string; pending?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) return notFound();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();

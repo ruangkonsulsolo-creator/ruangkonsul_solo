@@ -10,10 +10,8 @@ async function arahkanKeLaporan(path: string) {
   return NextResponse.redirect(data.signedUrl);
 }
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   // Tautan WhatsApp bertoken: unduh tanpa sesi (tamu di perangkat lain).
   const t = request.nextUrl.searchParams.get("t");
   if (/^[0-9a-f-]{36}$/i.test(params.id) && tokenPesananValid(params.id, t)) {

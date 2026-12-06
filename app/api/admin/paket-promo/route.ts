@@ -7,7 +7,7 @@ import { wajibStaf } from "@/lib/auth/wajib-staf";
 export const dynamic = "force-dynamic";
 
 const skema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   judul: z.string().trim().min(2, "Judul minimal 2 karakter.").max(120),
   harga_mulai: z.number().int().min(0, "Harga tidak boleh negatif.").max(100_000_000),
   satuan: z.string().trim().min(1, "Satuan wajib diisi.").max(40),

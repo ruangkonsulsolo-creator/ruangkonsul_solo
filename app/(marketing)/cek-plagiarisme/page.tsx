@@ -16,7 +16,8 @@ export const dynamic = "force-dynamic";
 
 const TAB_SAH: Tab[] = ["plagiasi", "ai", "drillbit", "parafrase"];
 
-export default function CekPlagiarismePage({ searchParams }: { searchParams: { tab?: string } }) {
+export default async function CekPlagiarismePage(props: { searchParams: Promise<{ tab?: string }> }) {
+  const searchParams = await props.searchParams;
   const t = searchParams.tab as Tab | undefined;
   return <HalamanCek awalRiwayat={searchParams.tab === "riwayat"} awalTab={t && TAB_SAH.includes(t) ? t : undefined} />;
 }

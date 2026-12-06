@@ -128,7 +128,7 @@ export async function GET() {
   return NextResponse.json({ data });
 }
 
-const skema = z.object({ mentorId: z.string().uuid() });
+const skema = z.object({ mentorId: z.guid() });
 
 /**
  * Membuka percakapan dengan seorang mentor.

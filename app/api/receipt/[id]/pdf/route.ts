@@ -5,7 +5,8 @@ import { renderReceiptPdf } from "@/lib/receipt/pdf";
 export const dynamic = "force-dynamic";
 
 /** GET /api/receipt/{paymentId}/pdf — unduh receipt PDF (pemilik / staff). */
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const res = await getReceiptForViewer(params.id);
   if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.status });
   if (res.receipt.status !== "paid" && res.receipt.status !== "refunded") {

@@ -14,7 +14,8 @@ export const metadata: Metadata = { title: "Hasil Cek Naskah", robots: { index: 
  * dengan setelah bayar: skor + unduh laporan asli penyedia (ZeroGPT) / Word.
  * Pemilik saja (akun atau sesi tamu); RLS tabel pemeriksaan yang menyaring.
  */
-export default async function HasilCekPage({ params }: { params: { id: string } }) {
+export default async function HasilCekPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
   const supabase = createClient({ tamu: true });
   const user = await getUserTermasukTamu(supabase);

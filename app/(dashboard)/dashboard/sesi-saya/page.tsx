@@ -66,11 +66,12 @@ function labelStatus(b: Row): { label: string; cls: string } {
   }
 }
 
-export default async function SesiSayaPage({
-  searchParams,
-}: {
-  searchParams: { booking?: string };
-}) {
+export default async function SesiSayaPage(
+  props: {
+    searchParams: Promise<{ booking?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   const {
     data: { user },

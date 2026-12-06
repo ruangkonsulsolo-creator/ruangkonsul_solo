@@ -10,10 +10,10 @@ export const dynamic = "force-dynamic";
 
 const schema = z
   .object({
-    payment_id: z.string().uuid().optional(),
+    payment_id: z.guid().optional(),
     // alternatif: cari pembayaran pending terbaru untuk referensi ini
     purpose: z.enum(["order", "produk", "booking", "saldo"]).optional(),
-    reference_id: z.string().uuid().optional(),
+    reference_id: z.guid().optional(),
   })
   .refine((v) => v.payment_id || (v.purpose && v.reference_id), {
     message: "payment_id atau (purpose + reference_id) wajib diisi.",
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   }
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.errors[0]?.message }, { status: 422 });
+    return NextResponse.json({ error: parsed.error.issues[0]?.message }, { status: 422 });
   }
 
   const admin = createAdminClient();

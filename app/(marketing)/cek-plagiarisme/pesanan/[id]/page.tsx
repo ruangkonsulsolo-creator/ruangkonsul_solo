@@ -6,7 +6,11 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Status Pesanan Cek Plagiasi", robots: { index: false } };
 
 /** Status pesanan laporan untuk semua pemesan, termasuk tamu (tanpa akun). */
-export default function PesananCekPage({ params, searchParams }: { params: { id: string }; searchParams: { t?: string } }) {
+export default async function PesananCekPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   return (
     <div className="min-h-screen bg-slate-50">
       <NavbarUtama />

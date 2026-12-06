@@ -16,7 +16,8 @@ export const runtime = "nodejs";
  *  - parafrase → .docx
  * Hanya pemilik (atau staf) — RLS tabel pemeriksaan yang menyaring.
  */
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) return NextResponse.json({ error: "Tidak ditemukan." }, { status: 404 });
   const supabase = createClient({ tamu: true });
   const { data: { user } } = await supabase.auth.getUser();

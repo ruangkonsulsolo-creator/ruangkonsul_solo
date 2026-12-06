@@ -13,18 +13,19 @@ import { sembunyikanTamu } from "@/lib/supabase/tamu";
  */
 // Types akan di-generate setelah `supabase gen types typescript` dijalankan.
 export function createClient(opsi: { tamu?: boolean } = {}) {
-  const cookieStore = cookies();
-
+  // Next 15+: cookies() asinkron. @supabase/ssr menerima getAll/setAll async,
+  // jadi createClient tetap sinkron dan semua pemanggilnya tidak perlu diubah.
   const klien = createServerClient<any>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() {
-          return cookieStore.getAll();
+        async getAll() {
+          return (await cookies()).getAll();
         },
-        setAll(cookiesToSet) {
+        async setAll(cookiesToSet) {
           try {
+            const cookieStore = await cookies();
             cookiesToSet.forEach(({ name, value, options }) => {
               cookieStore.set(name, value, options);
             });

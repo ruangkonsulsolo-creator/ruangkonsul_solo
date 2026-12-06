@@ -18,7 +18,8 @@ const FILTER: Array<[string, string]> = [
   ["semua", "Semua"],
 ];
 
-export default async function AdminSesiPage({ searchParams }: { searchParams: { status?: string } }) {
+export default async function AdminSesiPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
   // Lapis kedua setelah middleware: data di bawah dibaca dengan service role.
   const auth = await requireUser(STAFF_ROLES);
   if (!auth.ok) redirect("/login?next=/admin/sesi");

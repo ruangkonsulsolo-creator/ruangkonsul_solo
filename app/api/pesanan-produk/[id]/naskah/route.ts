@@ -12,7 +12,8 @@ export const dynamic = "force-dynamic";
 const skema = z.object({ berkas: z.array(skemaBerkas).min(1).max(MAKS_NASKAH) });
 
 /** Customer mengirim naskah susulan untuk pesanan jasa miliknya. */
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const auth = await requireUser();
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { user } = auth.ctx;

@@ -41,7 +41,7 @@ export async function ambilMentorPublik(opsi: { limit?: number } = {}): Promise<
     if (opsi.limit) q = q.limit(opsi.limit);
     const { data, error } = await q;
     if (error) {
-      console.error("[mentor-publik]", error.message);
+      if (!error.message.includes("Dynamic server usage")) console.error("[mentor-publik]", error.message);
       return [];
     }
     const rows = (data ?? []) as unknown as Array<Record<string, unknown>>;

@@ -27,11 +27,12 @@ const DARI: Record<string, string[]> = {
 };
 
 /** Admin memproses pesanan produk: proses → kirim (resi) → selesai, atau batal (refund manual). */
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const auth = await requireUser(STAFF_ROLES);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.errors[0]?.message ?? "Input tidak valid." }, { status: 422 });
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Input tidak valid." }, { status: 422 });
   const input = parsed.data;
 
   const admin = createAdminClient();

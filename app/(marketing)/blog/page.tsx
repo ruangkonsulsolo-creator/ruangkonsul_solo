@@ -157,11 +157,12 @@ async function ambilArtikel(kategori?: string): Promise<Artikel[]> {
     : ARTIKEL_CADANGAN;
 }
 
-export default async function BlogPage({
-  searchParams,
-}: {
-  searchParams: { kategori?: string };
-}) {
+export default async function BlogPage(
+  props: {
+    searchParams: Promise<{ kategori?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const kategoriAktif = searchParams.kategori ?? "Semua";
   const artikel = await ambilArtikel(kategoriAktif);
   const [utama, ...sisanya] = artikel;

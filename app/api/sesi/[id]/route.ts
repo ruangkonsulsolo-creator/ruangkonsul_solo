@@ -34,7 +34,8 @@ const jamWib = new Intl.DateTimeFormat("id-ID", {
   weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta",
 });
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const auth = await requireUser(["mentor", ...STAFF_ROLES]);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { user, role } = auth.ctx;

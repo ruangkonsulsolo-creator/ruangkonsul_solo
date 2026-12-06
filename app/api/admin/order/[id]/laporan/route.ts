@@ -20,7 +20,8 @@ const skema = z.object({
  * (<order id>/laporan.pdf). Rute ini memeriksa berkasnya ada, menyimpan
  * persentase, menandai pesanan selesai, dan memberi tahu customer.
  */
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Masuk dulu." }, { status: 401 });

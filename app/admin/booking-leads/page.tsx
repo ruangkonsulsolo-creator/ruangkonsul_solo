@@ -34,7 +34,7 @@ async function getLeads() {
       .from("booking_leads")
       .select("id, nama, prodi, tanggal, jam, kebutuhan, catatan, whatsapp, is_processed, created_at", { count: "exact" })
       .order("created_at", { ascending: false });
-    if (error) console.error("[booking-leads]", error.message);
+    if (error && !error.message.includes("Dynamic server usage")) console.error("[booking-leads]", error.message);
     const rows = (data ?? []).map((l) => ({
       ...l,
       sesi: l.tanggal ? `${l.tanggal}${l.jam ? ` · ${String(l.jam).slice(0, 5)}` : ""}` : "Belum memilih jadwal",

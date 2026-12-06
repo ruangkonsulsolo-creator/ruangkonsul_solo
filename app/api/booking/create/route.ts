@@ -13,13 +13,13 @@ const BATAS_BAYAR_MENIT = 60;
 export const dynamic = "force-dynamic";
 
 const bodySchema = z.object({
-  slot_id: z.string().uuid(),
-  mentor_id: z.string().uuid(),
+  slot_id: z.guid(),
+  mentor_id: z.guid(),
   topik: z.string().trim().min(4, "Ceritakan singkat yang ingin dibahas.").max(300),
   catatan: z.string().trim().max(1000).optional(),
   whatsapp: z.string().max(25).optional(),
   /** Paket katalog "per jam" yang dipilih — harga mengikuti paket. */
-  produk_id: z.string().uuid().optional(),
+  produk_id: z.guid().optional(),
 });
 
 /** RKS-20261028-4821 — tanggal WIB agar urut dan mudah dicari admin. */

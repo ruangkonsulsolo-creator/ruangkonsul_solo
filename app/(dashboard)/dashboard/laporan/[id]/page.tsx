@@ -4,7 +4,8 @@ import { HalamanLaporanManual } from "@/components/periksa/HalamanLaporanManual"
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Status Pesanan Cek Plagiasi", robots: { index: false } };
 
-export default function LaporanPage({ params }: { params: { id: string } }) {
+export default async function LaporanPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return (
     <HalamanLaporanManual
       id={params.id}

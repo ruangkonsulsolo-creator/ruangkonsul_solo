@@ -6,7 +6,8 @@ import type { Metadata } from "next";
 import { formatRupiah } from "@/lib/utils/format-currency";
 export const metadata: Metadata = { title: `Manajemen User | Admin ${BRAND.name}` };
 
-export default async function AdminUsersPage({ searchParams }: { searchParams: { page?: string } }) {
+export default async function AdminUsersPage(props: { searchParams: Promise<{ page?: string }> }) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   const pageSize = 20;
   const page = Math.max(1, parseInt(searchParams.page ?? "1", 10));
