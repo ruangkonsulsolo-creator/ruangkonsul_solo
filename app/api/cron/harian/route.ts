@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getTransactionStatus } from "@/lib/payment/midtrans";
+import { bereskanPembayaranMenggantung } from "@/lib/payment/fulfillment";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 /**
  * Tugas harian (Vercel Cron, 00:00 WIB — lihat vercel.json).
@@ -10,6 +13,8 @@ export const dynamic = "force-dynamic";
  * 1. Tandai kuota paket yang sudah lewat masa berlaku (pengganti Edge
  *    Function expire-quota-checker yang tidak pernah dijadwalkan) dan
  *    kabari pemiliknya lewat notifikasi.
+ * 2. Bereskan pembayaran "pending" yang melewati masa berlaku: lepaskan stok
+ *    produk dan slot mentor yang tertahan, dan penuhi yang ternyata lunas.
  */
 export async function GET(req: NextRequest) {
   const rahasia = process.env.CRON_SECRET;
@@ -43,6 +48,13 @@ export async function GET(req: NextRequest) {
         }))
       );
     }
+  }
+
+  try {
+    hasil.pembayaran = await bereskanPembayaranMenggantung(getTransactionStatus);
+  } catch (e) {
+    console.error("[cron] pembayaran:", e);
+    hasil.pembayaran = { error: e instanceof Error ? e.message : String(e) };
   }
 
   return NextResponse.json({ ok: true, waktu: now, ...hasil });

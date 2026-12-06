@@ -423,3 +423,54 @@ async function sendReceipt(admin: Admin, p: PaymentRow, description: string) {
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
+
+/**
+ * Bereskan pembayaran yang menggantung "pending" lebih lama dari masa berlaku
+ * Snap (PAYMENT_EXPIRY_HOURS) ditambah jeda. Tanpa ini pesanan produk tetap
+ * menahan stok dan booking tetap menahan slot mentor selamanya bila notifikasi
+ * Midtrans tidak sampai. Status ditanyakan ke Midtrans dulu: yang ternyata
+ * lunas tetap dipenuhi; yang tidak dikenal Midtrans dianggap kedaluwarsa.
+ */
+export async function bereskanPembayaranMenggantung(
+  ambilStatus: (orderId: string) => Promise<MidtransNotification | null>,
+  { jamBatas = 26, maks = 50 }: { jamBatas?: number; maks?: number } = {}
+): Promise<{ diperiksa: number; lunas: number; kedaluwarsa: number; gagal: number }> {
+  const admin = createAdminClient();
+  const batas = new Date(Date.now() - jamBatas * 3600_000).toISOString();
+  const { data: rows } = await admin
+    .from("payments")
+    .select("id, midtrans_order_id, user_id, purpose, reference_id, amount_idr, status")
+    .eq("status", "pending")
+    .lt("created_at", batas)
+    .order("created_at", { ascending: true })
+    .limit(maks);
+
+  const hasil = { diperiksa: 0, lunas: 0, kedaluwarsa: 0, gagal: 0 };
+  for (const p of (rows ?? []) as PaymentRow[]) {
+    hasil.diperiksa++;
+    try {
+      const remote = await ambilStatus(p.midtrans_order_id).catch(() => null);
+      if (remote) {
+        const r = await applyMidtransStatus(remote);
+        if (r.outcome === "paid" && r.changed) hasil.lunas++;
+        else if (r.changed) hasil.kedaluwarsa++;
+        // Masih "pending" di Midtrans melewati masa berlaku: anggap kedaluwarsa.
+        if (r.outcome !== "pending") continue;
+      }
+      const { data: klaim } = await admin
+        .from("payments")
+        .update({ status: "expired" })
+        .eq("id", p.id)
+        .eq("status", "pending")
+        .select("id");
+      if (klaim?.length) {
+        await handleFailure(admin, p, "expired");
+        hasil.kedaluwarsa++;
+      }
+    } catch (err) {
+      hasil.gagal++;
+      console.error(`[payment] bereskan ${p.midtrans_order_id}:`, err);
+    }
+  }
+  return hasil;
+}
