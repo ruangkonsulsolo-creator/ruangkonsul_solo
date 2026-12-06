@@ -35,7 +35,7 @@ import { FormRefund } from "@/components/periksa/FormRefund";
 const rupiah = (n: number) => formatRupiah(n);
 const angka = (n: number) => n.toLocaleString("id-ID");
 
-type Tab = "plagiasi" | "ai" | "drillbit" | "parafrase";
+export type Tab = "plagiasi" | "ai" | "drillbit" | "parafrase";
 
 /** Berkas yang diterima pesanan laporan manual (sama dengan /api/periksa/manual). */
 const EKSTENSI_MANUAL = [".pdf", ".doc", ".docx"];
@@ -82,7 +82,10 @@ export function KotakPeriksa({
   minimum = { kemiripan: 0, ai: 0, parafrase: 0 },
   awalRiwayat = false,
   parafraseSiap = true,
+  awalTab,
 }: {
+  /** Tab yang langsung terbuka (halaman layanan /cek-ai, /parafrase, dst). */
+  awalTab?: Tab;
   /** Kunci model bahasa parafrase sudah disetel di server? */
   parafraseSiap?: boolean;
   /** Buka sub tab Riwayat Pesanan lebih dulu (?tab=riwayat). */
@@ -107,7 +110,9 @@ export function KotakPeriksa({
     ].filter(Boolean) as { id: Tab; label: string }[]
   );
 
-  const [tab, setTab] = useState<Tab>(TABS[0]?.id ?? "ai");
+  const [tab, setTab] = useState<Tab>(
+    (awalTab && TABS.some((t) => t.id === awalTab) ? awalTab : TABS[0]?.id) ?? "ai"
+  );
   const [riwayat, setRiwayat] = useState(awalRiwayat);
   const [teks, setTeks] = useState("");
   const [tempel, setTempel] = useState(false);

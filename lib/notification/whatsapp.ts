@@ -1,4 +1,5 @@
 // Fonnte WhatsApp API — https://fonnte.com/docs
+import { urlSitus } from "@/lib/seo/situs";
 import { BRAND } from "@/lib/brand";
 import { normalizeWhatsApp } from "@/lib/validators/whatsapp";
 
@@ -39,7 +40,7 @@ export async function sendWhatsApp(params: {
 }
 
 export function appUrl() {
-  return (process.env.NEXT_PUBLIC_APP_URL ?? `https://${BRAND.domain}`).replace(/\/$/, "");
+  return urlSitus();
 }
 
 // Template pesan

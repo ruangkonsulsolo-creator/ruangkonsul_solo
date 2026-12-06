@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { BRAND } from "@/lib/brand";
+import { urlSitus } from "@/lib/seo/situs";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
     "Bimbingan skripsi, tesis dan disertasi bersama mentor berpengalaman. " +
     "Pilih mentor, pesan jadwal, dan kerjakan tulisanmu sendiri dengan arahan " +
     "yang jelas. Melayani Solo, Jogja, Jakarta dan Bekasi.",
-  metadataBase: new URL(`https://${BRAND.domain}`),
+  metadataBase: new URL(urlSitus()),
   keywords: [
     "bimbingan skripsi solo",
     "bimbingan tesis jogja",
@@ -31,13 +32,17 @@ export const metadata: Metadata = {
   applicationName: BRAND.name,
   appleWebApp: { capable: true, title: "Ruang Konsul", statusBarStyle: "default" },
   icons: {
-    icon: [{ url: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" }],
+    // Google memakai favicon berkelipatan 48px untuk ikon di hasil pencarian.
+    icon: [
+      { url: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/pwa/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
     apple: [{ url: "/pwa/apple-180.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     title: BRAND.name,
     description: BRAND.tagline,
-    url: `https://${BRAND.domain}`,
+    url: urlSitus(),
     siteName: BRAND.name,
     locale: "id_ID",
     type: "website",

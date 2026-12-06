@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DataTerstrukturBeranda } from "@/components/seo/DataTerstruktur";
 import Image from "next/image";
 import {
   GraduationCap, ArrowRight, CheckCircle2, Star, ChevronDown,
@@ -26,11 +27,12 @@ import { ETALASE } from "@/lib/katalog/tipe";
 import { formatRupiah } from "@/lib/utils/format-currency";
 
 export const metadata: Metadata = {
-  title: `${BRAND.name} — Bimbingan Skripsi & Tesis Solo`,
+  title: { absolute: `${BRAND.name} — Bimbingan Skripsi & Tesis Solo` },
   description:
     "Bimbingan skripsi dan tesis bersama mentor berpengalaman di Solo, Jogja, "
     + "Jakarta dan Bekasi. Pilih mentor, pesan jadwal, kerjakan tulisanmu sendiri "
     + "dengan arahan yang jelas.",
+  alternates: { canonical: "/" },
 };
 
 /* ─── data ──────────────────────────────────────────────────────────────────── */
@@ -97,6 +99,7 @@ export default async function LandingPage() {
   const paketHarian = bimbingan.produk;
   return (
     <div className="min-h-screen bg-white text-slate-900">
+      <DataTerstrukturBeranda />
 
       {/* ── WA Banner ── */}
       <div className="bg-brand text-white text-sm py-2.5 px-4 text-center flex flex-wrap items-center justify-center gap-3">
@@ -744,6 +747,10 @@ export default async function LandingPage() {
               <p className="text-[11px] font-bold uppercase tracking-widest text-brand mb-4">Produk &amp; Fitur</p>
               <ul className="space-y-2.5">
                 {[
+                  { label: "Cek Turnitin",        href: "/cek-turnitin" },
+                  { label: "Cek AI Detector",     href: "/cek-ai" },
+                  { label: "Cek DrillBit",        href: "/cek-drillbit" },
+                  { label: "Jasa Parafrase",      href: "/parafrase" },
                   { label: "Jasa Revisi",         href: "/layanan" },
                   { label: "Jasa PowerPoint",     href: "/layanan" },
                   { label: "Bimbingan Skripsi",   href: "/jadwal" },
