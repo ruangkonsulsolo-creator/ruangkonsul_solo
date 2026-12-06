@@ -79,7 +79,7 @@ function ekstensi(nama: string) {
 export function KotakPeriksa({
   tarif = TARIF,
   aktif = { kemiripan: true, ai: true, parafrase: true },
-  manual = { kecil: 15000, besar: 20000, aktif: false, drillbit: 10000, drillbitAktif: false },
+  manual = { kecil: 15000, besar: 20000, lama: 8000, aktif: false, drillbit: 10000, drillbitAktif: false },
   minimum = { kemiripan: 0, ai: 0, parafrase: 0 },
   awalRiwayat = false,
   parafraseSiap = true,
@@ -98,7 +98,7 @@ export function KotakPeriksa({
   tarif?: Record<JenisPeriksa, number>;
   aktif?: Record<JenisPeriksa, boolean>;
   /** Tarif per berkas cek plagiarisme manual (laporan diunggah tim). */
-  manual?: { kecil: number; besar: number; aktif: boolean; drillbit: number; drillbitAktif: boolean };
+  manual?: { kecil: number; besar: number; lama: number; aktif: boolean; drillbit: number; drillbitAktif: boolean };
   /** Biaya minimum per pemeriksaan instan. */
   minimum?: Record<JenisPeriksa, number>;
 } = {}) {
@@ -162,7 +162,7 @@ export function KotakPeriksa({
   const hargaItem = (it: ItemBerkas) =>
     jenisManual === "drillbit"
       ? manual.drillbit
-      : (it.kata != null ? it.kata > BATAS_KATA_BESAR : it.besar) ? manual.besar : manual.kecil;
+      : formatLaporan === "lama" ? manual.lama : manual.kecil;
   const totalManual = daftar.reduce((s, it) => s + hargaItem(it), 0);
   const kataManual = daftar.reduce((s, it) => s + (it.kata ?? 0), 0);
   const adaMembaca = daftar.some((it) => it.membaca);
@@ -618,10 +618,10 @@ export function KotakPeriksa({
       deskripsi:
         "Unggah naskahmu, tim kami memeriksanya dan mengirim laporan similarity dalam bentuk PDF asli " +
         "beserta persentasenya. Bisa pilih laporan tampilan baru atau lama.",
-      chips: [`${rupiah(manual.kecil)} / file`, "Laporan PDF asli", "Maks. 1×24 jam"],
+      chips: [`Mulai ${rupiah(Math.min(manual.lama, manual.kecil))} / file`, "No Repository", "Laporan PDF asli", "Maks. 1×24 jam"],
       rumus: [
-        `Sampai ${angka(BATAS_KATA_BESAR)} kata (±100 halaman) = ${rupiah(manual.kecil)}.`,
-        `Di atas ${angka(BATAS_KATA_BESAR)} kata = ${rupiah(manual.besar)}.`,
+        `Tampilan Lama = ${rupiah(manual.lama)} / file.`,
+        `Tampilan Baru = ${rupiah(manual.kecil)} / file.`,
         "Laporan dikirim ke Riwayat Pesanan dan dikabari lewat WhatsApp.",
       ],
       badge: "Maks. 1×24 jam",
@@ -821,14 +821,6 @@ export function KotakPeriksa({
                         <X className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
-                    {tab === "plagiasi" && !it.membaca && it.kata == null && (
-                      <label className="mt-2 flex items-start gap-2 pl-[3.25rem] text-xs text-slate-700">
-                        <input type="checkbox" checked={it.besar}
-                          onChange={(e) => setDaftar((d) => d.map((x) => (x.kunci === it.kunci ? { ...x, besar: e.target.checked } : x)))}
-                          className="mt-0.5 h-3.5 w-3.5 accent-[#8B0000]" />
-                        <span>Lebih dari ±100 halaman ({angka(BATAS_KATA_BESAR)} kata)</span>
-                      </label>
-                    )}
                   </li>
                 ))}
               </ul>
@@ -933,7 +925,9 @@ export function KotakPeriksa({
                       {formatLaporan === f && <span className="h-2.5 w-2.5 rounded-full bg-brand" />}
                     </span>
                     <span>
-                      <span className="block text-sm font-bold text-slate-900">{FORMAT_LAPORAN[f]}</span>
+                      <span className="block text-sm font-bold text-slate-900">
+                        {FORMAT_LAPORAN[f]} · <span className="text-brand">{rupiah(f === "lama" ? manual.lama : manual.kecil)}</span>
+                      </span>
                       <span className="block text-xs text-slate-500">
                         {f === "baru" ? "Sesuai tampilan laporan terkini" : "Untuk kampus yang masih memakai format lama"}
                       </span>
@@ -977,7 +971,7 @@ export function KotakPeriksa({
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-500">Tarif</dt>
                 <dd className="text-right font-semibold text-slate-900">
-                  {instan ? `${rupiah(tarif[jenis])} / 1.000 kata` : `${rupiah(jenisManual === "drillbit" ? manual.drillbit : manual.kecil)} / file`}
+                  {instan ? `${rupiah(tarif[jenis])} / 1.000 kata` : `${rupiah(jenisManual === "drillbit" ? manual.drillbit : formatLaporan === "lama" ? manual.lama : manual.kecil)} / file`}
                 </dd>
               </div>
               {instan && minimum[jenis] > 0 && (

@@ -14,7 +14,8 @@ export const SLUG_PERIKSA: Record<JenisPeriksa, string> = {
 };
 
 export type TarifPeriksa = Record<JenisPeriksa, number>;
-export type TarifManual = { kecil: number; besar: number; aktif: boolean; drillbit: number; drillbitAktif: boolean };
+/** kecil = Turnitin tampilan baru, lama = tampilan lama. */
+export type TarifManual = { kecil: number; besar: number; lama: number; aktif: boolean; drillbit: number; drillbitAktif: boolean };
 export type StatusPeriksa = {
   tarif: TarifPeriksa;
   aktif: Record<JenisPeriksa, boolean>;
@@ -39,7 +40,7 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
   const tarif: TarifPeriksa = { ...TARIF };
   const aktif: Record<JenisPeriksa, boolean> = { kemiripan: true, ai: true, parafrase: true };
   // Mode manual baru aktif bila migration 042 sudah menambah layanannya.
-  const manual: TarifManual = { kecil: 15000, besar: 20000, aktif: false, drillbit: 10000, drillbitAktif: false };
+  const manual: TarifManual = { kecil: 15000, besar: 20000, lama: 8000, aktif: false, drillbit: 10000, drillbitAktif: false };
   const minimum: Record<JenisPeriksa, number> = { kemiripan: 0, ai: 0, parafrase: 0 };
   const habis: Record<TabLayanan, boolean> = { ...TANPA_HABIS };
   try {
@@ -49,7 +50,7 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
     const { data } = await createAdminClient()
       .from("services")
       .select("*")
-      .in("slug", [...Object.values(SLUG_PERIKSA), SLUG_MANUAL.kecil, SLUG_MANUAL.besar, SLUG_MANUAL.drillbit]);
+      .in("slug", [...Object.values(SLUG_PERIKSA), SLUG_MANUAL.kecil, SLUG_MANUAL.lama, SLUG_MANUAL.besar, SLUG_MANUAL.drillbit]);
     for (const jenis of Object.keys(SLUG_PERIKSA) as JenisPeriksa[]) {
       const row = data?.find((r) => r.slug === SLUG_PERIKSA[jenis]);
       if (!row) continue;
@@ -65,6 +66,8 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
       manual.besar = besar?.price_idr ?? kecil.price_idr;
       manual.aktif = kecil.is_active !== false;
     }
+    const lama = data?.find((r) => r.slug === SLUG_MANUAL.lama);
+    if (lama && Number(lama.price_idr) > 0) manual.lama = lama.price_idr;
     for (const l of LAYANAN_24JAM) {
       habis[l.tab] = l.slugs.some((sl) => data?.find((r) => r.slug === sl)?.stok_habis === true);
     }

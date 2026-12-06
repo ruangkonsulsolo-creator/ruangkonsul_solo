@@ -14,7 +14,7 @@ export default async function AdminLayananPage() {
   const { data: services } = await supabase
     .from("services")
     .select("*")
-    .in("slug", [...Object.values(SLUG_PERIKSA), SLUG_MANUAL.kecil, SLUG_MANUAL.besar, SLUG_MANUAL.drillbit])
+    .in("slug", [...Object.values(SLUG_PERIKSA), SLUG_MANUAL.kecil, SLUG_MANUAL.lama, SLUG_MANUAL.drillbit])
     .order("created_at", { ascending: true });
   return (
     <div className="space-y-6 max-w-7xl">

@@ -83,7 +83,8 @@ export async function POST(request: NextRequest) {
 
   const drillbit = d.jenis_manual === "drillbit";
   const formatLaporan = drillbit ? null : d.format_laporan ?? "baru";
-  const slugUntuk = (kata: number) => (drillbit ? SLUG_MANUAL.drillbit : kata > BATAS_KATA_BESAR ? SLUG_MANUAL.besar : SLUG_MANUAL.kecil);
+  // Harga Turnitin ditentukan tampilan laporan (lama/baru), bukan jumlah halaman.
+  const slugUntuk = (_kata: number) => (drillbit ? SLUG_MANUAL.drillbit : formatLaporan === "lama" ? SLUG_MANUAL.lama : SLUG_MANUAL.kecil);
   const slugDipakai = [...new Set(daftar.map((b) => slugUntuk(b.jumlah_kata)))];
   const { data: layananRows } = await admin.from("services").select("*").in("slug", slugDipakai);
   const layananPer = new Map((layananRows ?? []).map((l) => [l.slug, l]));
