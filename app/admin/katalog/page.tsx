@@ -6,9 +6,8 @@ import {
   KOLOM_ETALASE, KOLOM_KATEGORI, KOLOM_PRODUK, lengkapiProduk,
   type Etalase, type Kategori, type Produk,
 } from "@/lib/katalog/tipe";
-import { BRAND } from "@/lib/brand";
 
-export const metadata: Metadata = { title: `Katalog | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Katalog` };
 export const dynamic = "force-dynamic";
 
 /**

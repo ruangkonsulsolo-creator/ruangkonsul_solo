@@ -1,10 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { PaketSaldoForm } from "@/components/admin/PaketSaldoForm";
-import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Paket Isi Saldo | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Paket Isi Saldo · Admin` };
 
 /**
  * Dulu halaman ini mengelola quota_packages (kuota per layanan) dari alur

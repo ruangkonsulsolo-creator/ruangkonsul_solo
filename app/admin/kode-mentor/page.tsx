@@ -1,10 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { KodeMentorPanel, type KodeMentor } from "@/components/admin/KodeMentorPanel";
-import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Kode Mentor | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Kode Mentor · Admin` };
 
 /** Kode undangan sekali pakai untuk pendaftaran mentor (migration 039). */
 export default async function AdminKodeMentorPage() {

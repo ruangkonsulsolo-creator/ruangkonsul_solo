@@ -2,11 +2,10 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import Link from "next/link";
-import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import { formatRupiah } from "@/lib/utils/format-currency";
 import { idLayananManual } from "@/lib/periksa/layanan-manual";
-export const metadata: Metadata = { title: `Manajemen Pesanan | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Manajemen Pesanan · Admin` };
 
 const STATUS_CONFIG: Record<string, { label: string; variant: "success"|"warning"|"info"|"destructive"|"secondary" }> = {
   menunggu_pembayaran: { label: "Menunggu Bayar", variant: "warning" },

@@ -3,7 +3,7 @@ import { BRAND } from "@/lib/brand";
 import { HalamanLegal, type BagianLegal } from "@/components/legal/HalamanLegal";
 
 export const metadata: Metadata = {
-  title: `Kebijakan Privasi | ${BRAND.name}`,
+  title: `Kebijakan Privasi`,
   description: `Bagaimana ${BRAND.name} mengumpulkan, memakai, dan melindungi data pribadimu.`,
 };
 

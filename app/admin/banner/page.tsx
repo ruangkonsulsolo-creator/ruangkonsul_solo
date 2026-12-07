@@ -1,11 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { KelolaHeroSlide, type Slide } from "@/components/admin/KelolaHeroSlide";
 import { KelolaBannerStrip, type BannerStrip } from "@/components/admin/KelolaBannerStrip";
-import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Banner Beranda | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Banner Beranda · Admin` };
 
 export default async function AdminBannerPage() {
   const supabase = createClient();

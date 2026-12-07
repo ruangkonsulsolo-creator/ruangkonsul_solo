@@ -1,10 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import { formatRupiah } from "@/lib/utils/format-currency";
-export const metadata: Metadata = { title: `Manajemen User | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Manajemen User · Admin` };
 
 export default async function AdminUsersPage(props: { searchParams: Promise<{ page?: string }> }) {
   const searchParams = await props.searchParams;

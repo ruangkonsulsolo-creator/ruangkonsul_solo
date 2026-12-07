@@ -2,10 +2,9 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { BRAND } from "@/lib/brand";
 import { BookOpen, FileText, Video, Download, Upload, ArrowRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: `Materi & Modul | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Materi & Modul` };
 
 const MODULES = [
   { id: "mod1", title: "Template Skripsi S1 — BAB 1-3", type: "document", size: "2.4 MB", downloads: 34, category: "Skripsi S1" },

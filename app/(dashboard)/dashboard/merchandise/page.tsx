@@ -6,7 +6,7 @@ import { ETALASE } from "@/lib/katalog/tipe";
 import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: `Merchandise | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Merchandise` };
 
 /**
  * Merchandise di dashboard customer.

@@ -8,10 +8,9 @@ import { formatRupiah } from "@/lib/utils/format-currency";
 import { BayarUlangPesanan } from "@/components/katalog/BayarUlangPesanan";
 import { ReceiptPendingSync } from "@/components/payment/ReceiptPendingSync";
 import { lepasBookingKedaluwarsa } from "@/lib/booking/lepas-kedaluwarsa";
-import { BRAND } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Sesi Saya | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Sesi Saya` };
 
 type Row = {
   id: string;

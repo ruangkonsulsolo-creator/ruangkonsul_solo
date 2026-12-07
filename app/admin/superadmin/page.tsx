@@ -3,7 +3,7 @@ import { SuperadminStats } from "@/components/admin/SuperadminStats";
 import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: `Superadmin Panel | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Superadmin Panel` };
 
 // ── Coba ambil data real dari DB, fallback ke dummy ──────────────
 async function getData() {

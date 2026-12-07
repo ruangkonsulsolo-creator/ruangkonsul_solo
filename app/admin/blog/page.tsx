@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { BlogAdminTable } from "@/components/admin/BlogAdminTable";
 import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: `Kelola Blog | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Kelola Blog · Admin` };
 
 export default async function AdminBlogPage() {
   const supabase = createClient();

@@ -5,12 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ClipboardList, Users, TrendingUp, Clock } from "lucide-react";
-import { BRAND } from "@/lib/brand";
 import { StatusStokLayanan } from "@/components/admin/StatusStokLayanan";
 import { LAYANAN_24JAM } from "@/lib/periksa/stok";
 import type { Metadata } from "next";
 import { formatRupiah } from "@/lib/utils/format-currency";
-export const metadata: Metadata = { title: `Admin Dashboard | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Admin Dashboard` };
 
 function fmt(n: number) { return formatRupiah(n); }
 

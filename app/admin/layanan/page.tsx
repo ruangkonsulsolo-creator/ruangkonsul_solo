@@ -1,11 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { LayananConfigForm } from "@/components/admin/LayananConfigForm";
 import { StatusStokLayanan } from "@/components/admin/StatusStokLayanan";
-import { BRAND } from "@/lib/brand";
 import { SLUG_PERIKSA } from "@/lib/periksa/tarif";
 import { SLUG_MANUAL } from "@/lib/periksa/manual";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: `Konfigurasi Layanan | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Konfigurasi Layanan · Admin` };
 
 export default async function AdminLayananPage() {
   const supabase = createClient();

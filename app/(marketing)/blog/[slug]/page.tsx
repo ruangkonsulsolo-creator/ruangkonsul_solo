@@ -477,9 +477,9 @@ async function ambilLainnya(kecuali: string, batas = 4) {
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
   const article = await ambilArtikel(params.slug);
-  if (!article) return { title: `Artikel tidak ditemukan | ${BRAND.name}` };
+  if (!article) return { title: `Artikel tidak ditemukan` };
   return {
-    title: `${article.title} | Blog ${BRAND.name}`,
+    title: `${article.title}`,
     description: article.excerpt,
   };
 }

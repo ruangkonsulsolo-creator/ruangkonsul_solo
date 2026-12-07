@@ -6,11 +6,10 @@ import { formatRupiah } from "@/lib/utils/format-currency";
 import { STATUS_PESANAN } from "@/lib/katalog/status-pesanan";
 import { BayarUlangPesanan } from "@/components/katalog/BayarUlangPesanan";
 import { ReceiptPendingSync } from "@/components/payment/ReceiptPendingSync";
-import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Pesanan Produk | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Pesanan Produk` };
 
 export default async function PesananProdukPage(props: { searchParams: Promise<{ pesanan?: string; pending?: string }> }) {
   const searchParams = await props.searchParams;

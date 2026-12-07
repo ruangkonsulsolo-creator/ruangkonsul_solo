@@ -5,11 +5,10 @@ import { STATUS_PESANAN } from "@/lib/katalog/status-pesanan";
 import { AksiPesananAdmin } from "@/components/katalog/AksiPesananAdmin";
 import { BerkasJasaAdmin } from "@/components/katalog/BerkasJasaAdmin";
 import { bacaBerkas } from "@/lib/katalog/berkas-jasa";
-import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Pesanan Produk | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Pesanan Produk · Admin` };
 
 const FILTER = ["dibayar", "diproses", "dikirim", "selesai", "menunggu_pembayaran", "dibatalkan", "semua"];
 

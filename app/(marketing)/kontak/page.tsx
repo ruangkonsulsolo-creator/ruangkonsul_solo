@@ -4,7 +4,7 @@ import { BRAND, waLink } from "@/lib/brand";
 import { HalamanLegal, type BagianLegal } from "@/components/legal/HalamanLegal";
 
 export const metadata: Metadata = {
-  title: `Kontak | ${BRAND.name}`,
+  title: `Kontak`,
   description: `Hubungi ${BRAND.name}: WhatsApp, email, Instagram, dan alamat.`,
 };
 

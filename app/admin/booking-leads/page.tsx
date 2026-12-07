@@ -6,7 +6,7 @@ import { BRAND } from "@/lib/brand";
 import { PREVIEW_MODE } from "@/lib/utils/preview-mode";
 import { Phone, GraduationCap, Calendar, FileText, MessageCircle, Clock } from "lucide-react";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: `Booking Leads | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Booking Leads · Admin` };
 
 const STATUS_CONFIG: Record<string, { label: string; variant: "warning" | "info" | "success" | "destructive" | "muted" }> = {
   baru:      { label: "Baru",          variant: "warning" },

@@ -8,11 +8,10 @@ import { ReceiptPendingSync } from "@/components/payment/ReceiptPendingSync";
 import { bacaBerkas } from "@/lib/katalog/berkas-jasa";
 import { ESTIMASI_BAWAAN } from "@/lib/katalog/tipe";
 import { formatRupiah } from "@/lib/utils/format-currency";
-import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Status Pesanan | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Status Pesanan` };
 
 const TAHAP: Record<string, TahapPesanan> = {
   menunggu_pembayaran: "menunggu",

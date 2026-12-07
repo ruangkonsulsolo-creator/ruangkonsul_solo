@@ -1,10 +1,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { JadwalMentorClient } from "@/components/mentor/JadwalMentorClient";
-import { BRAND } from "@/lib/brand";
 import { PREVIEW_MODE } from "@/lib/utils/preview-mode";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: `Jadwal Saya | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Jadwal Saya` };
 
 export default async function JadwalMentorPage() {
   // Preview mode — tampilkan dengan data dummy

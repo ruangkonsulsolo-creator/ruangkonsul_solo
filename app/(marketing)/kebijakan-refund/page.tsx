@@ -3,7 +3,7 @@ import { BRAND } from "@/lib/brand";
 import { HalamanLegal, type BagianLegal } from "@/components/legal/HalamanLegal";
 
 export const metadata: Metadata = {
-  title: `Kebijakan Refund | ${BRAND.name}`,
+  title: `Kebijakan Refund`,
   description: `Ketentuan pembatalan dan pengembalian dana layanan ${BRAND.name}.`,
 };
 

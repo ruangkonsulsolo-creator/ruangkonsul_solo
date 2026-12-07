@@ -4,11 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PackageOpen, ArrowRight, Clock, AlertTriangle } from "lucide-react";
-import { BRAND } from "@/lib/brand";
 import { PREVIEW_MODE, PREVIEW_USER } from "@/lib/utils/preview-mode";
 import type { Metadata } from "next";
 import { formatRupiah } from "@/lib/utils/format-currency";
-export const metadata: Metadata = { title: `Paket Saya | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Paket Saya` };
 
 function daysLeft(expiresAt: string) { return Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 86400000); }
 function fmt(n: number) { return formatRupiah(n); }

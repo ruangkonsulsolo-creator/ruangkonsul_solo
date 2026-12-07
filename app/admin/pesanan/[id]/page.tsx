@@ -3,11 +3,10 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { OrderDetailPanel } from "@/components/admin/OrderDetailPanel";
 import { ChevronLeft } from "lucide-react";
-import { BRAND } from "@/lib/brand";
 import { PREVIEW_MODE } from "@/lib/utils/preview-mode";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: `Detail Pesanan | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Detail Pesanan` };
 
 export default async function AdminPesananDetailPage(
   props: {

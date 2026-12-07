@@ -4,10 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatRupiah } from "@/lib/utils/format-currency";
 import { PREVIEW_MODE } from "@/lib/utils/preview-mode";
-import { BRAND } from "@/lib/brand";
 import { Star, Check, Sparkles, Crown, ArrowRight, CalendarCheck } from "lucide-react";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: `Subscription | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Subscription` };
 
 const PLANS = [
   {

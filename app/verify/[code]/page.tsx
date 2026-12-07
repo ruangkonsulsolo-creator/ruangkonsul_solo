@@ -7,7 +7,7 @@ import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Verifikasi Receipt | ${BRAND.name}`, robots: { index: false } };
+export const metadata: Metadata = { title: `Verifikasi Receipt`, robots: { index: false } };
 
 /** Halaman publik: cek keaslian receipt dari nomornya. Hanya data minimal yang ditampilkan. */
 export default async function VerifyReceiptPage(props: { params: Promise<{ code: string }> }) {

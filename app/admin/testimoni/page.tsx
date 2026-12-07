@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { KelolaTestimoni, type Testimoni } from "@/components/admin/KelolaTestimoni";
-import { BRAND } from "@/lib/brand";
 
-export const metadata: Metadata = { title: `Testimoni | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Testimoni` };
 export const dynamic = "force-dynamic";
 
 export default async function AdminTestimoniPage() {

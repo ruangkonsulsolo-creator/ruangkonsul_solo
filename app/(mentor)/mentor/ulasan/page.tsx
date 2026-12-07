@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { PanelUlasan } from "@/components/mentor/PanelUlasan";
-import { BRAND } from "@/lib/brand";
 
-export const metadata: Metadata = { title: `Ulasan | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Ulasan` };
 export const dynamic = "force-dynamic";
 
 export default function UlasanMentorPage() {

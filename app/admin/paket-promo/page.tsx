@@ -1,10 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { KelolaPaketPromo, type Paket, type Tujuan } from "@/components/admin/KelolaPaketPromo";
-import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Paket Promo | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Paket Promo · Admin` };
 
 export default async function AdminPaketPromoPage() {
   const supabase = createClient();

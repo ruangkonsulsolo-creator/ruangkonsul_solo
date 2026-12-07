@@ -4,10 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { idLayananManual } from "@/lib/periksa/layanan-manual";
 import { BarisCekManual, type BarisManual } from "@/components/admin/BarisCekManual";
-import { BRAND } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Cek Turnitin & DrillBit | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Cek Turnitin & DrillBit · Admin` };
 
 const TAB = {
   pending: { label: "Perlu dikirim", status: ["dibayar", "diproses", "processing_failed"] },

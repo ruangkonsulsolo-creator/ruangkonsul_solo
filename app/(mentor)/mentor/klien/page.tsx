@@ -3,10 +3,9 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { daftarSesi } from "@/lib/sesi/daftar";
 import { TabelSesi } from "@/components/sesi/TabelSesi";
-import { BRAND } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Sesi & Klien | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Sesi & Klien` };
 
 const FILTER: Array<[string, string]> = [
   ["confirmed", "Akan datang"],

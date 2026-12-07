@@ -4,9 +4,8 @@ import { ArrowRight, Package, ShoppingBag, Store, TrendingUp, Truck } from "luci
 import { createClient } from "@/lib/supabase/server";
 import { formatRupiah } from "@/lib/utils/format-currency";
 import { ETALASE } from "@/lib/katalog/tipe";
-import { BRAND } from "@/lib/brand";
 
-export const metadata: Metadata = { title: `Penjualan Merchandise | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Penjualan Merchandise` };
 export const dynamic = "force-dynamic";
 
 const LABEL_STATUS: Record<string, string> = {

@@ -10,7 +10,7 @@ import { formatRupiah } from "@/lib/utils/format-currency";
 import { lepasBookingKedaluwarsa } from "@/lib/booking/lepas-kedaluwarsa";
 
 export const metadata: Metadata = {
-  title: `Jadwal Bimbingan | ${BRAND.name}`,
+  title: `Jadwal Bimbingan`,
   description:
     "Lihat seluruh jadwal mentor Ruang Konsul Solo dalam satu halaman. " +
     "Pilih mentor dan jam yang cocok, lalu pesan sesimu.",

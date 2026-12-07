@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { NavbarUtama } from "@/components/ui/NavbarUtama";
 
 export const metadata: Metadata = {
-  title: `Program Referral | ${BRAND.name}`,
+  title: `Program Referral`,
   description: `Ajak temanmu bergabung di ${BRAND.name} dan dapatkan komisi 10% dari setiap pembelian pertama mereka.`,
 };
 

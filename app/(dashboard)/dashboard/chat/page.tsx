@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { RuangChat } from "@/components/chat/RuangChat";
-import { BRAND } from "@/lib/brand";
 
-export const metadata: Metadata = { title: `Chat Mentor | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Chat Mentor` };
 export const dynamic = "force-dynamic";
 
 export default function ChatCustomerPage() {

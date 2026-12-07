@@ -9,10 +9,9 @@ import { BeliSaldo } from "@/components/saldo/BeliSaldo";
 import { BannerBonusSaldo } from "@/components/saldo/BannerBonusSaldo";
 import { statusBonus } from "@/lib/saldo/bonus-server";
 import { ambilTarifPeriksa } from "@/lib/periksa/tarif";
-import { BRAND } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Isi Saldo | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Isi Saldo` };
 
 const tgl = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 

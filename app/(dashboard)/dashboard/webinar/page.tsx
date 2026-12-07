@@ -6,7 +6,7 @@ import { PREVIEW_MODE } from "@/lib/utils/preview-mode";
 import { BRAND } from "@/lib/brand";
 import { Video, Calendar, Clock, Users, ArrowRight, PlayCircle, CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: `Webinar | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Webinar` };
 
 const UPCOMING = [
   { id: "w1", title: "Strategi Menulis BAB 1 Skripsi yang Benar", date: "2026-08-20", time: "19:00", duration: "90 min", host: "Dr. Ahmad Rifa'i, M.Si.", registered: 127, capacity: 200, isRegistered: true },

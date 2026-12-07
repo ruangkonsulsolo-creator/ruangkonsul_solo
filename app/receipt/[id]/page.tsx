@@ -11,7 +11,7 @@ import { ReceiptPendingSync } from "@/components/payment/ReceiptPendingSync";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Receipt | ${BRAND.name}`, robots: { index: false } };
+export const metadata: Metadata = { title: `Receipt`, robots: { index: false } };
 
 export default async function ReceiptPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;

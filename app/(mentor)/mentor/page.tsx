@@ -4,9 +4,8 @@ import { redirect } from "next/navigation";
 import { CalendarDays, MessageSquare, Star, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { KalenderJadwal, type SesiJadwal } from "@/components/mentor/KalenderJadwal";
-import { BRAND } from "@/lib/brand";
 
-export const metadata: Metadata = { title: `Dashboard Mentor | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Dashboard Mentor` };
 export const dynamic = "force-dynamic";
 
 /**

@@ -3,11 +3,10 @@ import { formatRupiah } from "@/lib/utils/format-currency";
 import { formatWhatsApp } from "@/lib/validators/whatsapp";
 import { PaymentSyncButton } from "@/components/admin/PaymentSyncButton";
 import { AksiRefund, SalinTeks } from "@/components/admin/AksiRefund";
-import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Pembayaran | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Pembayaran · Admin` };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   pending:   { label: "Menunggu",    cls: "bg-amber-50 text-amber-800 border-amber-200" },

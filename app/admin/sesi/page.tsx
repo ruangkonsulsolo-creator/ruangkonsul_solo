@@ -4,10 +4,9 @@ import { requireUser, STAFF_ROLES } from "@/lib/auth/require-user";
 import { daftarSesi } from "@/lib/sesi/daftar";
 import { lepasBookingKedaluwarsa } from "@/lib/booking/lepas-kedaluwarsa";
 import { TabelSesi } from "@/components/sesi/TabelSesi";
-import { BRAND } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Sesi Bimbingan | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Sesi Bimbingan · Admin` };
 
 const FILTER: Array<[string, string]> = [
   ["confirmed", "Terkonfirmasi"],

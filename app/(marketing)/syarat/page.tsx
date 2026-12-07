@@ -4,7 +4,7 @@ import { BRAND } from "@/lib/brand";
 import { HalamanLegal, type BagianLegal } from "@/components/legal/HalamanLegal";
 
 export const metadata: Metadata = {
-  title: `Syarat & Ketentuan | ${BRAND.name}`,
+  title: `Syarat & Ketentuan`,
   description: `Syarat dan ketentuan penggunaan layanan ${BRAND.name}.`,
 };
 

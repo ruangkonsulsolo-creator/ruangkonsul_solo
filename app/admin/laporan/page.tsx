@@ -1,12 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp, ShoppingCart, Wallet, PackageOpen, CalendarDays, AlertTriangle } from "lucide-react";
-import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import { formatRupiah } from "@/lib/utils/format-currency";
 import { ambilRingkasanOmzet, awalBulanWIB } from "@/lib/admin/omzet";
 
-export const metadata: Metadata = { title: `Laporan Revenue | Admin ${BRAND.name}` };
+export const metadata: Metadata = { title: `Laporan Revenue · Admin` };
 export const dynamic = "force-dynamic";
 
 const fmt = (n: number) => formatRupiah(n);

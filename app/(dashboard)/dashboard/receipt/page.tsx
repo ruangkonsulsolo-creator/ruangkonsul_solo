@@ -4,11 +4,10 @@ import { Receipt } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { PURPOSE_LABEL, formatDateTimeWIB } from "@/lib/receipt/data";
 import { formatRupiah } from "@/lib/utils/format-currency";
-import { BRAND } from "@/lib/brand";
 import { PREVIEW_MODE, PREVIEW_USER } from "@/lib/utils/preview-mode";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: `Receipt Saya | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Receipt Saya` };
 
 export default async function ReceiptListPage() {
   const supabase = createClient();

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { FormProfilMentor } from "@/components/mentor/FormProfilMentor";
-import { BRAND } from "@/lib/brand";
 
-export const metadata: Metadata = { title: `Profil Mentor | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Profil Mentor` };
 export const dynamic = "force-dynamic";
 
 export default function ProfilMentorPage() {

@@ -8,7 +8,7 @@ import { PREVIEW_MODE, PREVIEW_PROFILE } from "@/lib/utils/preview-mode";
 import { BRAND } from "@/lib/brand";
 import { Gift, Tag, Sparkles, ArrowRight, Clock } from "lucide-react";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: `Promo & Bonus | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Promo & Bonus` };
 
 const PROMOS = [
   { img: "/promo-bundling.jpeg",    title: "Bundling Hemat 3 Layanan",   desc: "Plagiasi + AI Detector + DrillBit dalam 1 paket. Hemat 30%!", badge: "Popular", oldPrice: 105000, price: 73500 },

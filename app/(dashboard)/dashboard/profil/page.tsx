@@ -1,10 +1,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ProfilForm } from "@/components/dashboard/ProfilForm";
-import { BRAND } from "@/lib/brand";
 import { PREVIEW_MODE, PREVIEW_USER, PREVIEW_PROFILE } from "@/lib/utils/preview-mode";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: `Profil | ${BRAND.name}` };
+export const metadata: Metadata = { title: `Profil` };
 
 export default async function ProfilPage() {
   const supabase = createClient();
