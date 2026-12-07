@@ -16,8 +16,9 @@ export function DataTerstrukturBeranda() {
         "@type": "WebSite",
         "@id": `${url}/#website`,
         url,
-        name: BRAND.name,
-        alternateName: ["Ruang Konsul", "RuangKonsul", "ruangkonsul.id"],
+        // Nama situs di hasil Google sengaja "ruangkonsul.id" (permintaan pemilik).
+        name: "ruangkonsul.id",
+        alternateName: [BRAND.name, "Ruang Konsul", "RuangKonsul"],
         inLanguage: "id-ID",
         publisher: { "@id": `${url}/#organisasi` },
       },

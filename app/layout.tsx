@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     title: BRAND.name,
     description: BRAND.tagline,
     url: urlSitus(),
-    siteName: BRAND.name,
+    siteName: "ruangkonsul.id",
     locale: "id_ID",
     type: "website",
   },
