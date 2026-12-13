@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: `Webinar` };
 
 const UPCOMING = [
   { id: "w1", title: "Strategi Menulis BAB 1 Skripsi yang Benar", date: "2026-08-20", time: "19:00", duration: "90 min", host: "Dr. Ahmad Rifa'i, M.Si.", registered: 127, capacity: 200, isRegistered: true },
-  { id: "w2", title: "Tips Lolos Turnitin di Bawah 15%", date: "2026-08-25", time: "20:00", duration: "60 min", host: "Ruang Konsul Solo Team", registered: 89, capacity: 150, isRegistered: false },
+  { id: "w2", title: "Cara Mengutip & Parafrase yang Benar", date: "2026-08-25", time: "20:00", duration: "60 min", host: "Ruang Konsul Solo Team", registered: 89, capacity: 150, isRegistered: false },
   { id: "w3", title: "Workshop Parafrase Akademik yang Efektif", date: "2026-09-02", time: "19:30", duration: "120 min", host: "Prof. Siti Rahmawati", registered: 45, capacity: 100, isRegistered: false },
 ];
 

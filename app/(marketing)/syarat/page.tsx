@@ -30,6 +30,11 @@ const bagian: BagianLegal[] = [
           <li><b>Laporan cek plagiasi (Turnitin) dan DrillBit</b> yang dikerjakan tim kami; laporan dikirim maksimal 1×24 jam setelah pembayaran terkonfirmasi.</li>
           <li><b>Produk</b> fisik maupun digital di katalog, serta <b>saldo</b> prabayar untuk layanan cek naskah.</li>
         </ul>
+        <p>
+          Bimbingan bersifat pendampingan belajar: naskah ditulis oleh mahasiswa sendiri, mentor membantu arah, metode,
+          dan cara menulisnya. Kami <b>tidak menerima pesanan pembuatan naskah jadi</b> (skripsi, tesis, disertasi, atau tugas)
+          untuk diakui sebagai karya pengguna.
+        </p>
       </>
     ),
   },
@@ -112,7 +117,7 @@ const bagian: BagianLegal[] = [
     isi: (
       <p>
         Logo, desain, teks, dan kode situs ini milik {BRAND.name}. Naskah dan dokumen yang kamu unggah tetap milikmu.
-        Nama merek pihak ketiga (misalnya Turnitin, DrillBit, GPTZero) adalah milik pemiliknya masing-masing.
+        Nama merek pihak ketiga (misalnya Turnitin, DrillBit, ZeroGPT, GPTZero) adalah milik pemiliknya masing-masing; {BRAND.name} tidak berafiliasi dengan, dan tidak disponsori oleh, pemilik merek tersebut.
       </p>
     ),
   },
@@ -138,5 +143,5 @@ const bagian: BagianLegal[] = [
 ];
 
 export default function SyaratPage() {
-  return <HalamanLegal judul="Syarat & Ketentuan" diperbarui="22 November 2026" bagian={bagian} aktif="/syarat" />;
+  return <HalamanLegal judul="Syarat & Ketentuan" diperbarui="13 Desember 2026" bagian={bagian} aktif="/syarat" />;
 }

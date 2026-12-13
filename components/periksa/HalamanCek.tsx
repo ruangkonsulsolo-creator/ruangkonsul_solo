@@ -51,6 +51,10 @@ export async function HalamanCek({
             awalRiwayat={awalRiwayat}
             awalTab={awalTab}
           />
+          <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-slate-400">
+            Turnitin, DrillBit, ZeroGPT, dan GPTZero adalah merek milik pemiliknya masing-masing. Ruang Konsul Solo
+            tidak berafiliasi dengan, dan tidak disponsori oleh, pemilik merek tersebut.
+          </p>
         </div>
       </main>
     </div>

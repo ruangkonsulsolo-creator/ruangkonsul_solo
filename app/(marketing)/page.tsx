@@ -57,8 +57,8 @@ const PROMO = [
 ];
 
 const JASA = [
-  "Jasa Revisi", "Jasa Jurnal", "Jasa Templating", "Jasa Publikasi",
-  "Jasa Formatting", "Jasa PowerPoint", "Jasa Checking Proposal", "Jasa Statistik",
+  "Pendampingan Revisi", "Pendampingan Jurnal", "Template Naskah", "Pendampingan Publikasi",
+  "Formatting Naskah", "Desain PowerPoint", "Review Proposal", "Bimbingan Statistik",
 ];
 
 const TESTIMONIALS = [
@@ -280,10 +280,10 @@ export default async function LandingPage() {
         </section>
       )}
 
-      {/* ── Jasa Akademik ── */}
+      {/* ── Pendampingan Akademik ── */}
       <section className="bg-brand-50 px-4 py-16">
         <div className="mx-auto max-w-5xl">
-          <SectionLabel>Jasa Akademik</SectionLabel>
+          <SectionLabel>Pendampingan Akademik</SectionLabel>
           <h2 className="text-2xl font-extrabold text-slate-900 mb-8">Semua Kebutuhan Akademik Tersedia</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {JASA.map((j) => (
@@ -813,6 +813,10 @@ export default async function LandingPage() {
               <Link href="/kontak" className="hover:text-brand transition-colors">Kontak</Link>
             </div>
           </div>
+          <p className="mx-auto mt-4 max-w-3xl text-center text-[11px] leading-relaxed text-slate-400">
+              {BRAND.name} adalah layanan bimbingan &amp; konsultasi belajar; kami tidak menerima pesanan naskah jadi.
+              Turnitin, DrillBit, ZeroGPT, dan GPTZero adalah merek milik pemiliknya masing-masing; {BRAND.name} tidak berafiliasi dengan mereka.
+          </p>
         </div>
       </footer>
       {/* ── WA Float ── */}
