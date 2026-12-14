@@ -4,6 +4,7 @@ import { formatWhatsApp } from "@/lib/validators/whatsapp";
 import { PaymentSyncButton } from "@/components/admin/PaymentSyncButton";
 import { AksiRefund, SalinTeks } from "@/components/admin/AksiRefund";
 import type { Metadata } from "next";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: `Pembayaran · Admin` };
@@ -137,10 +138,10 @@ export default async function AdminPembayaranPage(
       <TabPembayaran aktif="transaksi" refundMenunggu={refundMenunggu ?? 0} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold text-slate-900">Pembayaran Midtrans</h2>
+          <h2 className="text-xl font-extrabold text-slate-900">Pembayaran {NAMA_GATEWAY}</h2>
           <p className="text-sm text-slate-500">
             Semua transaksi: cek naskah, produk katalog, sesi bimbingan, dan isi saldo. Tombol <b>Cek</b> menarik
-            status terbaru dari Midtrans bila notifikasi webhook terlewat.
+            status terbaru dari {NAMA_GATEWAY} bila notifikasi webhook terlewat.
           </p>
         </div>
         <div className="flex gap-2">

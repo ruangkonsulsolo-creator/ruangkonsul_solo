@@ -25,6 +25,7 @@ import { NavbarUtama } from "@/components/ui/NavbarUtama";
 import { ambilEtalase } from "@/lib/katalog/baca";
 import { ETALASE } from "@/lib/katalog/tipe";
 import { formatRupiah } from "@/lib/utils/format-currency";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 export const metadata: Metadata = {
   title: { absolute: `${BRAND.name} — Bimbingan Skripsi & Tesis Solo` },
@@ -505,7 +506,7 @@ export default async function LandingPage() {
               ))}
             </ul>
             <p className="mt-5 text-xs font-medium text-slate-500">
-              Pembayaran diproses lewat Midtrans. Kami tidak menyimpan data
+              Pembayaran diproses lewat {NAMA_GATEWAY}. Kami tidak menyimpan data
               kartu atau rekeningmu.
             </p>
           </div>

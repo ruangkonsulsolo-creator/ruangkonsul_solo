@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { HalamanLegal, type BagianLegal } from "@/components/legal/HalamanLegal";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 export const metadata: Metadata = {
   title: `Syarat & Ketentuan`,
@@ -63,7 +64,7 @@ const bagian: BagianLegal[] = [
       <>
         <p>
           Harga tercantum di halaman layanan dalam Rupiah dan dapat berubah sewaktu-waktu; harga yang berlaku adalah yang
-          tampil saat kamu membayar. Pembayaran diproses oleh Midtrans melalui QRIS (dan metode lain bila ditampilkan di
+          tampil saat kamu membayar. Pembayaran diproses oleh {NAMA_GATEWAY} melalui QRIS (dan metode lain bila ditampilkan di
           halaman pembayaran). Pesanan diproses setelah pembayaran terkonfirmasi otomatis.
         </p>
         <p>

@@ -11,6 +11,7 @@ import { useSnapCheckout } from "@/lib/payment/use-snap";
 import { WhatsAppField, isValidWhatsApp } from "@/components/payment/WhatsAppField";
 import type { Produk } from "@/lib/katalog/tipe";
 import { PilihNaskah, unggahNaskahJasa } from "@/components/katalog/NaskahJasa";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 /**
  * Pemesanan produk katalog.
@@ -242,7 +243,7 @@ export function PesanProduk({ produk }: { produk: Produk }) {
           </button>
           <p className="flex items-center justify-center gap-1.5 text-xs text-slate-500">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            Bayar dengan QRIS (semua m-banking & e-wallet) — diproses aman oleh Midtrans
+            Bayar dengan QRIS (semua m-banking & e-wallet) — diproses aman oleh {NAMA_GATEWAY}
           </p>
         </>
       )}

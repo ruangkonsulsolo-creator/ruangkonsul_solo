@@ -1,5 +1,14 @@
 import "server-only";
 import { createHash, timingSafeEqual } from "crypto";
+import { createDuitkuInvoice, duitkuTransactionStatus, DuitkuError } from "./duitku";
+
+/**
+ * Gateway aktif. PAYMENT_PROVIDER="duitku" → semua fungsi di file ini diteruskan
+ * ke Duitku POP dan hasilnya dinormalkan ke bentuk Midtrans, sehingga rute,
+ * fulfilment, dan tabel `payments` tidak perlu tahu gateway mana yang dipakai.
+ * Kolom snap_token menyimpan "reference" Duitku.
+ */
+export const pakaiDuitku = process.env.PAYMENT_PROVIDER === "duitku";
 
 /**
  * Midtrans wrapper (Snap + Core status API) berbasis fetch.
@@ -37,7 +46,7 @@ function authHeader(): string {
 
 /** Alasan singkat untuk ditampilkan ke pengguna (hanya galat validasi Midtrans). */
 export function alasanMidtrans(e: unknown): string {
-  return e instanceof MidtransError ? ` (${e.message.slice(0, 160)})` : "";
+  return e instanceof MidtransError || e instanceof DuitkuError ? ` (${e.message.slice(0, 160)})` : "";
 }
 
 export class MidtransError extends Error {
@@ -88,6 +97,20 @@ export async function createSnapTransaction(
   params: CreateSnapParams
 ): Promise<{ token: string; redirectUrl: string }> {
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
+
+  if (pakaiDuitku) {
+    const inv = await createDuitkuInvoice({
+      orderId: params.orderId,
+      amount: params.grossAmount,
+      productDetails: params.items.map((i) => i.name).join(", ") || "Pembayaran Ruang Konsul Solo",
+      customer: params.customer,
+      items: params.items,
+      callbackUrl: `${appUrl}/api/payment/duitku`,
+      returnUrl: `${appUrl}${params.finishPath}`,
+      expiryMinutes: params.expiryMinutes ?? PAYMENT_EXPIRY_HOURS * 60,
+    });
+    return { token: inv.reference, redirectUrl: inv.paymentUrl };
+  }
 
   const itemsTotal = params.items.reduce((s, i) => s + i.price * i.quantity, 0);
   if (itemsTotal !== params.grossAmount) {
@@ -167,6 +190,18 @@ export interface MidtransNotification {
 
 /** Ambil status transaksi langsung dari Midtrans (sumber kebenaran). */
 export async function getTransactionStatus(orderId: string): Promise<MidtransNotification | null> {
+  if (pakaiDuitku) {
+    const d = await duitkuTransactionStatus(orderId);
+    if (!d) return null;
+    return {
+      order_id: d.merchantOrderId,
+      status_code: "200",
+      gross_amount: String(d.amount),
+      transaction_status: d.statusCode === "00" ? "settlement" : d.statusCode === "01" ? "pending" : "expire",
+      payment_type: "duitku",
+      transaction_id: d.reference,
+    };
+  }
   const res = await fetch(`${CORE_BASE}/${encodeURIComponent(orderId)}/status`, {
     headers: { Accept: "application/json", Authorization: authHeader() },
     cache: "no-store",
@@ -179,6 +214,7 @@ export async function getTransactionStatus(orderId: string): Promise<MidtransNot
 }
 
 export async function cancelTransaction(orderId: string): Promise<void> {
+  if (pakaiDuitku) return; // Duitku POP tidak punya API batal; invoice kedaluwarsa sendiri.
   await fetch(`${CORE_BASE}/${encodeURIComponent(orderId)}/cancel`, {
     method: "POST",
     headers: { Accept: "application/json", Authorization: authHeader() },

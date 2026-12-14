@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { HalamanLegal, type BagianLegal } from "@/components/legal/HalamanLegal";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 export const metadata: Metadata = {
   title: `Kebijakan Privasi`,
@@ -13,7 +14,7 @@ const bagian: BagianLegal[] = [
     isi: (
       <ul>
         <li><b>Data akun:</b> nama, email, nomor WhatsApp, foto profil (bila masuk lewat Google), dan kata sandi dalam bentuk terenkripsi.</li>
-        <li><b>Data transaksi:</b> pesanan, pembayaran, receipt, saldo, dan riwayat referral. Kami tidak menyimpan data kartu atau rekeningmu; pembayaran diproses Midtrans.</li>
+        <li><b>Data transaksi:</b> pesanan, pembayaran, receipt, saldo, dan riwayat referral. Kami tidak menyimpan data kartu atau rekeningmu; pembayaran diproses {NAMA_GATEWAY}.</li>
         <li><b>Dokumen dan teks</b> yang kamu unggah atau tempel untuk diperiksa.</li>
         <li><b>Percakapan</b> dengan mentor di fitur chat, dan alamat pengiriman untuk produk fisik.</li>
       </ul>
@@ -52,7 +53,7 @@ const bagian: BagianLegal[] = [
         <p>Kami tidak menjual data pribadimu. Data dibagikan seperlunya kepada penyedia berikut:</p>
         <ul>
           <li><b>Supabase</b> (basis data dan penyimpanan berkas) dan <b>Vercel</b> (hosting situs).</li>
-          <li><b>Midtrans</b> untuk memproses pembayaran.</li>
+          <li><b>{NAMA_GATEWAY}</b> untuk memproses pembayaran.</li>
           <li><b>Google</b> untuk masuk dengan akun Google, dan model AI Google untuk layanan parafrase.</li>
           <li><b>Penyedia deteksi AI</b> (misalnya GPTZero) untuk layanan Cek AI.</li>
           <li><b>Fonnte</b> untuk mengirim notifikasi WhatsApp (nomor dan isi notifikasi), dan penyedia email untuk receipt.</li>

@@ -32,6 +32,7 @@ import { bersihkanKodeSitasi } from "@/lib/periksa/bersihkan";
 import { StatusPesanan } from "@/components/periksa/StatusPesanan";
 import { AjakSimpanWa } from "@/components/periksa/AjakSimpanWa";
 import { FormRefund } from "@/components/periksa/FormRefund";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 const rupiah = (n: number) => formatRupiah(n);
 const angka = (n: number) => n.toLocaleString("id-ID");
@@ -1161,7 +1162,7 @@ function PanelTunggu({
       <p className="mt-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">{layanan}</p>
       <h3 className="mt-1 text-2xl font-extrabold text-slate-900">Menunggu pembayaran {rupiah(nominal)}</h3>
       <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
-        Scan QR di jendela Midtrans. Setelah dibayar, pemeriksaan berjalan otomatis. Kamu boleh pindah tab;
+        Scan QR di jendela {NAMA_GATEWAY}. Setelah dibayar, pemeriksaan berjalan otomatis. Kamu boleh pindah tab;
         status dicek lagi begitu kamu kembali.
       </p>
       <p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-slate-500">

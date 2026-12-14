@@ -5,6 +5,7 @@ import { ambilEtalase } from "@/lib/katalog/baca";
 import { ETALASE } from "@/lib/katalog/tipe";
 import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 export const metadata: Metadata = { title: `Merchandise` };
 
@@ -41,7 +42,7 @@ export default async function MerchandisePage() {
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-          Bayar aman via Midtrans (QRIS, VA, e-wallet)
+          Bayar aman via {NAMA_GATEWAY} (QRIS, VA, e-wallet)
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Truck className="h-3.5 w-3.5 text-brand" aria-hidden="true" />

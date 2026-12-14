@@ -6,6 +6,7 @@ import { Gift, Loader2, Star, Wallet } from "lucide-react";
 import { hitungBonus } from "@/lib/saldo/bonus";
 import { formatRupiah } from "@/lib/utils/format-currency";
 import { useSnapCheckout } from "@/lib/payment/use-snap";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 type Paket = { id: string; nama: string; harga_idr: number; saldo_idr: number; is_populer: boolean };
 
@@ -165,7 +166,7 @@ export function BeliSaldo({
       )}
       {galat && <p role="alert" className="text-sm text-red-600">{galat}</p>}
       {info && <p className="text-sm text-slate-700">{info}</p>}
-      <p className="text-xs text-slate-500">Pembayaran QRIS (semua m-banking &amp; e-wallet) diproses aman oleh Midtrans. Saldo tidak dapat diuangkan kembali.</p>
+      <p className="text-xs text-slate-500">Pembayaran QRIS (semua m-banking &amp; e-wallet) diproses aman oleh {NAMA_GATEWAY}. Saldo tidak dapat diuangkan kembali.</p>
     </div>
   );
 }

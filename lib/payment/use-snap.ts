@@ -16,7 +16,65 @@ declare global {
       ) => void;
       hide: () => void;
     };
+    checkout?: {
+      process: (
+        reference: string,
+        options: {
+          defaultLanguage?: string;
+          successEvent?: (result: unknown) => void;
+          pendingEvent?: (result: unknown) => void;
+          errorEvent?: (result: unknown) => void;
+          closeEvent?: (result: unknown) => void;
+        }
+      ) => void;
+    };
   }
+}
+
+/** Gateway aktif di browser (lihat lib/payment/midtrans.ts → pakaiDuitku). */
+const PAKAI_DUITKU = process.env.NEXT_PUBLIC_PAYMENT_PROVIDER === "duitku";
+let duitkuPromise: Promise<void> | null = null;
+
+/** Muat duitku.js (Duitku POP) sekali saja. */
+function loadDuitku(): Promise<void> {
+  if (typeof window === "undefined") return Promise.reject(new Error("SSR"));
+  if (window.checkout?.process) return Promise.resolve();
+  if (duitkuPromise) return duitkuPromise;
+  duitkuPromise = new Promise<void>((resolve, reject) => {
+    const script = document.createElement("script");
+    script.id = "duitku-pop";
+    script.src =
+      process.env.NEXT_PUBLIC_DUITKU_IS_PRODUCTION === "true"
+        ? "https://app-prod.duitku.com/lib/js/duitku.js"
+        : "https://app-sandbox.duitku.com/lib/js/duitku.js";
+    script.onload = () => resolve();
+    script.onerror = () => {
+      duitkuPromise = null;
+      reject(new Error("Gagal memuat halaman pembayaran Duitku. Periksa koneksi internet."));
+    };
+    document.body.appendChild(script);
+  });
+  return duitkuPromise;
+}
+
+/** Buka popup Duitku POP; resolve saat user selesai / menutup popup. */
+async function openDuitku(reference: string): Promise<SnapOutcome> {
+  await loadDuitku();
+  return new Promise<SnapOutcome>((resolve) => {
+    let selesai = false;
+    const akhiri = (h: SnapOutcome) => { if (!selesai) { selesai = true; resolve(h); } };
+    try {
+      window.checkout!.process(reference, {
+        defaultLanguage: "id",
+        successEvent: () => akhiri("success"),
+        pendingEvent: () => akhiri("pending"),
+        errorEvent: () => akhiri("error"),
+        closeEvent: () => akhiri("closed"),
+      });
+    } catch {
+      akhiri("error");
+    }
+  });
 }
 
 export type SnapOutcome = "success" | "pending" | "error" | "closed";
@@ -54,6 +112,7 @@ export function loadSnap(): Promise<void> {
 
 /** Buka popup Snap; resolve saat user selesai / menutup popup. */
 export async function openSnap(token: string): Promise<SnapOutcome> {
+  if (PAKAI_DUITKU) return openDuitku(token);
   await loadSnap();
   return new Promise<SnapOutcome>((resolve) => {
     let selesai = false;
@@ -157,7 +216,7 @@ export function useSnapCheckout() {
 
   /** Lepas status sibuk secara manual (tombol "Batalkan" bila popup macet). */
   const reset = useCallback(() => {
-    try { window.snap?.hide(); } catch { /* abaikan */ }
+    try { if (!PAKAI_DUITKU) window.snap?.hide(); } catch { /* abaikan */ }
     setBusy(false);
   }, []);
 

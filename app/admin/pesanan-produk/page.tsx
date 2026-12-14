@@ -6,6 +6,7 @@ import { AksiPesananAdmin } from "@/components/katalog/AksiPesananAdmin";
 import { BerkasJasaAdmin } from "@/components/katalog/BerkasJasaAdmin";
 import { bacaBerkas } from "@/lib/katalog/berkas-jasa";
 import type { Metadata } from "next";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: `Pesanan Produk · Admin` };
@@ -40,7 +41,7 @@ export default async function AdminPesananProdukPage(props: { searchParams: Prom
     <div className="space-y-5">
       <div>
         <h2 className="text-xl font-extrabold text-slate-900">Pesanan Produk (Katalog)</h2>
-        <p className="text-sm text-slate-500">Pesanan yang dibayar langsung via Midtrans dari halaman produk. Pesanan berlabel <b>JASA</b>: unduh naskah, unggah file hasil, lalu selesaikan.</p>
+        <p className="text-sm text-slate-500">Pesanan yang dibayar langsung via {NAMA_GATEWAY} dari halaman produk. Pesanan berlabel <b>JASA</b>: unduh naskah, unggah file hasil, lalu selesaikan.</p>
       </div>
       <div className="flex flex-wrap gap-2 text-xs">
         {FILTER.map((s) => (

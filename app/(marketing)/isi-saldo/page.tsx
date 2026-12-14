@@ -11,6 +11,7 @@ import { ambilTarifPeriksa } from "@/lib/periksa/tarif";
 import { formatRupiah } from "@/lib/utils/format-currency";
 import { BONUS_PERSEN } from "@/lib/saldo/bonus";
 import { BRAND } from "@/lib/brand";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -64,7 +65,7 @@ export default async function HalamanIsiSaldo() {
         <div className="mt-10 grid gap-3 sm:grid-cols-3">
           {[
             { ikon: Zap, j: "Masuk otomatis", d: "Saldo bertambah begitu QRIS terbayar, tanpa konfirmasi manual." },
-            { ikon: ShieldCheck, j: "Pembayaran aman", d: "Diproses Midtrans. Semua m-banking & e-wallet bisa." },
+            { ikon: ShieldCheck, j: "Pembayaran aman", d: `Diproses ${NAMA_GATEWAY}. Semua m-banking & e-wallet bisa.` },
             { ikon: Gift, j: `Bonus ${BONUS_PERSEN}% isi pertama`, d: "Sekali per akun terdaftar, langsung masuk bersama saldo." },
           ].map(({ ikon: Ikon, j, d }) => (
             <div key={j} className="rounded-2xl border border-slate-200 bg-white p-4">

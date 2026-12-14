@@ -9,6 +9,7 @@ import { PrintButton } from "@/components/payment/PrintButton";
 import { KonfirmasiWhatsApp } from "@/components/payment/KonfirmasiWhatsApp";
 import { ReceiptPendingSync } from "@/components/payment/ReceiptPendingSync";
 import type { Metadata } from "next";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: `Receipt`, robots: { index: false } };
@@ -31,7 +32,7 @@ export default async function ReceiptPage(props: { params: Promise<{ id: string 
     ["WhatsApp", formatWhatsApp(r.customer.whatsapp)],
     ["Jenis Transaksi", r.purposeLabel],
     ["No. Referensi", r.referenceLabel ?? "-", true],
-    ["Order ID Midtrans", r.midtransOrderId, true],
+    [`Order ID ${NAMA_GATEWAY}`, r.midtransOrderId, true],
     ["ID Transaksi", r.transactionId ?? "-", true],
     ["Metode Pembayaran", r.paymentType ?? "-"],
   ];
@@ -138,7 +139,7 @@ export default async function ReceiptPage(props: { params: Promise<{ id: string 
                 <Link href={`/verify/${r.receiptNumber}`} className="font-mono font-semibold text-[#8B0000] hover:underline">
                   {BRAND.domain}/verify/{r.receiptNumber}
                 </Link>
-                <p className="mt-1">Pembayaran diproses oleh Midtrans. Simpan receipt ini sebagai bukti transaksi yang sah.</p>
+                <p className="mt-1">Pembayaran diproses oleh {NAMA_GATEWAY}. Simpan receipt ini sebagai bukti transaksi yang sah.</p>
               </div>
             )}
           </div>

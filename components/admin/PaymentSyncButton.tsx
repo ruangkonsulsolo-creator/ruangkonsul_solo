@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { syncPaymentStatus } from "@/lib/payment/use-snap";
+import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 
 const LABEL: Record<string, string> = {
   pending: "Masih menunggu",
@@ -34,7 +35,7 @@ export function PaymentSyncButton({ paymentId }: { paymentId: string }) {
         if (s && s !== "pending") router.refresh();
       }}
       className="inline-flex items-center gap-1 rounded-md border bg-white px-2 py-1 text-xs hover:bg-slate-50 disabled:opacity-60"
-      title="Cek status di Midtrans"
+      title={`Cek status di ${NAMA_GATEWAY}`}
     >
       <RefreshCw className={`h-3 w-3 ${busy ? "animate-spin" : ""}`} aria-hidden="true" />
       {hasil ? (hasil === "galat" ? "Gagal cek" : LABEL[hasil] ?? hasil) : "Cek"}
