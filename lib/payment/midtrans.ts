@@ -2,6 +2,11 @@ import "server-only";
 import { createHash, timingSafeEqual } from "crypto";
 import { createDuitkuInvoice, duitkuTransactionStatus, DuitkuError } from "./duitku";
 import { pakaiManual, statusManual } from "./manual";
+import { createIpaymuPayment, ipaymuCekTransaksi, statusIpaymuKeMidtrans, IpaymuError } from "./ipaymu";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/** PAYMENT_PROVIDER="ipaymu" → Redirect Payment iPaymu; snap_token menyimpan URL halaman bayar. */
+export const pakaiIpaymu = process.env.PAYMENT_PROVIDER === "ipaymu";
 
 /**
  * Gateway aktif. PAYMENT_PROVIDER="duitku" → semua fungsi di file ini diteruskan
@@ -47,7 +52,7 @@ function authHeader(): string {
 
 /** Alasan singkat untuk ditampilkan ke pengguna (hanya galat validasi Midtrans). */
 export function alasanMidtrans(e: unknown): string {
-  return e instanceof MidtransError || e instanceof DuitkuError ? ` (${e.message.slice(0, 160)})` : "";
+  return e instanceof MidtransError || e instanceof DuitkuError || e instanceof IpaymuError ? ` (${e.message.slice(0, 160)})` : "";
 }
 
 export class MidtransError extends Error {
@@ -98,6 +103,21 @@ export async function createSnapTransaction(
   params: CreateSnapParams
 ): Promise<{ token: string; redirectUrl: string }> {
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
+
+  if (pakaiIpaymu) {
+    const kembali = `${appUrl}${params.finishPath}`;
+    const r = await createIpaymuPayment({
+      orderId: params.orderId,
+      amount: params.grossAmount,
+      customer: params.customer,
+      items: params.items,
+      notifyUrl: `${appUrl}/api/payment/ipaymu`,
+      returnUrl: kembali,
+      cancelUrl: kembali,
+      expiryHours: (params.expiryMinutes ?? PAYMENT_EXPIRY_HOURS * 60) / 60,
+    });
+    return { token: r.url, redirectUrl: r.url };
+  }
 
   if (pakaiDuitku) {
     const inv = await createDuitkuInvoice({
@@ -192,6 +212,7 @@ export interface MidtransNotification {
 /** Ambil status transaksi langsung dari Midtrans (sumber kebenaran). */
 export async function getTransactionStatus(orderId: string): Promise<MidtransNotification | null> {
   if (pakaiManual) return statusManual(orderId);
+  if (pakaiIpaymu) return statusIpaymu(orderId);
   if (pakaiDuitku) {
     const d = await duitkuTransactionStatus(orderId);
     if (!d) return null;
@@ -216,7 +237,7 @@ export async function getTransactionStatus(orderId: string): Promise<MidtransNot
 }
 
 export async function cancelTransaction(orderId: string): Promise<void> {
-  if (pakaiDuitku || pakaiManual) return; // Duitku POP tidak punya API batal; invoice kedaluwarsa sendiri.
+  if (pakaiDuitku || pakaiManual || pakaiIpaymu) return; // Duitku POP tidak punya API batal; invoice kedaluwarsa sendiri.
   await fetch(`${CORE_BASE}/${encodeURIComponent(orderId)}/cancel`, {
     method: "POST",
     headers: { Accept: "application/json", Authorization: authHeader() },
@@ -284,4 +305,31 @@ export function classifyStatus(transactionStatus: string, fraudStatus?: string):
 export function makeMidtransOrderId(prefix: "ORD" | "PRD" | "BKG" | "TOP", base: string): string {
   const suffix = Date.now().toString(36).toUpperCase();
   return `RKS-${prefix}-${base}-${suffix}`.slice(0, 50);
+}
+
+/**
+ * Status iPaymu untuk satu order. iPaymu dicek lewat trx_id, yang baru diketahui
+ * dari callback (disimpan di payments.transaction_id). Sebelum itu → null (pending).
+ */
+export async function statusIpaymu(orderId: string, trxId?: string): Promise<MidtransNotification | null> {
+  let id = trxId;
+  if (!id) {
+    const { data } = await createAdminClient()
+      .from("payments")
+      .select("transaction_id")
+      .eq("midtrans_order_id", orderId)
+      .maybeSingle();
+    id = data?.transaction_id ?? undefined;
+  }
+  if (!id) return null;
+  const t = await ipaymuCekTransaksi(id);
+  if (!t || t.referenceId !== orderId || !Number.isFinite(t.amount)) return null;
+  return {
+    order_id: orderId,
+    status_code: "200",
+    gross_amount: String(t.amount),
+    transaction_status: statusIpaymuKeMidtrans(t.status),
+    payment_type: "ipaymu",
+    transaction_id: t.transactionId,
+  };
 }

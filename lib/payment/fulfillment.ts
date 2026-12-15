@@ -8,7 +8,7 @@ import { kreditReferral } from "@/lib/referral";
 import { sendEmail } from "@/lib/notification/email";
 import { formatRupiah } from "@/lib/utils/format-currency";
 import { BRAND } from "@/lib/brand";
-import { classifyStatus, pakaiDuitku, type MidtransNotification, type PaymentOutcome } from "./midtrans";
+import { classifyStatus, pakaiDuitku, pakaiIpaymu, type MidtransNotification, type PaymentOutcome } from "./midtrans";
 import { pastikanPercakapan } from "@/lib/chat/pastikan-percakapan";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -180,7 +180,7 @@ async function fulfilBooking(admin: Admin, p: PaymentRow) {
   const now = new Date().toISOString();
   const { data: updated, error } = await admin
     .from("bookings")
-    .update({ status: "confirmed", paid_at: now, confirmed_at: now, payment_method: pakaiDuitku ? "duitku" : "midtrans" })
+    .update({ status: "confirmed", paid_at: now, confirmed_at: now, payment_method: pakaiIpaymu ? "ipaymu" : pakaiDuitku ? "duitku" : "midtrans" })
     .eq("id", p.reference_id)
     .eq("status", "pending")
     .is("paid_at", null)
