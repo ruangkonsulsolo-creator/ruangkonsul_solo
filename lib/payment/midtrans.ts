@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, timingSafeEqual } from "crypto";
 import { createDuitkuInvoice, duitkuTransactionStatus, DuitkuError } from "./duitku";
+import { pakaiManual, statusManual } from "./manual";
 
 /**
  * Gateway aktif. PAYMENT_PROVIDER="duitku" → semua fungsi di file ini diteruskan
@@ -190,6 +191,7 @@ export interface MidtransNotification {
 
 /** Ambil status transaksi langsung dari Midtrans (sumber kebenaran). */
 export async function getTransactionStatus(orderId: string): Promise<MidtransNotification | null> {
+  if (pakaiManual) return statusManual(orderId);
   if (pakaiDuitku) {
     const d = await duitkuTransactionStatus(orderId);
     if (!d) return null;
@@ -214,7 +216,7 @@ export async function getTransactionStatus(orderId: string): Promise<MidtransNot
 }
 
 export async function cancelTransaction(orderId: string): Promise<void> {
-  if (pakaiDuitku) return; // Duitku POP tidak punya API batal; invoice kedaluwarsa sendiri.
+  if (pakaiDuitku || pakaiManual) return; // Duitku POP tidak punya API batal; invoice kedaluwarsa sendiri.
   await fetch(`${CORE_BASE}/${encodeURIComponent(orderId)}/cancel`, {
     method: "POST",
     headers: { Accept: "application/json", Authorization: authHeader() },

@@ -111,7 +111,126 @@ export function loadSnap(): Promise<void> {
 }
 
 /** Buka popup Snap; resolve saat user selesai / menutup popup. */
+
+const rupiah = (n: number) => "Rp" + n.toLocaleString("id-ID");
+
+/**
+ * Popup "Bayar Manual" (QRIS statis toko). Dipakai bila token berawalan "manual:".
+ * Resolve "pending" setelah pembeli menekan "Saya sudah bayar", "closed" bila ditutup.
+ */
+async function openManual(orderId: string): Promise<SnapOutcome> {
+  const res = await fetch(`/api/payment/manual?order=${encodeURIComponent(orderId)}`, { cache: "no-store" });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || !j.data) throw new Error(j.error ?? "Gagal memuat tagihan.");
+  const d = j.data as {
+    jenis: string; nominal: number; kode_unik: number; total: number; status: string; sudah_klaim: boolean;
+    batas: string; qris_url: string | null; nama_penerima: string | null; jam_konfirmasi: string | null;
+  };
+  if (d.status !== "pending") return d.status === "paid" ? "success" : "error";
+
+  return new Promise<SnapOutcome>((resolve) => {
+    const el = (tag: string, cls = "", teks?: string) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (teks != null) e.textContent = teks;
+      return e;
+    };
+    const latar = el("div", "fixed inset-0 z-[9999] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4");
+    latar.setAttribute("role", "dialog");
+    latar.setAttribute("aria-modal", "true");
+    latar.setAttribute("aria-label", "Bayar dengan QRIS");
+    const kotak = el("div", "max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl");
+    latar.appendChild(kotak);
+
+    const selesai = (h: SnapOutcome) => {
+      document.removeEventListener("keydown", esc);
+      latar.remove();
+      resolve(h);
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") selesai("closed"); };
+    document.addEventListener("keydown", esc);
+
+    kotak.appendChild(el("p", "text-xs font-semibold uppercase tracking-wide text-slate-500", `Bayar ${d.jenis}`));
+    kotak.appendChild(el("h2", "mt-1 text-lg font-extrabold text-slate-900", "Scan QRIS & bayar tepat"));
+
+    const totalBox = el("div", "mt-3 rounded-xl border-2 border-red-700 bg-red-50 p-3 text-center");
+    totalBox.appendChild(el("div", "text-xs text-slate-600", "Total yang harus dibayar"));
+    const angka = el("div", "text-3xl font-extrabold text-red-800", rupiah(d.total));
+    totalBox.appendChild(angka);
+    totalBox.appendChild(el("div", "mt-1 text-xs text-slate-600",
+      `${rupiah(d.nominal)} + kode unik ${d.kode_unik}. Bayar persis sampai 3 digit terakhir agar cepat dikenali.`));
+    const salin = el("button", "mt-2 rounded-md border bg-white px-3 py-1 text-xs font-semibold hover:bg-slate-50", "Salin nominal") as HTMLButtonElement;
+    salin.type = "button";
+    salin.onclick = () => {
+      void navigator.clipboard?.writeText(String(d.total)).then(() => { salin.textContent = "Tersalin ✓"; }).catch(() => undefined);
+    };
+    totalBox.appendChild(salin);
+    kotak.appendChild(totalBox);
+
+    if (d.qris_url) {
+      const img = document.createElement("img");
+      img.src = d.qris_url;
+      img.alt = "QRIS Ruang Konsul Solo";
+      img.className = "mx-auto mt-4 w-64 max-w-full rounded-lg border";
+      kotak.appendChild(img);
+      const unduh = el("a", "mt-2 block text-center text-xs font-semibold text-red-700 underline", "Unduh gambar QRIS") as HTMLAnchorElement;
+      unduh.href = d.qris_url;
+      unduh.target = "_blank";
+      unduh.rel = "noopener";
+      kotak.appendChild(unduh);
+    } else {
+      kotak.appendChild(el("p", "mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800", "QRIS belum tersedia. Hubungi admin lewat WhatsApp untuk membayar."));
+    }
+    if (d.nama_penerima) kotak.appendChild(el("p", "mt-2 text-center text-sm text-slate-700", `Penerima: ${d.nama_penerima}`));
+
+    const ol = el("ol", "mt-4 list-decimal space-y-1 pl-5 text-sm text-slate-700");
+    [
+      "Buka m-banking / e-wallet (semua bank & e-wallet bisa), pilih Scan QRIS.",
+      `Masukkan nominal ${rupiah(d.total)} persis.`,
+      "Setelah berhasil, tekan tombol \"Saya sudah bayar\" di bawah.",
+      `Admin mengonfirmasi${d.jam_konfirmasi ? ` (${d.jam_konfirmasi})` : ""}, lalu pesanan/saldo aktif otomatis.`,
+    ].forEach((t) => ol.appendChild(el("li", "", t)));
+    kotak.appendChild(ol);
+    const batas = new Date(d.batas).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+    kotak.appendChild(el("p", "mt-2 text-xs text-slate-500", `Bayar sebelum ${batas} WIB.`));
+
+    const status = el("p", "mt-3 hidden text-sm");
+    kotak.appendChild(status);
+
+    const aksi = el("div", "mt-4 flex flex-col gap-2 sm:flex-row-reverse");
+    const sudah = el("button", "flex-1 rounded-lg bg-red-800 px-4 py-3 text-sm font-bold text-white hover:bg-red-900 disabled:opacity-60",
+      d.sudah_klaim ? "Sudah ditandai dibayar ✓" : "Saya sudah bayar") as HTMLButtonElement;
+    sudah.type = "button";
+    sudah.onclick = async () => {
+      if (d.sudah_klaim) return selesai("pending");
+      sudah.disabled = true;
+      sudah.textContent = "Mengirim…";
+      const r = await fetch("/api/payment/manual", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order: orderId }),
+      }).catch(() => null);
+      if (r?.ok) return selesai("pending");
+      const jj = r ? await r.json().catch(() => ({})) : {};
+      status.textContent = jj.error ?? "Gagal mengirim. Coba lagi.";
+      status.className = "mt-3 text-sm text-red-700";
+      sudah.disabled = false;
+      sudah.textContent = "Saya sudah bayar";
+    };
+    const nanti = el("button", "flex-1 rounded-lg border px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50", "Nanti saja") as HTMLButtonElement;
+    nanti.type = "button";
+    nanti.onclick = () => selesai("closed");
+    aksi.appendChild(sudah);
+    aksi.appendChild(nanti);
+    kotak.appendChild(aksi);
+
+    document.body.appendChild(latar);
+    sudah.focus();
+  });
+}
+
 export async function openSnap(token: string): Promise<SnapOutcome> {
+  if (token.startsWith("manual:")) return openManual(token.slice("manual:".length));
   if (PAKAI_DUITKU) return openDuitku(token);
   await loadSnap();
   return new Promise<SnapOutcome>((resolve) => {

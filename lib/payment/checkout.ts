@@ -6,6 +6,7 @@ import {
   makeMidtransOrderId,
   type SnapItem,
 } from "./midtrans";
+import { pakaiManual, pilihKodeUnik, TOKEN_MANUAL } from "./manual";
 
 export type PaymentPurpose = "order" | "produk" | "booking" | "saldo";
 
@@ -72,6 +73,17 @@ export async function startPayment(p: StartPaymentParams): Promise<StartedPaymen
 
   if (error || !payment) {
     throw new Error(`Gagal mencatat pembayaran: ${error?.message ?? "unknown"}`);
+  }
+
+  if (pakaiManual) {
+    const kode = await pilihKodeUnik(p.amountIdr);
+    const token = `${TOKEN_MANUAL}${midtransOrderId}`;
+    const { error: eKode } = await admin.from("payments").update({ kode_unik: kode, snap_token: token, snap_redirect_url: null }).eq("id", payment.id);
+    if (eKode) {
+      await admin.from("payments").update({ status: "failed" }).eq("id", payment.id);
+      throw new Error(`Gagal menyiapkan pembayaran manual: ${eKode.message}`);
+    }
+    return { paymentId: payment.id, midtransOrderId, snapToken: token, redirectUrl: "" };
   }
 
   try {

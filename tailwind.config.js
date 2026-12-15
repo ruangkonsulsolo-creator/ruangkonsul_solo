@@ -5,6 +5,7 @@ module.exports = {
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./lib/payment/**/*.{js,ts,jsx,tsx}",
   ],
   safelist: [
     "bg-background", "bg-card", "bg-popover", "bg-primary", "bg-secondary",
