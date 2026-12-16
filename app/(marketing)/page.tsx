@@ -776,6 +776,7 @@ export default async function LandingPage() {
               <p className="text-[11px] font-bold uppercase tracking-widest text-brand mb-4">Informasi</p>
               <ul className="space-y-2.5 mb-5">
                 {[
+                  { label: "FAQ",                  href: "/faq" },
                   { label: "Syarat & Ketentuan",  href: "/syarat" },
                   { label: "Kebijakan Refund",     href: "/kebijakan-refund" },
                   { label: "Kebijakan Privasi",    href: "/kebijakan-privasi" },
@@ -808,6 +809,7 @@ export default async function LandingPage() {
               © {BRAND.year} <span className="font-semibold text-brand">{BRAND.name}</span>. Semua hak dilindungi.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-slate-400">
+              <Link href="/faq" className="hover:text-brand transition-colors">FAQ</Link>
               <Link href="/syarat" className="hover:text-brand transition-colors">Syarat &amp; Ketentuan</Link>
               <Link href="/kebijakan-refund" className="hover:text-brand transition-colors">Kebijakan Refund</Link>
               <Link href="/kebijakan-privasi" className="hover:text-brand transition-colors">Kebijakan Privasi</Link>

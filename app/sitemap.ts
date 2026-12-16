@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ["/referral", 0.4, "monthly"],
     ["/syarat", 0.2, "yearly"],
     ["/kebijakan-privasi", 0.2, "yearly"],
+    ["/faq", 0.4, "monthly"],
     ["/kebijakan-refund", 0.2, "yearly"],
   ];
   const hasil: MetadataRoute.Sitemap = statis.map(([p, priority, changeFrequency]) => ({

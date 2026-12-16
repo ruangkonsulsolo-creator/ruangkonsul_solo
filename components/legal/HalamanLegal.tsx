@@ -6,6 +6,7 @@ import { NavbarUtama } from "@/components/ui/NavbarUtama";
 export type BagianLegal = { judul: string; isi: ReactNode };
 
 export const TAUTAN_LEGAL = [
+  { href: "/faq", label: "FAQ" },
   { href: "/syarat", label: "Syarat & Ketentuan" },
   { href: "/kebijakan-refund", label: "Kebijakan Refund" },
   { href: "/kebijakan-privasi", label: "Kebijakan Privasi" },
