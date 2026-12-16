@@ -233,7 +233,7 @@ export async function openSnap(token: string): Promise<SnapOutcome> {
   if (token.startsWith("manual:")) return openManual(token.slice("manual:".length));
   // iPaymu (Redirect Payment): token = URL halaman bayar. Pindah halaman;
   // setelah bayar, iPaymu mengarahkan kembali ke finishPath.
-  if (/^https:\/\/(my|sandbox)\.ipaymu\.com\//.test(token)) {
+  if (/^https:\/\/([a-z0-9-]+\.)*ipaymu\.com\//.test(token)) {
     window.location.assign(token);
     return new Promise<SnapOutcome>(() => {});
   }
