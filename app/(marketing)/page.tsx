@@ -723,12 +723,13 @@ export default async function LandingPage() {
               <p className="text-[11px] font-bold uppercase tracking-widest text-brand mb-4">Navigasi</p>
               <ul className="space-y-2.5">
                 {[
-                  { label: "Beranda",     href: "/" },
-                  { label: "Layanan",     href: "/layanan" },
-                  { label: "Bimbingan",   href: "/jadwal" },
-                { label: "Paket Bimbingan", href: "/bimbingan" },
+                  { label: "Cek Plagiarisme, AI & DrillBit", href: "/cek-plagiarisme" },
+                  { label: "Pesan Jadwal Bimbingan",      href: "/booking" },
+                  { label: "Olah Data & Interpretasi",    href: "/layanan" },
+                  { label: "Merchandise Mahasiswa",       href: "/merchandise" },
+                  { label: "Artikel & Info Lomba",        href: "/blog" },
+                  { label: "Paket Bimbingan", href: "/bimbingan" },
                   { label: "Paket Hemat", href: "/paket-hemat" },
-                  { label: "Blog",        href: "/blog" },
                   { label: "Referral",    href: "/referral" },
                   { label: "Cek Pesanan", href: "/cek-plagiarisme?tab=riwayat" },
                 ].map((m) => (
@@ -776,11 +777,11 @@ export default async function LandingPage() {
               <p className="text-[11px] font-bold uppercase tracking-widest text-brand mb-4">Informasi</p>
               <ul className="space-y-2.5 mb-5">
                 {[
-                  { label: "FAQ",                  href: "/faq" },
+                  { label: "Kontak",               href: "/kontak" },
                   { label: "Syarat & Ketentuan",  href: "/syarat" },
+                  { label: "FAQ",                  href: "/faq" },
                   { label: "Kebijakan Refund",     href: "/kebijakan-refund" },
                   { label: "Kebijakan Privasi",    href: "/kebijakan-privasi" },
-                  { label: "Kontak",               href: "/kontak" },
                   { label: "Daftar Akun",          href: "/daftar" },
                   { label: "Masuk / Login",        href: "/login" },
                 ].map((l) => (
@@ -809,11 +810,11 @@ export default async function LandingPage() {
               © {BRAND.year} <span className="font-semibold text-brand">{BRAND.name}</span>. Semua hak dilindungi.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-slate-400">
-              <Link href="/faq" className="hover:text-brand transition-colors">FAQ</Link>
+              <Link href="/kontak" className="hover:text-brand transition-colors">Kontak</Link>
               <Link href="/syarat" className="hover:text-brand transition-colors">Syarat &amp; Ketentuan</Link>
+              <Link href="/faq" className="hover:text-brand transition-colors">FAQ</Link>
               <Link href="/kebijakan-refund" className="hover:text-brand transition-colors">Kebijakan Refund</Link>
               <Link href="/kebijakan-privasi" className="hover:text-brand transition-colors">Kebijakan Privasi</Link>
-              <Link href="/kontak" className="hover:text-brand transition-colors">Kontak</Link>
             </div>
           </div>
           <p className="mx-auto mt-4 max-w-3xl text-center text-[11px] leading-relaxed text-slate-400">

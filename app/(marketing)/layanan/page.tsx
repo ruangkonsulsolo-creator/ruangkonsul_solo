@@ -7,11 +7,11 @@ import { ETALASE } from "@/lib/katalog/tipe";
 export const revalidate = 120;
 
 export const metadata: Metadata = {
-  title: { absolute: "Jasa Bimbingan Mahasiswa Offline Solo-Jogja" },
+  title: { absolute: "Jasa Olah Data, Tools & Interpretasi Proposal dan Jurnal" },
   description:
-    "Bimbingan tatap muka di Solo dan Jogja, penyusunan jurnal penelitian, serta olah data dan interpretasi hasil analisis bersama mentor Ruang Konsul Solo.",
+    "Olah data, tools statistik, dan interpretasi hasil analisis untuk proposal dan jurnal, plus pendampingan tatap muka di Solo dan Jogja bersama mentor Ruang Konsul Solo.",
   alternates: { canonical: "/layanan" },
-  openGraph: { title: "Jasa Bimbingan Mahasiswa Offline Solo-Jogja", description: "Bimbingan tatap muka di Solo dan Jogja, penyusunan jurnal penelitian, serta olah data dan interpretasi hasil analisis bersama mentor Ruang Konsul Solo.", url: "/layanan" },
+  openGraph: { title: "Jasa Olah Data, Tools & Interpretasi Proposal dan Jurnal", description: "Olah data, tools statistik, dan interpretasi hasil analisis untuk proposal dan jurnal, plus pendampingan tatap muka di Solo dan Jogja bersama mentor Ruang Konsul Solo.", url: "/layanan" },
 };
 
 /**

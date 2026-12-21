@@ -8,11 +8,11 @@ import { BRAND } from "@/lib/brand";
 import { NavbarUtama } from "@/components/ui/NavbarUtama";
 
 export const metadata: Metadata = {
-  title: { absolute: "Blog Kami" },
+  title: { absolute: "Artikel, Blog, News & Info Lomba Mahasiswa" },
   description:
-    "Artikel dan panduan menyusun skripsi, memilih metode penelitian, mengolah data, cek plagiasi, dan menghadapi sidang dari mentor Ruang Konsul Solo.",
+    "Artikel, berita, dan info lomba mahasiswa, plus panduan menyusun skripsi, mengolah data, cek plagiasi, dan menghadapi sidang dari mentor Ruang Konsul Solo.",
   alternates: { canonical: "/blog" },
-  openGraph: { title: "Blog Kami", description: "Artikel dan panduan menyusun skripsi, memilih metode penelitian, mengolah data, cek plagiasi, dan menghadapi sidang dari mentor Ruang Konsul Solo.", url: "/blog" },
+  openGraph: { title: "Artikel, Blog, News & Info Lomba Mahasiswa", description: "Artikel, berita, dan info lomba mahasiswa, plus panduan menyusun skripsi, mengolah data, cek plagiasi, dan menghadapi sidang dari mentor Ruang Konsul Solo.", url: "/blog" },
 };
 
 export const dynamic = "force-dynamic";

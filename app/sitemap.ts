@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = urlSitus();
   const statis: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
     ["", 1, "daily"],
-    ["/cek-plagiarisme", 0.9, "weekly"],
+    ["/cek-plagiarisme", 1, "weekly"],
     ["/cek-turnitin", 0.9, "weekly"],
     ["/cek-ai", 0.9, "weekly"],
     ["/cek-drillbit", 0.9, "weekly"],
@@ -19,14 +19,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ["/paket-hemat", 0.8, "weekly"],
     ["/isi-saldo", 0.7, "weekly"],
     ["/mentor-kami", 0.8, "weekly"],
-    ["/booking", 0.7, "weekly"],
-    ["/merchandise", 0.8, "weekly"],
-    ["/blog", 0.8, "weekly"],
-    ["/kontak", 0.5, "monthly"],
+    ["/booking", 0.95, "weekly"],
+    ["/merchandise", 0.85, "weekly"],
+    ["/blog", 0.85, "weekly"],
+    ["/kontak", 0.6, "monthly"],
     ["/referral", 0.4, "monthly"],
-    ["/syarat", 0.2, "yearly"],
+    ["/syarat", 0.5, "yearly"],
     ["/kebijakan-privasi", 0.2, "yearly"],
-    ["/faq", 0.4, "monthly"],
+    ["/faq", 0.45, "monthly"],
     ["/kebijakan-refund", 0.2, "yearly"],
   ];
   const hasil: MetadataRoute.Sitemap = statis.map(([p, priority, changeFrequency]) => ({

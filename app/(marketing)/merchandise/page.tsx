@@ -7,11 +7,11 @@ import { ETALASE } from "@/lib/katalog/tipe";
 export const revalidate = 120;
 
 export const metadata: Metadata = {
-  title: { absolute: "Merchandise & Tools Mahasiswa" },
+  title: { absolute: "Merchandise Mahasiswa" },
   description:
     "Merchandise, buket wisuda, dan tools pendukung mahasiswa dari Ruang Konsul Solo.",
   alternates: { canonical: "/merchandise" },
-  openGraph: { title: "Merchandise & Tools Mahasiswa", description: "Merchandise, buket wisuda, dan tools pendukung mahasiswa dari Ruang Konsul Solo.", url: "/merchandise" },
+  openGraph: { title: "Merchandise Mahasiswa", description: "Merchandise, buket wisuda, dan tools pendukung mahasiswa dari Ruang Konsul Solo.", url: "/merchandise" },
 };
 
 /**

@@ -11,7 +11,7 @@ import { formatRupiah } from "@/lib/utils/format-currency";
 import { perluPilihJadwal } from "@/lib/katalog/checkout";
 
 export const metadata: Metadata = {
-  title: "Pesan Jadwal Bimbingan",
+  title: { absolute: "Pesan Jadwal Bimbingan 1-on-1 dengan Mentor Pilihan" },
   description:
     "Pilih mentor dan jam yang cocok, lalu kerjakan tulisanmu dengan arahan yang jelas. " +
     "Sesi daring maupun tatap muka di Solo.",
