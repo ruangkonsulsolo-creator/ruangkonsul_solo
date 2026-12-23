@@ -20,8 +20,27 @@ function barisCsv(s: string): string[] {
   return out.map((x) => x.trim());
 }
 
-/** Baca CSV Google Contacts / ekspor HP / daftar "nama, nomor". */
+/** Baca vCard (.vcf) hasil ekspor kontak Android / iPhone / iCloud. */
+function bacaVcf(teks: string): { nama: string; wa: string }[] {
+  const hasil: { nama: string; wa: string }[] = [];
+  // Baris lanjutan vCard diawali spasi → gabungkan dulu.
+  for (const kartu of teks.replace(/\r/g, "").replace(/\n[ \t]/g, "").split(/BEGIN:VCARD/i).slice(1)) {
+    const baris = kartu.split("\n");
+    const fn = baris.find((b) => /^FN[;:]/i.test(b));
+    const n = baris.find((b) => /^N[;:]/i.test(b));
+    let nama = fn ? fn.slice(fn.indexOf(":") + 1) : n ? n.slice(n.indexOf(":") + 1).split(";").filter(Boolean).reverse().join(" ") : "";
+    nama = nama.replace(/\\,/g, ",").trim();
+    for (const b of baris.filter((x) => /^(item\d+\.)?TEL[;:]/i.test(x))) {
+      const wa = b.slice(b.lastIndexOf(":") + 1).trim();
+      if (wa) hasil.push({ nama, wa });
+    }
+  }
+  return hasil;
+}
+
+/** Baca CSV Google Contacts / ekspor HP / daftar "nama, nomor" / vCard. */
 function bacaKontak(teks: string): { nama: string; wa: string }[] {
+  if (/BEGIN:VCARD/i.test(teks)) return bacaVcf(teks);
   const baris = teks.replace(/\r/g, "").split("\n").filter((b) => b.trim());
   if (!baris.length) return [];
   const kepala = barisCsv(baris[0]).map((h) => h.toLowerCase());
@@ -100,12 +119,14 @@ export function KontakArel() {
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="text-sm font-semibold text-slate-900">Impor kontak dari HP</h2>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-slate-600">
-            <li>Buka <b>contacts.google.com</b> (akun Google yang menyimpan kontak HP WA Business) → Ekspor → <b>Google CSV</b>.</li>
-            <li>Pilih file itu di bawah. Bisa juga file CSV berisi kolom nama & nomor.</li>
+            <li><b>Android:</b> aplikasi Kontak → ⋮ / Kelola kontak → <b>Ekspor</b> → simpan file <b>.vcf</b>.</li>
+            <li><b>iPhone:</b> aplikasi Kontak → Daftar → tahan “Semua Kontak” → <b>Ekspor</b> (.vcf).</li>
+            <li><b>Google:</b> contacts.google.com → Ekspor → Google CSV.</li>
+            <li>Kirim file itu ke laptop (WA / email / Drive), lalu pilih di bawah. Ratusan kontak masuk sekaligus.</li>
           </ol>
           <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-200 p-4 text-sm text-slate-500 hover:border-brand/40">
-            <Upload className="h-4 w-4" /> Pilih file CSV
-            <input type="file" accept=".csv,.txt,text/csv" className="hidden" onChange={(e) => pilihFile(e.target.files?.[0] ?? null)} />
+            <Upload className="h-4 w-4" /> Pilih file kontak (.vcf atau .csv)
+            <input type="file" accept=".csv,.txt,.vcf,text/csv,text/vcard,text/x-vcard" className="hidden" onChange={(e) => pilihFile(e.target.files?.[0] ?? null)} />
           </label>
           {calon.length > 0 && (
             <div className="mt-3 space-y-2 text-sm">
