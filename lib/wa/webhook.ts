@@ -45,6 +45,8 @@ export function isiPesan(m: any): { jenis: string; isi: string | null; media: un
     case "contacts": return { jenis, isi: "👤 Kartu kontak", media: null };
     case "reaction": return { jenis, isi: `Reaksi ${m.reaction?.emoji ?? ""}`.trim(), media: null };
     case "template": return { jenis, isi: `[Template] ${m.template?.name ?? ""}`.trim(), media: null };
+    case "errors": case "unsupported": return { jenis, isi: "⚠️ Pesan tidak didukung (buka di HP)", media: null };
+    case "media_placeholder": return { jenis, isi: "📎 Media (lihat di HP)", media: null };
     default: return { jenis, isi: `(${jenis})`, media: null };
   }
 }
