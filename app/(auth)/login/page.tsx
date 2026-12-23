@@ -31,7 +31,7 @@ export default function LoginPage() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const next = q.get("next") ?? "";
-    if (q.get("sebagai") === "admin" || next.startsWith("/admin")) setSebagai("admin");
+    if (q.get("sebagai") === "admin" || next.startsWith("/admin") || next.startsWith("/tim")) setSebagai("admin");
     else if (q.get("sebagai") === "mentor" || next.startsWith("/mentor")) setSebagai("mentor");
   }, []);
   useEffect(() => {
@@ -59,7 +59,8 @@ export default function LoginPage() {
       return false;
     }
     const next = safeRedirectPath(new URLSearchParams(window.location.search).get("next"));
-    router.push(next.startsWith("/admin") ? next : json.role === "superadmin" ? "/admin/superadmin" : "/admin");
+    const diTim = window.location.hostname.startsWith("tim.");
+    router.push(next.startsWith("/admin") || next.startsWith("/tim") ? next : diTim ? "/tim" : json.role === "superadmin" ? "/admin/superadmin" : "/admin");
     router.refresh();
     return true;
   }

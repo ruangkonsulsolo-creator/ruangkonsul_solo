@@ -20,6 +20,14 @@ import { COOKIE_ADMIN, gerbangAktif, tokenAdminSah } from "@/lib/auth/gerbang-ad
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // tim.ruangkonsul.id → web Tim AI di /tim (login & API tetap di jalur aslinya).
+  const host = (request.headers.get("host") ?? "").toLowerCase();
+  if (host.startsWith("tim.") && !pathname.startsWith("/tim") && !BEBAS_DI_TIM.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname === "/" ? "/tim" : `/tim${pathname}`;
+    return NextResponse.redirect(url);
+  }
+
   // Supabase kembali ke Site URL (beranda) dengan ?code=... bila redirectTo
   // tidak ada di daftar Redirect URLs. Teruskan ke /auth/callback agar kode
   // tetap ditukar menjadi sesi, alih-alih diabaikan diam-diam.
@@ -124,7 +132,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Panel admin: selain role, wajib lolos kode akses admin (cookie bertanda tangan).
-  if (pathname.startsWith("/admin") && gerbangAktif()) {
+  if ((pathname.startsWith("/admin") || pathname === "/tim" || pathname.startsWith("/tim/")) && gerbangAktif()) {
     const sah = await tokenAdminSah(request.cookies.get(COOKIE_ADMIN)?.value, user.id);
     if (!sah) {
       const url = new URL("/login", request.url);
@@ -148,6 +156,11 @@ async function uidDariCookie(request: NextRequest): Promise<string | null> {
   return user && !user.is_anonymous ? user.id : null;
 }
 
+/** Jalur yang tidak dialihkan ke /tim saat dibuka dari tim.ruangkonsul.id. */
+const BEBAS_DI_TIM = ["/login", "/auth", "/api", "/lengkapi-profil", "/admin", "/dashboard", "/mentor", "/_next", "/favicon.ico", "/manifest.webmanifest", "/robots.txt"];
+
 export const config = {
-  matcher: ["/", "/dashboard/:path*", "/admin/:path*", "/mentor/:path*", "/api/:path*"],
+  // Semua halaman (kecuali aset statis) supaya subdomain tim bisa dialihkan;
+  // jalur publik lain langsung lolos karena tidak punya guard.
+  matcher: ["/((?!_next/static|_next/image|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|css|js|txt|xml|woff2?)$).*)"],
 };
