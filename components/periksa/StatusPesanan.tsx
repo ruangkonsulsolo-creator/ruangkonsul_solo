@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AjakSimpanWa } from "@/components/periksa/AjakSimpanWa";
+import { BRAND } from "@/lib/brand";
 import { Check, Copy, Download, ExternalLink, MessageCircle, Plus, Clock } from "lucide-react";
 
-export const WA_ADMIN = "62882007483223";
+export const WA_ADMIN = BRAND.whatsapp;
 
 export type TahapPesanan = "menunggu" | "dibayar" | "diproses" | "selesai" | "batal" | "gagal";
 type JenisSkor = "kemiripan" | "ai" | "parafrase";

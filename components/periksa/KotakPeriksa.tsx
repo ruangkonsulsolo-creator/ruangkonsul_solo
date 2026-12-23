@@ -33,6 +33,7 @@ import { StatusPesanan } from "@/components/periksa/StatusPesanan";
 import { AjakSimpanWa } from "@/components/periksa/AjakSimpanWa";
 import { FormRefund } from "@/components/periksa/FormRefund";
 import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
+import { BRAND } from "@/lib/brand";
 
 const rupiah = (n: number) => formatRupiah(n);
 const angka = (n: number) => n.toLocaleString("id-ID");
@@ -1267,7 +1268,7 @@ function PanelGalat({
       )}
       {aksi === "belum_aktif" && (
         <a
-          href="https://wa.me/62882007483223"
+          href={`https://wa.me/${BRAND.whatsapp}`}
           className="mt-1 inline-block text-sm font-bold text-red-900 underline"
         >
           Hubungi admin

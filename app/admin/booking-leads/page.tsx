@@ -19,7 +19,7 @@ const STATUS_CONFIG: Record<string, { label: string; variant: "warning" | "info"
 async function getLeads() {
   if (PREVIEW_MODE) {
     return [
-      { id: "bl1", nama: "Rizky Aditya", prodi: "Teknik Informatika", sesi: "Bimbingan Skripsi", kebutuhan: "Bimbingan BAB 3 metodologi penelitian", whatsapp: "62882007483223", status: "baru", created_at: new Date().toISOString() },
+      { id: "bl1", nama: "Rizky Aditya", prodi: "Teknik Informatika", sesi: "Bimbingan Skripsi", kebutuhan: "Bimbingan BAB 3 metodologi penelitian", whatsapp: "6289531069965", status: "baru", created_at: new Date().toISOString() },
       { id: "bl2", nama: "Siti Mariyam", prodi: "Manajemen", sesi: "Konsultasi Judul", kebutuhan: "Mau konsultasi pilihan judul tentang digital marketing", whatsapp: "628812345678", status: "dihubungi", created_at: new Date(Date.now() - 86400000).toISOString() },
       { id: "bl3", nama: "Budi Santoso", prodi: "Hukum", sesi: "Parafrase", kebutuhan: "Dokumen 20 halaman perlu parafrase turun plagiasi", whatsapp: "628999888777", status: "terjadwal", created_at: new Date(Date.now() - 2 * 86400000).toISOString() },
       { id: "bl4", nama: "Dewi Rahayu", prodi: "Psikologi", sesi: "Bimbingan Tesis S2", kebutuhan: "Bimbingan analisis data SPSS untuk tesis", whatsapp: "628777666555", status: "selesai", created_at: new Date(Date.now() - 5 * 86400000).toISOString() },

@@ -11,9 +11,10 @@ export const BRAND = {
 
   // ── Kontak ─────────────────────────────────────────────────────────
   email:            "ruangkonsulsolo@gmail.com",
-  whatsapp:         "62882007483223",           // format internasional tanpa +
-  whatsappDisplay:  "0882007483223",
-  // Nomor pengirim notifikasi otomatis (Fonnte) — terpisah dari nomor admin.
+  whatsapp:         "6289531069965",           // format internasional tanpa +
+  whatsappDisplay:  "089531069965",
+  // Nomor pengirim notifikasi otomatis (Fonnte). Sejak Des 2026 sama dengan nomor admin
+  // (0882-0074-83223 tidak dipakai lagi karena kartunya hilang).
   whatsappNotif:        "6289531069965",
   whatsappNotifDisplay: "0895-3106-9965",
   instagram:        "@ruangkonsull_solo",

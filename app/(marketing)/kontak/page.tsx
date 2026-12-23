@@ -50,8 +50,8 @@ const bagian: BagianLegal[] = [
     judul: "Nomor notifikasi otomatis",
     isi: (
       <p>
-        Notifikasi pesanan dikirim dari nomor <b>{BRAND.whatsappNotifDisplay}</b>. Nomor itu khusus pengiriman otomatis;
-        untuk pertanyaan, keluhan, atau refund, hubungi WhatsApp Admin di atas dengan menyertakan kode pesananmu.
+        Notifikasi pesanan dikirim dari nomor <b>{BRAND.whatsappNotifDisplay}</b>, nomor yang sama dengan WhatsApp Admin.
+        Simpan nomor itu supaya notifikasi masuk; untuk pertanyaan, keluhan, atau refund, sertakan kode pesananmu.
       </p>
     ),
   },

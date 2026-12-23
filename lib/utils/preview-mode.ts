@@ -31,5 +31,5 @@ export const PREVIEW_PROFILE = {
   role:           "user",
   credit_balance: 50000,
   referral_code:  "RKS-DEMO",
-  whatsapp:       "62882007483223",
+  whatsapp:       "6289531069965",
 };
