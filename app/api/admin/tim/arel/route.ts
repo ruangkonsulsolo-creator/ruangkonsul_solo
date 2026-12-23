@@ -10,6 +10,7 @@ import { ambilDataArel } from "@/lib/arel/data";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
+const SUHU = ["hot", "warm", "cold"];
 const KOLOM_KONTAK = "id, wa_id, nama, label, opt_in_promo, sumber, catatan, last_inbound_at, last_message_at, last_preview, unread";
 
 /** GET ?aksi=kontak|pesan|template|broadcast */
@@ -86,6 +87,10 @@ const skemaImpor = z.object({
   baris: z.array(z.object({ nama: z.string().max(120).optional().default(""), wa: z.string().max(40) })).min(1).max(5000),
   label: z.array(z.string().trim().toLowerCase().min(1).max(30)).max(5).default([]),
   opt_in: z.boolean().default(false),
+  sumber: z.enum(["impor", "manual"]).default("impor"),
+  /** Input manual: label suhu (hot/warm/cold) menggantikan yang lama, bukan ditambah. */
+  ganti_suhu: z.boolean().default(false),
+  catatan: z.string().trim().max(2000).optional(),
 });
 const skemaBroadcast = z.object({
   aksi: z.literal("buat_broadcast"),
@@ -170,7 +175,7 @@ export async function POST(request: NextRequest) {
     for (const b of d.data.baris) { const n = normalizeWhatsApp(b.wa); if (n && !unik.has(n)) unik.set(n, b.nama.trim()); }
     if (!unik.size) return NextResponse.json({ error: "Tidak ada nomor Indonesia (08…/628…) yang valid." }, { status: 400 });
     const nomor = [...unik.keys()];
-    const { data: ada } = await db.from("wa_kontak").select("wa_id, label, nama, opt_in_promo, opt_in_at, sumber").in("wa_id", nomor);
+    const { data: ada } = await db.from("wa_kontak").select("wa_id, label, nama, opt_in_promo, opt_in_at, sumber, catatan").in("wa_id", nomor);
     const peta = new Map((ada ?? []).map((k: any) => [k.wa_id, k]));
     const sekarang = new Date().toISOString();
     // Semua baris berkolom sama: upsert mengisi NULL untuk kolom yang tidak ada di sebagian baris.
@@ -179,11 +184,12 @@ export async function POST(request: NextRequest) {
       const optIn = Boolean(lama?.opt_in_promo || d.data.opt_in);
       return {
         wa_id: n,
-        nama: lama?.nama || unik.get(n) || null,
-        label: [...new Set([...(lama?.label ?? []), ...d.data.label])],
+        nama: (d.data.sumber === "manual" && unik.get(n)) || lama?.nama || unik.get(n) || null,
+        label: [...new Set([...(lama?.label ?? []).filter((x: string) => !(d.data.ganti_suhu && SUHU.includes(x))), ...d.data.label])],
         opt_in_promo: optIn,
         opt_in_at: lama?.opt_in_at ?? (optIn ? sekarang : null),
-        sumber: lama?.sumber ?? "impor",
+        sumber: lama?.sumber ?? d.data.sumber,
+        catatan: d.data.catatan !== undefined ? d.data.catatan || null : lama?.catatan ?? null,
         updated_at: sekarang,
       };
     });

@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, waktuSingkat } from "./api";
 import { cn } from "@/lib/utils";
 import { Upload, Download, Loader2 } from "lucide-react";
 
 type Kontak = { id: string; wa_id: string; nama: string | null; label: string[]; opt_in_promo: boolean; sumber: string; last_message_at: string | null };
 const LABEL = ["hot", "warm", "cold", "klien", "alumni"];
+const SUHU = ["hot", "warm", "cold"];
 
 /** Pecah satu baris CSV (mendukung tanda kutip). */
 function barisCsv(s: string): string[] {
@@ -68,6 +69,14 @@ export function KontakArel() {
   const [optIn, setOptIn] = useState(false);
   const [sibuk, setSibuk] = useState<string | null>(null);
   const [info, setInfo] = useState<{ ok: boolean; teks: string } | null>(null);
+  const [mNama, setMNama] = useState("");
+  const [mWa, setMWa] = useState("");
+  const [mSuhu, setMSuhu] = useState<"hot" | "warm" | "cold">("hot");
+  const [mKlien, setMKlien] = useState(false);
+  const [mPromo, setMPromo] = useState(false);
+  const [mCatatan, setMCatatan] = useState("");
+  const [jumlahSesi, setJumlahSesi] = useState(0);
+  const namaRef = useRef<HTMLInputElement>(null);
 
   const muat = useCallback(async () => {
     const q = new URLSearchParams({ aksi: "kontak" });
@@ -89,6 +98,27 @@ export function KontakArel() {
       setInfo({ ok: true, teks: `${j.masuk} kontak tersimpan (${j.baru} baru). ${j.dilewati ? `${j.dilewati} baris dilewati karena nomornya tidak valid atau ganda.` : ""}` });
       setCalon([]); muat();
     } catch (e: any) { setInfo({ ok: false, teks: e.message }); }
+    finally { setSibuk(null); }
+  }
+
+  /** Simpan satu kontak manual, lalu kosongkan form untuk kontak berikutnya. */
+  async function simpanManual(e: React.FormEvent) {
+    e.preventDefault();
+    if (!mWa.trim()) return;
+    setSibuk("manual"); setInfo(null);
+    try {
+      const j = await api<{ masuk: number; baru: number }>("/api/admin/tim/arel", {
+        aksi: "impor", sumber: "manual", ganti_suhu: true,
+        baris: [{ nama: mNama, wa: mWa }],
+        label: [mSuhu, ...(mKlien ? ["klien"] : [])],
+        opt_in: mPromo, catatan: mCatatan || undefined,
+      });
+      setJumlahSesi((n) => n + 1);
+      setInfo({ ok: true, teks: `${mNama || mWa} tersimpan sebagai ${mSuhu.toUpperCase()}${j.baru ? "" : " (kontak lama, label diperbarui)"}.` });
+      setMNama(""); setMWa(""); setMCatatan("");
+      namaRef.current?.focus();
+      muat();
+    } catch (err: any) { setInfo({ ok: false, teks: err.message }); }
     finally { setSibuk(null); }
   }
 
@@ -114,6 +144,35 @@ export function KontakArel() {
         <p className="text-sm text-slate-500">Kontak dari chat WhatsApp masuk otomatis. Tambahkan kontak dari HP lewat file CSV, atau tarik leads dari website.</p>
       </div>
       {info && <p className={cn("rounded-lg px-3 py-2 text-sm", info.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700")}>{info.teks}</p>}
+
+      <form onSubmit={simpanManual} className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-slate-900">Tambah kontak manual</h2>
+          {jumlahSesi > 0 && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">{jumlahSesi} ditambahkan</span>}
+          <span className="ml-auto text-xs text-slate-400">Tekan Enter untuk simpan & lanjut ke kontak berikutnya</span>
+        </div>
+        <div className="mt-3 grid gap-3 md:grid-cols-[1fr_1fr_auto]">
+          <input ref={namaRef} value={mNama} onChange={(e) => setMNama(e.target.value)} placeholder="Nama klien" className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand" />
+          <input value={mWa} onChange={(e) => setMWa(e.target.value)} placeholder="No. WhatsApp (08…)" inputMode="tel" required className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand" />
+          <div className="flex overflow-hidden rounded-lg border border-slate-200 text-sm">
+            {(["hot", "warm", "cold"] as const).map((x) => (
+              <button type="button" key={x} onClick={() => setMSuhu(x)}
+                className={cn("px-3 py-2 capitalize", mSuhu === x ? (x === "hot" ? "bg-red-600 text-white" : x === "warm" ? "bg-amber-500 text-white" : "bg-sky-600 text-white") : "bg-white text-slate-600 hover:bg-slate-50")}>
+                {x === "hot" ? "🔥 Hot" : x === "warm" ? "Warm" : "❄️ Cold"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-4">
+          <input value={mCatatan} onChange={(e) => setMCatatan(e.target.value)} placeholder="Catatan (opsional), mis. tanya bimbingan skripsi, UNS" className="min-w-60 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand" />
+          <label className="flex items-center gap-1.5 text-xs text-slate-600"><input type="checkbox" checked={mKlien} onChange={(e) => setMKlien(e.target.checked)} /> Sudah pernah order</label>
+          <label className="flex items-center gap-1.5 text-xs text-slate-600"><input type="checkbox" checked={mPromo} onChange={(e) => setMPromo(e.target.checked)} /> Setuju terima promo</label>
+          <button type="submit" disabled={sibuk === "manual" || !mWa.trim()} className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
+            {sibuk === "manual" && <Loader2 className="h-4 w-4 animate-spin" />} Simpan
+          </button>
+        </div>
+        <p className="mt-2 text-xs text-slate-500"><b>Hot</b>: sedang tanya harga/serius mau order · <b>Warm</b>: tertarik tapi belum pasti · <b>Cold</b>: lama tidak aktif / sekadar tanya.</p>
+      </form>
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-slate-200 bg-white p-5">
@@ -181,7 +240,7 @@ export function KontakArel() {
                     <div className="flex flex-wrap gap-1">
                       {LABEL.map((l) => {
                         const ada = k.label.includes(l);
-                        return <button key={l} onClick={() => ubah(k, { label: ada ? k.label.filter((x) => x !== l) : [...k.label, l] })}
+                        return <button key={l} onClick={() => ubah(k, { label: ada ? k.label.filter((x) => x !== l) : [...k.label.filter((x) => !(SUHU.includes(l) && SUHU.includes(x))), l] })}
                           className={cn("rounded px-1.5 text-[11px] capitalize", ada ? "bg-brand-100 text-brand" : "text-slate-300 hover:text-slate-500")}>{l}</button>;
                       })}
                     </div>
