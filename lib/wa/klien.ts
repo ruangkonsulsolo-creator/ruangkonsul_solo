@@ -7,24 +7,34 @@ import "server-only";
  *   WA_PROVIDER=360dialog → https://waba-v2.360dialog.io, header D360-API-KEY
  *                           (jalur coexistence untuk nomor WA Business yang sekarang)
  *   WA_PROVIDER=meta      → graph.facebook.com/{versi}/{WA_PHONE_NUMBER_ID}, Bearer WA_ACCESS_TOKEN
+ *   WA_PROVIDER=dualhook  → api.dualhook.com/{versi}/{WA_PHONE_NUMBER_ID}, Bearer DUALHOOK_API_KEY (dh_live_…)
  *
  * Semua kunci hanya di server (env Vercel), tidak pernah NEXT_PUBLIC_.
  */
 
-type Penyedia = "360dialog" | "meta";
+type Penyedia = "360dialog" | "meta" | "dualhook";
 
 function penyedia(): Penyedia {
-  return process.env.WA_PROVIDER === "meta" ? "meta" : "360dialog";
+  const p = process.env.WA_PROVIDER;
+  return p === "meta" || p === "dualhook" ? p : "360dialog";
 }
 
 export function waSiap(): boolean {
   if (penyedia() === "meta") return Boolean(process.env.WA_ACCESS_TOKEN && process.env.WA_PHONE_NUMBER_ID);
+  if (penyedia() === "dualhook") return Boolean(process.env.DUALHOOK_API_KEY && process.env.WA_PHONE_NUMBER_ID);
   return Boolean(process.env.D360_API_KEY);
 }
 
 const VERSI = () => process.env.WA_GRAPH_VERSION || "v23.0";
 
 function tujuan(jalur: "messages" | "templates"): { url: string; headers: Record<string, string> } {
+  if (penyedia() === "dualhook") {
+    // Dualhook: payload Cloud API yang sama, host api.dualhook.com, kunci dh_live per koneksi.
+    const h = { Authorization: `Bearer ${process.env.DUALHOOK_API_KEY}`, "Content-Type": "application/json" };
+    const v = process.env.WA_GRAPH_VERSION || "v25.0";
+    if (jalur === "messages") return { url: `https://api.dualhook.com/${v}/${process.env.WA_PHONE_NUMBER_ID}/messages`, headers: h };
+    return { url: `https://api.dualhook.com/${v}/${process.env.WA_WABA_ID}/message_templates?limit=200`, headers: h };
+  }
   if (penyedia() === "meta") {
     const h = { Authorization: `Bearer ${process.env.WA_ACCESS_TOKEN}`, "Content-Type": "application/json" };
     if (jalur === "messages") return { url: `https://graph.facebook.com/${VERSI()}/${process.env.WA_PHONE_NUMBER_ID}/messages`, headers: h };
