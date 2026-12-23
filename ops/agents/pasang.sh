@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Pasang Callista (orkestrator, Telegram) + Rissa (software engineer) di VPS Ubuntu 24.04.
-# Jalankan sebagai root di konsol VPS:
+# Jalankan di konsol VPS (pakai sudo bila login sebagai pengguna biasa):
 #   curl -fsSL https://raw.githubusercontent.com/ruangkonsulsolo-creator/ruangkonsul_solo/main/ops/agents/pasang.sh -o pasang.sh
-#   bash pasang.sh
+#   sudo bash pasang.sh
 # Skrip ini tidak berisi kunci apa pun. Kunci diketik sendiri oleh owner saat diminta
 # (tidak tampil di layar) dan hanya disimpan di file .env di server.
 set -euo pipefail
