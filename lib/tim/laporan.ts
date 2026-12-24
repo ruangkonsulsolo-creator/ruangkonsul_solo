@@ -61,7 +61,7 @@ export async function buatLaporan(tanggal = hariIniWib()): Promise<Laporan> {
     await Promise.all([
       db.from("wa_pesan").select("kontak_id, arah, via, isi").gte("waktu", awal).lt("waktu", akhir).neq("via", "riwayat").limit(20000),
       hitung("wa_kontak", (q) => q.gt("unread", 0)),
-      hitung("wa_kontak", (q) => q.gte("created_at", awal).lt("created_at", akhir)),
+      Promise.resolve(0),
       hitung("wa_kontak", (q) => q.contains("label", ["hot"])),
       hitung("booking_leads", (q) => q.gte("created_at", awal).lt("created_at", akhir)),
       db.from("payments").select("purpose, amount_idr").eq("status", "paid").gte("paid_at", awal).lt("paid_at", akhir),
@@ -83,6 +83,16 @@ export async function buatLaporan(tanggal = hariIniWib()): Promise<Laporan> {
   const masuk = pesan.filter((p) => p.arah === "masuk");
   const keluar = pesan.filter((p) => p.arah === "keluar");
   const otomatis = keluar.filter((p) => (p.isi ?? "").startsWith("🤖"));
+
+  // Kontak baru = yang chat hari ini dan belum pernah punya pesan sebelumnya
+  // (kontak lama hasil sinkron riwayat HP tidak ikut terhitung).
+  const pengirim = [...new Set(masuk.map((p) => p.kontak_id))];
+  let kontakBaruHariIni = 0;
+  if (pengirim.length) {
+    const { data: lama } = await db.from("wa_pesan").select("kontak_id").in("kontak_id", pengirim.slice(0, 500)).lt("waktu", awal).limit(5000);
+    const pernah = new Set(((lama ?? []) as { kontak_id: string }[]).map((r) => r.kontak_id));
+    kontakBaruHariIni = pengirim.filter((id) => !pernah.has(id)).length;
+  }
 
   const perJenis: Record<string, { n: number; total: number }> = {};
   let totalLunas = 0;
@@ -120,7 +130,7 @@ export async function buatLaporan(tanggal = hariIniWib()): Promise<Laporan> {
       balasHp: keluar.filter((p) => p.via === "app").length,
       notifOtomatis: otomatis.length,
       belumDibalas,
-      kontakBaru,
+      kontakBaru: kontakBaruHariIni || kontakBaru,
       hotLeads,
       leadsWebsite,
       lunas: { jumlah: (lunasRes.data ?? []).length, total: totalLunas, perJenis },
@@ -262,7 +272,7 @@ export async function laporanPdf(l: Laporan): Promise<Uint8Array> {
   k.kv("Balasan admin dari HP (WA Business)", String(a.balasHp));
   k.kv("Notifikasi otomatis website", String(a.notifOtomatis));
   k.kv("Chat belum dibalas (saat laporan dibuat)", String(a.belumDibalas));
-  k.kv("Kontak baru hari ini", String(a.kontakBaru));
+  k.kv("Kontak baru yang chat hari ini", String(a.kontakBaru));
   k.kv("Total kontak berlabel hot", String(a.hotLeads));
   k.kv("Broadcast disetujui hari ini: terkirim / gagal", `${a.broadcast.terkirim} / ${a.broadcast.gagal}`);
   if (a.menungguBalasan.length) {
