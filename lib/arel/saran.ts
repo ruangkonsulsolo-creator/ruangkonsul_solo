@@ -28,7 +28,7 @@ export async function mintaSaran(chat: string, nama: string): Promise<HasilSaran
     headers: { "content-type": "application/json", "x-api-key": kunci, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 900,
+      max_tokens: 1500,
       system: [{ type: "text", text: sistem, cache_control: { type: "ephemeral" } }],
       messages: [
         {
@@ -55,14 +55,36 @@ export async function mintaSaran(chat: string, nama: string): Promise<HasilSaran
   }
   const json = (await res.json()) as { content?: { type: string; text?: string }[] };
   const teks = (json.content ?? []).filter((c) => c.type === "text").map((c) => c.text ?? "").join("");
-  const cocok = teks.match(/\{[\s\S]*\}/);
-  let saran: string[] = [];
-  try {
-    const obj = JSON.parse(cocok ? cocok[0] : teks) as { saran?: unknown };
-    if (Array.isArray(obj.saran)) saran = obj.saran.filter((s): s is string => typeof s === "string").slice(0, 3);
-  } catch {
-    saran = teks.trim() ? [teks.trim()] : [];
-  }
+  const saran = bacaSaran(teks);
   if (!saran.length) return { error: "AI tidak memberi saran. Coba lagi.", status: 502 };
   return { saran };
+}
+
+/**
+ * Ambil daftar saran dari jawaban model. Model kadang menaruh baris baru asli
+ * di dalam string JSON (tidak sah), jadi kalau JSON.parse gagal, string-string
+ * di dalam "saran": [...] diambil satu per satu.
+ */
+export function bacaSaran(teks: string): string[] {
+  const bersih = teks.replace(/```(?:json)?/g, "").trim();
+  const cocok = bersih.match(/\{[\s\S]*\}/);
+  try {
+    const obj = JSON.parse(cocok ? cocok[0] : bersih) as { saran?: unknown };
+    if (Array.isArray(obj.saran)) return obj.saran.filter((x): x is string => typeof x === "string" && x.trim() !== "").slice(0, 3);
+  } catch {
+    /* lanjut ke cara cadangan */
+  }
+  const awal = bersih.indexOf("[");
+  const bagian = awal >= 0 ? bersih.slice(awal) : bersih;
+  const hasil: string[] = [];
+  for (const m of bagian.matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
+    try {
+      hasil.push(JSON.parse(`"${m[1].replace(/\r?\n/g, "\\n").replace(/\t/g, "\\t")}"`) as string);
+    } catch {
+      hasil.push(m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"'));
+    }
+  }
+  const saran = hasil.map((x) => x.trim()).filter((x) => x && x !== "saran");
+  if (saran.length) return saran.slice(0, 3);
+  return bersih && !bersih.startsWith("{") ? [bersih] : [];
 }
