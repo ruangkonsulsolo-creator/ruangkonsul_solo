@@ -20,11 +20,14 @@ import { COOKIE_ADMIN, gerbangAktif, tokenAdminSah } from "@/lib/auth/gerbang-ad
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // tim.ruangkonsul.id → web Tim AI di /tim (login & API tetap di jalur aslinya).
+  // Tim AI sekarang bagian dari panel admin (/admin/tim). Alamat lama
+  // tim.ruangkonsul.id dan /tim/* dialihkan ke sana supaya bookmark tetap jalan.
   const host = (request.headers.get("host") ?? "").toLowerCase();
-  if (host.startsWith("tim.") && !pathname.startsWith("/tim") && !BEBAS_DI_TIM.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+  const diTim = host.startsWith("tim.");
+  if ((diTim && !pathname.startsWith("/api")) || pathname === "/tim" || pathname.startsWith("/tim/")) {
     const url = request.nextUrl.clone();
-    url.pathname = pathname === "/" ? "/tim" : `/tim${pathname}`;
+    if (diTim) { url.host = host.slice(4); url.port = ""; }
+    url.pathname = pathname === "/" || pathname === "/tim" ? "/admin/tim" : pathname.startsWith("/tim/") ? `/admin${pathname}` : pathname;
     return NextResponse.redirect(url);
   }
 
@@ -132,7 +135,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Panel admin: selain role, wajib lolos kode akses admin (cookie bertanda tangan).
-  if ((pathname.startsWith("/admin") || pathname === "/tim" || pathname.startsWith("/tim/")) && gerbangAktif()) {
+  if (pathname.startsWith("/admin") && gerbangAktif()) {
     const sah = await tokenAdminSah(request.cookies.get(COOKIE_ADMIN)?.value, user.id);
     if (!sah) {
       const url = new URL("/login", request.url);
@@ -156,8 +159,6 @@ async function uidDariCookie(request: NextRequest): Promise<string | null> {
   return user && !user.is_anonymous ? user.id : null;
 }
 
-/** Jalur yang tidak dialihkan ke /tim saat dibuka dari tim.ruangkonsul.id. */
-const BEBAS_DI_TIM = ["/login", "/auth", "/api", "/lengkapi-profil", "/admin", "/dashboard", "/mentor", "/_next", "/favicon.ico", "/manifest.webmanifest", "/robots.txt"];
 
 export const config = {
   // Semua halaman (kecuali aset statis) supaya subdomain tim bisa dialihkan;

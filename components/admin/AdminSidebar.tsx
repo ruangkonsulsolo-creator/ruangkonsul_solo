@@ -9,11 +9,20 @@ import {
   KeyRound, Bell, Image as ImageIcon, LayoutGrid, FileCheck2,
   LayoutDashboard, ClipboardList, Users,
   BarChart3, Settings, Package, LogOut, ChevronRight,
-  GraduationCap, FileText, ShieldCheck, Phone, ShoppingBag, Store, Quote, CalendarDays, CreditCard, QrCode, MessageSquareReply } from "lucide-react";
+  GraduationCap, FileText, ShieldCheck, Phone, ShoppingBag, Store, Quote, CalendarDays, CreditCard, QrCode, MessageSquareReply, Sparkles, MessagesSquare, Megaphone, Contact, Bot } from "lucide-react";
 
 const navItems = [
   { label: "Dashboard",       href: "/admin",              icon: LayoutDashboard, exact: true },
-  { label: "Balas Cepat (Arel)", href: "/admin/balas-cepat", icon: MessageSquareReply },
+  // Tim AI (dulu tim.ruangkonsul.id): Arel, Callista, Calva.
+  { type: "section" as const, label: "Tim AI" },
+  { label: "Beranda Tim AI",   href: "/admin/tim",               icon: Bot, exact: true },
+  { label: "Inbox WhatsApp",   href: "/admin/tim/arel",          icon: MessagesSquare, exact: true },
+  { label: "Broadcast WA",     href: "/admin/tim/arel/broadcast", icon: Megaphone },
+  { label: "Kontak & Leads",   href: "/admin/tim/arel/kontak",   icon: Contact },
+  { label: "Balas Cepat (wa.me)", href: "/admin/balas-cepat",    icon: MessageSquareReply },
+  { label: "Callista",         href: "/admin/tim/callista",      icon: Sparkles },
+  { label: "Calva (HR)",       href: "/admin/tim/calva",         icon: Users },
+  { type: "section" as const, label: "Operasional" },
   { label: "Pesanan",         href: "/admin/pesanan",      icon: ClipboardList },
   { label: "Cek Turnitin & DrillBit", href: "/admin/cek-manual", icon: FileCheck2 },
   { label: "Pesanan Produk",  href: "/admin/pesanan-produk", icon: ShoppingBag },

@@ -57,10 +57,10 @@ export default async function BerandaTim() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kartu judul="Chat belum dibaca" nilai={belum} catatan={`${kontak} kontak tersimpan`} href="/tim/arel" />
-        <Kartu judul="Broadcast menunggu" nilai={bcMenunggu} catatan={a.owner ? "Perlu persetujuan Anda" : "Menunggu owner"} href="/tim/arel/broadcast" />
-        <Kartu judul="Tugas menunggu" nilai={tugasMenunggu} catatan={a.owner ? "Ajuan admin ke Callista" : "Ajuan Anda"} href="/tim/callista" />
-        <Kartu judul="Kandidat baru" nilai={kandidatBaru} catatan="Rekrutmen mentor (Calva)" href="/tim/calva?tab=rekrutmen" />
+        <Kartu judul="Chat belum dibaca" nilai={belum} catatan={`${kontak} kontak tersimpan`} href="/admin/tim/arel" />
+        <Kartu judul="Broadcast menunggu" nilai={bcMenunggu} catatan={a.owner ? "Perlu persetujuan Anda" : "Menunggu owner"} href="/admin/tim/arel/broadcast" />
+        <Kartu judul="Tugas menunggu" nilai={tugasMenunggu} catatan={a.owner ? "Ajuan admin ke Callista" : "Ajuan Anda"} href="/admin/tim/callista" />
+        <Kartu judul="Kandidat baru" nilai={kandidatBaru} catatan="Rekrutmen mentor (Calva)" href="/admin/tim/calva?tab=rekrutmen" />
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5">

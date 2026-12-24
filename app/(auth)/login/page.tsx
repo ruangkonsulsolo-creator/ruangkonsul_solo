@@ -22,47 +22,47 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  // Pilihan tampilan saja. Hak akses tetap ditentukan role di database:
-  // akun customer yang memilih "Mentor" tetap diarahkan ke dashboard customer.
-  const [sebagai, setSebagai] = useState<"customer" | "mentor" | "admin">("customer");
-  const [kodeAdmin, setKodeAdmin] = useState("");
-  /** Sudah login sebagai admin (mis. dialihkan dari /admin): cukup isi kode akses. */
+  // Satu form untuk semua: role ditentukan database. Kolom "Kode khusus"
+  // (opsional) dipakai admin (kode akses panel) dan mentor baru (kode MTR-…).
+  const [kode, setKode] = useState("");
+  /** Sudah login sebagai admin tapi belum lolos kode akses (mis. dialihkan dari /admin). */
   const [adminMasuk, setAdminMasuk] = useState<string | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const next = q.get("next") ?? "";
-    if (q.get("sebagai") === "admin" || next.startsWith("/admin") || next.startsWith("/tim")) setSebagai("admin");
-    else if (q.get("sebagai") === "mentor" || next.startsWith("/mentor")) setSebagai("mentor");
-  }, []);
-  useEffect(() => {
-    if (sebagai !== "admin") return;
+    if (q.get("sebagai") !== "admin" && !next.startsWith("/admin")) return;
     let batal = false;
     fetch("/api/me", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => { if (!batal && j && ["admin", "superadmin"].includes(j.role)) setAdminMasuk(j.email ?? j.full_name ?? "admin"); })
       .catch(() => {});
     return () => { batal = true; };
-  }, [sebagai]);
+  }, []);
 
-  /** Langkah kedua login admin: verifikasi kode akses di server. */
+  /** Verifikasi kode akses admin di server, lalu buka panel. */
   async function verifikasiAdmin(): Promise<boolean> {
     const res = await fetch("/api/auth/admin-verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kode: kodeAdmin }),
+      body: JSON.stringify({ kode }),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       showToast(json.error ?? "Verifikasi kode akses gagal.", "error");
       if (res.status === 403 || res.status === 429) setAdminMasuk(null);
-      setKodeAdmin("");
+      setKode("");
       return false;
     }
     const next = safeRedirectPath(new URLSearchParams(window.location.search).get("next"));
-    const diTim = window.location.hostname.startsWith("tim.");
-    router.push(next.startsWith("/admin") || next.startsWith("/tim") ? next : diTim ? "/tim" : json.role === "superadmin" ? "/admin/superadmin" : "/admin");
+    router.push(next.startsWith("/admin") ? next : json.role === "superadmin" ? "/admin/superadmin" : "/admin");
     router.refresh();
     return true;
+  }
+
+  async function keluarDulu() {
+    await supabase.auth.signOut();
+    setAdminMasuk(null);
+    setKode("");
   }
 
   // Pesan dari /auth/callback (mis. Login Google dibatalkan / belum aktif).
@@ -84,79 +84,69 @@ export default function LoginPage() {
   async function handleEmailLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    if (sebagai === "admin" && adminMasuk) {
+    if (adminMasuk) {
       if (!(await verifikasiAdmin())) setLoading(false);
       return;
     }
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      showToast(
-        error.message === "Invalid login credentials" ? "Email atau password salah." : error.message,
-        "error"
-      );
+      showToast(error.message === "Invalid login credentials" ? "Email atau password salah." : error.message, "error");
       setLoading(false);
       return;
     }
     const params = new URLSearchParams(window.location.search);
     const next = safeRedirectPath(params.get("next"));
+    const me = await fetch("/api/me").then((r) => r.json()).catch(() => ({}));
+    let role: string = me.role ?? "user";
+    const k = kode.trim();
 
-    if (sebagai === "admin") {
-      const res = await fetch("/api/me");
-      const json = await res.json().catch(() => ({}));
-      if (!["admin", "superadmin"].includes(json.role)) {
-        await supabase.auth.signOut();
-        showToast("Akun ini bukan admin.", "error");
+    // Admin: wajib kode akses. Kalau kolom kode kosong, minta diisi tanpa keluar.
+    if (role === "admin" || role === "superadmin") {
+      if (!k) {
+        setAdminMasuk(me.email ?? email);
+        showToast("Akun admin: isi kode akses admin untuk membuka panel.", "error");
         setLoading(false);
         return;
       }
       if (!(await verifikasiAdmin())) {
+        setAdminMasuk(me.email ?? email);
         setLoading(false);
-        setAdminMasuk(json.email ?? "admin");
       }
       return;
     }
 
-    if (sebagai === "mentor") {
-      const res = await fetch("/api/me");
-      const json = await res.json().catch(() => ({}));
-      const role: string = json.role ?? "user";
-      if (["mentor", "admin", "superadmin"].includes(role)) {
-        router.push(next.startsWith("/mentor") ? next : "/mentor");
+    // Customer yang mengisi kode mentor → jadi mentor.
+    if (k && role === "user") {
+      if (/^mtr-/i.test(k)) {
+        const res = await fetch("/api/auth/pakai-kode-mentor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kode: k }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (res.ok) {
+          role = "mentor";
+          showToast("Kode mentor diterima. Selamat bergabung! 🎉", "success");
+        } else {
+          showToast(`${j.error ?? "Kode mentor gagal dipakai."} Kamu masuk sebagai customer.`, "error");
+        }
       } else {
-        showToast("Akun ini belum terdaftar sebagai mentor. Kamu masuk sebagai customer.", "error");
-        router.push("/dashboard");
+        showToast("Kode khusus tidak berlaku untuk akun ini. Kamu masuk sebagai customer.", "error");
       }
-      router.refresh();
-      return;
     }
 
-    // Jika ada next param spesifik, pakai itu
-    // Jika tidak, fetch role lalu redirect ke dashboard sesuai role
-    // "/dashboard" adalah tujuan bawaan (dari middleware / tombol Masuk), bukan
+    // "/dashboard" adalah tujuan bawaan (middleware / tombol Masuk), bukan
     // tujuan khusus — jadi tetap arahkan sesuai role.
-    if (params.get("next") && next !== "/dashboard") {
-      router.push(next);
-    } else {
-      // Ambil role via API
-      const res = await fetch("/api/me");
-      const json = await res.json().catch(() => ({}));
-      const role: string = json.role ?? "user";
-      const dest = role === "superadmin" ? "/admin/superadmin"
-                 : role === "admin"      ? "/admin"
-                 : role === "mentor"     ? "/mentor"
-                 : "/dashboard";
-      router.push(dest);
-    }
+    const home = role === "superadmin" ? "/admin/superadmin" : role === "admin" ? "/admin" : role === "mentor" ? "/mentor" : "/dashboard";
+    const tujuanKhusus = params.get("next") && next !== "/dashboard" && !next.startsWith("/admin");
+    router.push(tujuanKhusus && !(role === "mentor" && next === "/dashboard") ? next : home);
     router.refresh();
   }
 
   async function handleGoogleLogin() {
     setGoogleLoading(true);
     const params = new URLSearchParams(window.location.search);
-    const nextAwal = safeRedirectPath(params.get("next"));
-    // Mode mentor: setelah Google, ke panel mentor (middleware tetap menolak
-    // akun yang bukan mentor dan mengarahkannya ke dashboard customer).
-    const next = sebagai === "mentor" && !nextAwal.startsWith("/mentor") ? "/mentor" : nextAwal;
+    const next = safeRedirectPath(params.get("next"));
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -172,54 +162,17 @@ export default function LoginPage() {
   return (
     <>
       <div>
-        <div role="tablist" aria-label="Masuk sebagai" className="mb-6 grid grid-cols-3 rounded-xl bg-slate-100 p-1 text-sm font-semibold">
-          {(["customer", "mentor", "admin"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              role="tab"
-              aria-selected={sebagai === k}
-              onClick={() => setSebagai(k)}
-              className={`rounded-lg px-3 py-2 transition-colors ${sebagai === k ? "bg-white text-[#8B0000] shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
-            >
-              {k === "customer" ? "Customer" : k === "mentor" ? "Mentor" : (
-                <span className="inline-flex items-center justify-center gap-1"><ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />Admin</span>
-              )}
-            </button>
-          ))}
-        </div>
-
         <div className="mb-8">
-          <h2 className="text-2xl font-extrabold text-slate-900">
-            {sebagai === "mentor" ? "Masuk Panel Mentor" : sebagai === "admin" ? "Masuk Panel Admin" : "Selamat datang kembali! 👋"}
-          </h2>
-          {sebagai === "admin" ? (
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Khusus admin. Butuh password akun <b>dan</b> kode akses admin. Percobaan kode dibatasi dan setiap login dicatat.
-            </p>
-          ) : sebagai === "mentor" ? (
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Mentor baru? Masuk dengan Google lalu isi kode mentor dari admin. Belum punya kode?{" "}
-              <a
-                href={`https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent("Halo, saya ingin bergabung sebagai mentor Ruang Konsul Solo.")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#8B0000] hover:text-brand-light"
-              >
-                Hubungi admin
-              </a>
-            </p>
-          ) : (
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Belum punya akun?{" "}
-              <Link href="/daftar" className="font-semibold text-[#8B0000] hover:text-brand-light">
-                Daftar gratis
-              </Link>
-            </p>
-          )}
+          <h2 className="text-2xl font-extrabold text-slate-900">Selamat datang kembali! 👋</h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Belum punya akun?{" "}
+            <Link href="/daftar" className="font-semibold text-[#8B0000] hover:text-brand-light">
+              Daftar gratis
+            </Link>
+          </p>
         </div>
 
-        {sebagai !== "admin" && (<>
+        {!adminMasuk && (<>
         {/* Google */}
         <button type="button" onClick={handleGoogleLogin} disabled={googleLoading}
           className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-[#8B0000] hover:bg-brand-50 transition-all disabled:opacity-60">
@@ -244,9 +197,11 @@ export default function LoginPage() {
         </>)}
 
         <form onSubmit={handleEmailLogin} className="space-y-4">
-          {sebagai === "admin" && adminMasuk ? (
+          {adminMasuk ? (
             <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
-              Masuk sebagai <b>{adminMasuk}</b>. Masukkan kode akses admin untuk membuka panel.
+              <ShieldCheck className="mr-1 inline h-4 w-4 text-[#8B0000]" aria-hidden="true" />
+              Masuk sebagai <b>{adminMasuk}</b>. Isi kode akses admin untuk membuka panel.{" "}
+              <button type="button" onClick={keluarDulu} className="text-xs text-[#8B0000] hover:underline">Bukan Anda?</button>
             </p>
           ) : (<>
           <div className="space-y-1.5">
@@ -277,17 +232,22 @@ export default function LoginPage() {
           </div>
           </>)}
 
-          {sebagai === "admin" && (
-            <div className="space-y-1.5">
-              <Label htmlFor="kode-admin" className="text-sm font-semibold text-slate-700">Kode akses admin</Label>
-              <div className="relative">
-                <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
-                <Input id="kode-admin" type="password" placeholder="Kode dari superadmin" value={kodeAdmin}
-                  onChange={(e) => setKodeAdmin(e.target.value)} className="pl-9" required autoComplete="one-time-code"
-                  maxLength={100} disabled={loading} />
-              </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="kode" className="text-sm font-semibold text-slate-700">
+              {adminMasuk ? "Kode akses admin" : <>Kode khusus <span className="font-normal text-slate-400">(opsional)</span></>}
+            </Label>
+            <div className="relative">
+              <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
+              <Input id="kode" type="password" placeholder={adminMasuk ? "Kode dari superadmin" : "Khusus admin & mentor"} value={kode}
+                onChange={(e) => setKode(e.target.value)} className="pl-9" required={Boolean(adminMasuk)} autoComplete="one-time-code"
+                maxLength={100} disabled={loading} />
             </div>
-          )}
+            {!adminMasuk && (
+              <p className="text-xs text-muted-foreground">
+                Customer cukup dikosongkan. Admin: kode akses panel. Mentor baru: kode MTR-… dari admin.
+              </p>
+            )}
+          </div>
 
           <Button type="submit" className="w-full mt-2" size="lg" disabled={loading}>
             {loading ? (
@@ -295,7 +255,7 @@ export default function LoginPage() {
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
                 Memproses...
               </span>
-            ) : sebagai === "admin" ? "Verifikasi & Masuk" : "Masuk"}
+            ) : adminMasuk ? "Verifikasi & Masuk" : "Masuk"}
           </Button>
         </form>
 

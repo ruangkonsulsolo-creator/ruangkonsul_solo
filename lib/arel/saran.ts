@@ -42,7 +42,16 @@ export async function mintaSaran(chat: string, nama: string): Promise<HasilSaran
   if (!res || !res.ok) {
     const info = res ? await res.text().catch(() => "") : "";
     console.error("[arel] gagal", res?.status, info.slice(0, 300));
-    return { error: "Saran AI sedang gagal. Coba lagi sebentar.", status: 502 };
+    const st = res?.status ?? 0;
+    const alasan =
+      st === 401 || st === 403 ? "kunci ANTHROPIC_API_KEY di Vercel ditolak (salah atau sudah dihapus)"
+      : /credit|billing|balance/i.test(info) ? "saldo/kredit Claude API habis — isi di platform.claude.com → Billing"
+      : st === 404 || /model/i.test(info) ? `model ${MODEL} tidak tersedia untuk kunci ini`
+      : st === 429 ? "batas pemakaian Claude API tercapai, coba lagi sebentar"
+      : st >= 500 || st === 529 ? "server Claude sedang sibuk, coba lagi sebentar"
+      : !res ? "tidak bisa menghubungi Claude API"
+      : `kode ${st}`;
+    return { error: `Saran AI gagal: ${alasan}.`, status: 502 };
   }
   const json = (await res.json()) as { content?: { type: string; text?: string }[] };
   const teks = (json.content ?? []).filter((c) => c.type === "text").map((c) => c.text ?? "").join("");

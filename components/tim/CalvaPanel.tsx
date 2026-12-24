@@ -66,7 +66,7 @@ export function CalvaPanel() {
 
       <div className="flex flex-wrap gap-1">
         {TAB.filter((t) => !t.owner || d.owner).map((t) => (
-          <button key={t.k} onClick={() => router.replace(`/tim/calva?tab=${t.k}`)}
+          <button key={t.k} onClick={() => router.replace(`/admin/tim/calva?tab=${t.k}`)}
             className={cn("rounded-lg px-3 py-1.5 text-sm", tab === t.k ? "bg-brand text-white" : "bg-white text-slate-600 hover:bg-slate-100")}>{t.l}</button>
         ))}
         {["absensi", "kinerja", "fee"].includes(tab) && (

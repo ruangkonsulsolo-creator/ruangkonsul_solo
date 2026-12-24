@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
  *   - Owner  = role superadmin: semua menu + perintah Callista + persetujuan.
  *   - Admin  = role admin: Arel (inbox, broadcast, kontak), Calva (lihat),
  *              ajukan tugas ke Callista (menunggu persetujuan owner).
- * Gerbang kode akses admin sudah ditegakkan middleware untuk /tim dan /api/admin.
+ * Gerbang kode akses admin sudah ditegakkan middleware untuk /admin dan /api/admin.
  */
 export type Anggota = { uid: string; nama: string; role: "admin" | "superadmin"; owner: boolean };
 
@@ -24,8 +24,8 @@ async function baca(): Promise<Anggota | null> {
 /** Untuk halaman server: arahkan keluar bila bukan staf (atau bukan owner bila diminta). */
 export async function halamanTim(opsi: { owner?: boolean } = {}): Promise<Anggota> {
   const a = await baca();
-  if (!a) redirect("/login?sebagai=admin&next=/tim");
-  if (opsi.owner && !a.owner) redirect("/tim");
+  if (!a) redirect("/login?sebagai=admin&next=/admin/tim");
+  if (opsi.owner && !a.owner) redirect("/admin/tim");
   return a;
 }
 
