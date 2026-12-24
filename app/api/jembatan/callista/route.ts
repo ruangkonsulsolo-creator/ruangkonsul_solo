@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { jembatanSah as sah } from "@/lib/tim/kunci-jembatan";
 
 export const dynamic = "force-dynamic";
 
@@ -10,13 +10,6 @@ export const dynamic = "force-dynamic";
  * bukan oleh browser. VPS hanya membuat koneksi KELUAR, jadi server Hermes tidak
  * perlu dibuka ke internet. Kuncinya CALLISTA_JEMBATAN_KEY (sama di Vercel & VPS).
  */
-function sah(request: NextRequest): boolean {
-  const kunci = process.env.CALLISTA_JEMBATAN_KEY ?? "";
-  if (kunci.length < 32) return false;
-  const kiriman = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const h = (s: string) => createHash("sha256").update(s).digest();
-  return timingSafeEqual(h(kiriman), h(kunci));
-}
 
 /** Ambil satu pesan owner berikutnya. */
 export async function GET(request: NextRequest) {

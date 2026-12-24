@@ -49,6 +49,11 @@ export default async function BerandaTim() {
       <div>
         <h1 className="text-xl font-bold text-slate-900">Beranda Tim AI</h1>
         <p className="text-sm text-slate-500">Arel membantu chat & broadcast WhatsApp, Callista mengatur tugas, Calva mengurus tim.</p>
+        {a.owner && (
+          <a href="/api/admin/tim/laporan" target="_blank" rel="noopener" className="mt-2 inline-block rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand/40">
+            📄 Laporan harian hari ini (PDF) — otomatis ke Telegram pukul 20.00 WIB
+          </a>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
