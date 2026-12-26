@@ -6,6 +6,9 @@ import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { hargaRingkas, type PaketPromo } from "@/lib/landing/paket-promo-data";
 
+const TOMBOL =
+  "inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-light";
+
 /** Slider kartu paket jasa di beranda; isinya dikelola admin (Admin › Paket Promo). */
 export function PaketPromoSlider({ paket }: { paket: PaketPromo[] }) {
   const jalur = useRef<HTMLUListElement>(null);
@@ -89,12 +92,15 @@ export function PaketPromoSlider({ paket }: { paket: PaketPromo[] }) {
               )}
 
               <div className="p-5 pt-4">
-                <Link
-                  href={p.cta_href}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-light"
-                >
-                  {p.cta_label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                {/^https?:\/\//.test(p.cta_href) ? (
+                  <a href={p.cta_href} target="_blank" rel="noopener noreferrer" className={TOMBOL}>
+                    {p.cta_label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <Link href={p.cta_href} className={TOMBOL}>
+                    {p.cta_label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             </article>
           </li>
