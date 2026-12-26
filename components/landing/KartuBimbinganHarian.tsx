@@ -52,19 +52,21 @@ export function KartuBimbinganHarian({ produk: p }: { produk: Produk }) {
             <Ikon className="h-12 w-12 text-brand-200" aria-hidden="true" />
           </span>
         )}
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-brand shadow-sm backdrop-blur">
-          <Ikon className="h-3.5 w-3.5" aria-hidden="true" />
-          {label}
-        </span>
         {p.badge && (
-          <span className="absolute right-3 top-3 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-brand shadow-sm">
+          <span className="absolute bottom-3 right-3 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-brand shadow-sm">
             {p.badge}
           </span>
         )}
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Bimbingan harian · privat 1-on-1</p>
+        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+          <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-brand">
+            <Ikon className="h-3.5 w-3.5" aria-hidden="true" />
+            {label}
+          </span>
+          Privat 1-on-1
+        </p>
         <h3 className="mt-1 text-xl font-extrabold leading-snug text-slate-900">
           <Link href={`/produk/${p.slug}`} className="transition-colors hover:text-brand">
             {namaPendek(p.nama)}
