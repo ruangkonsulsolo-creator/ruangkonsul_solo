@@ -6,7 +6,9 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { SLIDE_BAWAAN, type HeroSlide } from "@/lib/landing/hero-slides-data";
 
-const INTERVAL = 3500;
+const INTERVAL = 5000;
+
+const adaTeks = (s: HeroSlide) => Boolean(s.badge || s.hook || (s.cta_label && s.cta_href));
 
 export function HeroSlider({ slides: dariDb }: { slides?: HeroSlide[] }) {
   const slides = dariDb && dariDb.length > 0 ? dariDb : SLIDE_BAWAAN;
@@ -31,8 +33,15 @@ export function HeroSlider({ slides: dariDb }: { slides?: HeroSlide[] }) {
             }`}
             aria-hidden={i !== current}
           >
-            <Image src={slide.image_url} alt={slide.alt || `Promo ${BRAND.name}`} fill
-              className="object-cover object-top" sizes="(max-width: 768px) 100vw, 500px" priority={i === 0} />
+            {(() => {
+              const gambar = <Image src={slide.image_url} alt={slide.alt || `Promo ${BRAND.name}`} fill
+                className="object-cover object-top" sizes="(max-width: 768px) 100vw, 500px" priority={i === 0} />;
+              // Banner tanpa teks overlay: seluruh gambar jadi tautan (bila ada) agar isi banner tidak tertutup.
+              return !adaTeks(slide) && slide.cta_href
+                ? <Link href={slide.cta_href} tabIndex={i === current ? 0 : -1} aria-label={slide.alt || "Lihat promo"}>{gambar}</Link>
+                : gambar;
+            })()}
+            {adaTeks(slide) && <>
             <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 px-5 pb-5 pt-8">
               {slide.badge && (
@@ -48,6 +57,7 @@ export function HeroSlider({ slides: dariDb }: { slides?: HeroSlide[] }) {
                 </Link>
               )}
             </div>
+            </>}
           </div>
         ))}
       </div>

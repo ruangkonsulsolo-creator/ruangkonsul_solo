@@ -10,7 +10,10 @@ export type HeroSlide = {
 
 /** Dipakai bila tabel hero_slides belum ada (migration 040) atau kosong. */
 export const SLIDE_BAWAAN: HeroSlide[] = [
-  { id: "bawaan-1", image_url: "/promo-bimbingan.jpeg", alt: "Kelas Bimbingan Private", badge: "🎓 Bimbingan Private", hook: "Sampai ACC Sidang!", cta_label: "Daftar Sekarang", cta_href: "/jadwal" },
-  { id: "bawaan-2", image_url: "/promo-bundling.jpeg", alt: "Paket Bundling Hemat", badge: "💰 Paket Bundling", hook: "Hemat Lebih Banyak!", cta_label: "Lihat Paket", cta_href: "/paket-hemat" },
-  { id: "bawaan-3", image_url: "/promo-konsultasi.jpeg", alt: "Konsultasi Skripsi", badge: "💬 Konsultasi Akademik", hook: "Konsultasi Langsung!", cta_label: "Mulai Konsultasi", cta_href: "/jadwal" },
+  { id: "bawaan-1", image_url: "/banner-bimbingan-private.jpg", alt: "Kelas Bimbingan Private Judul + Bab 1-5", badge: null, hook: null, cta_label: null, cta_href: "/bimbingan" },
+  { id: "bawaan-2", image_url: "/banner-revisi-parafrase.jpg", alt: "Paket Revisi, Formatting & Parafrase", badge: null, hook: null, cta_label: null, cta_href: "/parafrase" },
+  { id: "bawaan-3", image_url: "/banner-paket-bulanan.jpg", alt: "Pricelist Bimbingan Paket Bulanan", badge: null, hook: null, cta_label: null, cta_href: "/produk/bulanan-private-1-on-1" },
+  { id: "bawaan-4", image_url: "/banner-natal.jpg", alt: "Selamat Natal dari Ruang Konsul Solo", badge: null, hook: null, cta_label: null, cta_href: null },
+  { id: "bawaan-5", image_url: "/banner-pricelist-konsultasi.jpg", alt: "Pricelist Konsultasi Skripsi & Tesis per Jam", badge: null, hook: null, cta_label: null, cta_href: "/jadwal" },
+  { id: "bawaan-6", image_url: "/banner-stop-bullying.jpg", alt: "Stop Bullying: konsultasi gratis", badge: null, hook: null, cta_label: null, cta_href: "/kontak" },
 ];
