@@ -6,7 +6,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { SLIDE_BAWAAN, type HeroSlide } from "@/lib/landing/hero-slides-data";
 
-const INTERVAL = 5000;
+const INTERVAL = 3000;
 
 const adaTeks = (s: HeroSlide) => Boolean(s.badge || s.hook || (s.cta_label && s.cta_href));
 
