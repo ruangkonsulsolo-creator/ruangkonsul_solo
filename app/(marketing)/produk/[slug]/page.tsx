@@ -105,8 +105,10 @@ export default async function HalamanProduk(props: { params: Promise<{ slug: str
 
       {/* ── Foto dan pemesanan ── */}
       <section className="mx-auto max-w-6xl px-4 py-8 lg:py-12">
-        <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <GaleriProduk foto={foto} nama={p.nama} />
+        <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
+          <div className="lg:sticky lg:top-24">
+            <GaleriProduk foto={foto} nama={p.nama} />
+          </div>
 
           <div>
             {kategori && (

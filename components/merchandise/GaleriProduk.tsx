@@ -19,6 +19,10 @@ export function GaleriProduk({
   nama: string;
 }) {
   const [aktif, setAktif] = useState(0);
+  // Rasio asli tiap foto (lebar/tinggi), diisi saat gambar selesai dimuat,
+  // supaya bingkai mengikuti bentuk gambar: poster 16:9 tidak lagi dikelilingi
+  // ruang putih, foto merchandise persegi tetap persegi.
+  const [rasio, setRasio] = useState<Record<string, number>>({});
 
   if (foto.length === 0) {
     return (
@@ -33,13 +37,20 @@ export function GaleriProduk({
 
   return (
     <div>
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div
+        className="relative w-full overflow-hidden rounded-3xl bg-gradient-to-br from-brand-50 to-white shadow-card ring-1 ring-slate-200/80 transition-[aspect-ratio] duration-300"
+        style={{ aspectRatio: String(Math.min(Math.max(rasio[terpilih] ?? 1, 0.75), 1.9)) }}
+      >
         <Image
           src={terpilih}
           alt={`${nama} — foto ${aktif + 1}`}
           fill
-          sizes="(min-width: 1024px) 480px, 100vw"
-          className="object-contain p-2"
+          sizes="(min-width: 1024px) 560px, 100vw"
+          className="object-cover"
+          onLoad={(e) => {
+            const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+            if (w && h) setRasio((r) => (r[terpilih] ? r : { ...r, [terpilih]: w / h }));
+          }}
           priority
         />
       </div>
@@ -53,7 +64,9 @@ export function GaleriProduk({
                 onClick={() => setAktif(i)}
                 aria-label={`Lihat foto ${i + 1} dari ${foto.length}`}
                 aria-current={i === aktif}
-                className={`relative block h-16 w-16 overflow-hidden rounded-xl border-2 transition-colors ${
+                className={`relative block h-16 overflow-hidden rounded-xl border-2 transition-colors ${
+                  (rasio[src] ?? 1) > 1.2 ? "w-28" : "w-16"
+                } ${
                   i === aktif
                     ? "border-brand"
                     : "border-slate-200 hover:border-slate-400"

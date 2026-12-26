@@ -3,7 +3,7 @@ import { DataTerstrukturBeranda } from "@/components/seo/DataTerstruktur";
 import Image from "next/image";
 import {
   GraduationCap, ArrowRight, CheckCircle2, Star, ChevronDown,
-  MapPin, Clock, MessageCircle,
+  MapPin, Clock, MessageCircle, Video, UserCheck, Wallet, QrCode,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ import { ambilHeroSlides } from "@/lib/landing/hero-slides";
 import { ambilMentorPublik } from "@/lib/mentor/publik";
 import { ambilPaketPromo } from "@/lib/landing/paket-promo";
 import { PaketPromoSlider } from "@/components/landing/PaketPromoSlider";
+import { KartuBimbinganHarian } from "@/components/landing/KartuBimbinganHarian";
 import { KartuMentor } from "@/components/mentor/KartuMentor";
 import { HeroBackground } from "@/components/landing/HeroBackground";
 import { BannerStrip } from "@/components/landing/BannerStrip";
@@ -219,65 +220,37 @@ export default async function LandingPage() {
             Privat per jam bersama mentor, tersedia untuk Skripsi, Tesis, dan
             Disertasi. Ambil hanya bagian yang sedang kamu butuhkan.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {paketHarian.map((l, i) => {
-              const unggulan = i === 0;
-              return (
-                <div
-                  key={l.id}
-                  className={`group relative flex flex-col rounded-2xl border p-6 card-hover transition-all ${
-                    unggulan
-                      ? "border-brand bg-brand text-white shadow-card"
-                      : "border-slate-200 bg-white hover:border-brand-200"
-                  }`}
-                >
-                  <div className={`inline-flex h-10 w-10 items-center justify-center rounded-xl mb-4 ${unggulan ? "bg-white/20" : "bg-brand-50"}`}>
-                    <GraduationCap className={`h-5 w-5 ${unggulan ? "text-white" : "text-brand"}`} aria-hidden="true" />
-                  </div>
-                  <h3 className={`text-lg font-bold mb-0.5 leading-snug ${unggulan ? "text-white" : "text-slate-900"}`}>
-                    {l.nama}
-                  </h3>
-                  {l.subjudul && (
-                    <p className={`text-sm mb-3 ${unggulan ? "text-white/80" : "text-slate-500"}`}>
-                      {l.subjudul}
-                    </p>
-                  )}
-                  <p className={`text-sm font-semibold mb-4 ${unggulan ? "text-white" : "text-brand"}`}>
-                    {formatRupiah(l.harga)}
-                    {l.satuan && (
-                      <span className={`text-xs font-medium ${unggulan ? "text-white/75" : "text-slate-500"}`}>
-                        {" "}{l.satuan}
-                      </span>
-                    )}
-                  </p>
-                  <ul className="mb-5 space-y-2">
-                    {l.fitur.map((f) => (
-                      <li key={f} className={`flex items-start gap-2 text-sm ${unggulan ? "text-white/90" : "text-slate-600"}`}>
-                        <CheckCircle2 className={`h-4 w-4 flex-shrink-0 mt-0.5 ${unggulan ? "text-white/80" : "text-brand"}`} aria-hidden="true" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    href={`/produk/${l.slug}`}
-                    className={`mt-auto inline-flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-bold transition-colors ${
-                      unggulan ? "bg-white text-brand hover:bg-brand-50" : "bg-brand text-white hover:bg-brand-light"
-                    }`}
-                  >
-                    Selengkapnya <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-8 text-center">
-            <Link
-              href={`/etalase/${ETALASE.bimbinganBulanan}`}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
-            >
-              Mau sebulan penuh? Lihat paket bulanan <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
+          <ul className="mb-8 flex flex-wrap gap-2">
+            {[
+              { Ikon: Video, t: "Privat 1-on-1 via Zoom / Meet" },
+              { Ikon: UserCheck, t: "Mentor sesuai bidangmu" },
+              { Ikon: Wallet, t: `Bayar per jam, mulai ${formatRupiah(Math.min(...paketHarian.map((x) => x.harga)))}` },
+              { Ikon: QrCode, t: "Bayar QRIS, jadwal langsung terkunci" },
+            ].map(({ Ikon, t }) => (
+              <li key={t} className="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand">
+                <Ikon className="h-3.5 w-3.5" aria-hidden="true" /> {t}
+              </li>
+            ))}
+          </ul>
+          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {paketHarian.map((l) => (
+              <li key={l.id}>
+                <KartuBimbinganHarian produk={l} />
+              </li>
+            ))}
+          </ul>
+          <Link
+            href={`/etalase/${ETALASE.bimbinganBulanan}`}
+            className="group mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl bg-brand-gradient p-6 shadow-brand sm:flex-row sm:items-center sm:p-8"
+          >
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-white/70">Butuh pendampingan rutin?</p>
+              <p className="mt-1 text-xl font-extrabold text-white">Paket bulanan: sebulan penuh bareng mentor sampai sidang</p>
+            </div>
+            <span className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-xl bg-white px-5 py-2.5 text-sm font-extrabold text-brand shadow-md transition-colors group-hover:bg-brand-50">
+              Lihat paket bulanan <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </Link>
         </section>
       )}
 
