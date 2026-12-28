@@ -88,7 +88,10 @@ export function KotakPeriksa({
   parafraseSiap = true,
   habis = TANPA_HABIS,
   awalTab,
+  tanpaJudul = false,
 }: {
+  /** Halaman landing yang sudah punya hero sendiri menyembunyikan judul layanan di form. */
+  tanpaJudul?: boolean;
   /** Layanan yang ditutup admin karena stok habis: tab abu-abu "Habis", tidak bisa diklik. */
   habis?: Record<TabLayanan, boolean>;
   /** Tab yang langsung terbuka (halaman layanan /cek-ai, /parafrase, dst). */
@@ -666,7 +669,7 @@ export function KotakPeriksa({
       format: "PDF, DOCX, DOC · Maks 50 MB",
     },
     parafrase: {
-      judul: ["Jasa ", "Parafrase", " Manual"],
+      judul: ["Jasa ", "Parafrase", " File Proposal 100% Garansi Manual, Akurat & No AI"],
       deskripsi:
         "Naskahmu diparafrase manual oleh tim kami, bukan mesin otomatis: kalimat disusun ulang tanpa mengubah makna " +
         "dan tanpa menghapus sitasi. Hasil berupa file Word dikirim lewat WhatsApp maks. 1×24 jam setelah dibayar.",
@@ -757,20 +760,24 @@ export function KotakPeriksa({
 
       {/* ── Judul layanan ── */}
       <div className="mt-6">
-        <h3 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-          {info.judul[0]}
-          <span className="text-brand">{info.judul[1]}</span>
-          {info.judul[2]}
-        </h3>
-        <p className="mt-3 max-w-3xl font-medium leading-relaxed text-slate-600">{info.deskripsi}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {info.chips.map((c) => (
-            <span key={c} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-              {c}
-            </span>
-          ))}
-        </div>
+        {!tanpaJudul && (
+          <>
+            <h3 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              {info.judul[0]}
+              <span className="text-brand">{info.judul[1]}</span>
+              {info.judul[2]}
+            </h3>
+            <p className="mt-3 max-w-3xl font-medium leading-relaxed text-slate-600">{info.deskripsi}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {info.chips.map((c) => (
+                <span key={c} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+                  {c}
+                </span>
+              ))}
+            </div>
+          </>
+        )}
         {(tabHabis || awalHabis) && (
           <p className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
             {semuaHabis
