@@ -1,5 +1,6 @@
 "use client";
 
+import type { TarifManual } from "@/lib/periksa/tarif";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { TANPA_HABIS, type TabLayanan } from "@/lib/periksa/stok";
 import Link from "next/link";
@@ -81,7 +82,7 @@ function ekstensi(nama: string) {
 export function KotakPeriksa({
   tarif = TARIF,
   aktif = { kemiripan: true, ai: true, parafrase: true },
-  manual = { kecil: 15000, besar: 20000, lama: 8000, aktif: false, drillbit: 10000, drillbitAktif: false },
+  manual = { kecil: 15000, besar: 20000, lama: 8000, aktif: false, drillbit: 10000, drillbitAktif: false, parafrase: 1500, parafraseMin: 0, parafraseAktif: false },
   minimum = { kemiripan: 0, ai: 0, parafrase: 0 },
   awalRiwayat = false,
   parafraseSiap = true,
@@ -100,7 +101,7 @@ export function KotakPeriksa({
   tarif?: Record<JenisPeriksa, number>;
   aktif?: Record<JenisPeriksa, boolean>;
   /** Tarif per berkas cek plagiarisme manual (laporan diunggah tim). */
-  manual?: { kecil: number; besar: number; lama: number; aktif: boolean; drillbit: number; drillbitAktif: boolean };
+  manual?: TarifManual;
   /** Biaya minimum per pemeriksaan instan. */
   minimum?: Record<JenisPeriksa, number>;
 } = {}) {
@@ -112,7 +113,7 @@ export function KotakPeriksa({
       manual.aktif && { id: "plagiasi", label: "Cek Plagiasi" },
       aktif.ai && { id: "ai", label: "Cek AI" },
       manual.drillbitAktif && { id: "drillbit", label: "Cek DrillBit" },
-      aktif.parafrase && { id: "parafrase", label: "Jasa Parafrase" },
+      (manual.parafraseAktif || aktif.parafrase) && { id: "parafrase", label: "Jasa Parafrase" },
     ].filter(Boolean) as { id: Tab; label: string }[]
   );
 
@@ -151,9 +152,12 @@ export function KotakPeriksa({
   const akar = useRef<HTMLDivElement>(null);
   const [namaHasil, setNamaHasil] = useState("Teks ditempel");
 
-  const instan = tab === "ai" || tab === "parafrase";
-  const jenis: JenisPeriksa = tab === "parafrase" ? "parafrase" : "ai";
-  const jenisManual = tab === "drillbit" ? "drillbit" : "turnitin";
+  // Parafrase dikerjakan manual oleh tim (1×24 jam), bukan instan lagi.
+  const instan = tab === "ai";
+  const jenis: JenisPeriksa = "ai";
+  const jenisManual = tab === "drillbit" ? "drillbit" : tab === "parafrase" ? "parafrase" : "turnitin";
+  const ekstensiManual = jenisManual === "parafrase" ? [".docx"] : EKSTENSI_MANUAL;
+  const tarifParafrase = { ...tarif, parafrase: manual.parafrase };
 
   // Sama dengan server: kode sitasi Mendeley/Zotero tidak dihitung & tidak ditagih.
   const jumlahKata = useMemo(() => hitungKata(bersihkanKodeSitasi(teks)), [teks]);
@@ -162,7 +166,9 @@ export function KotakPeriksa({
 
   const biayaInstan = jumlahKata > 0 ? hitungBiaya(jumlahKata, jenis, tarif, minimum) : 0;
   const hargaItem = (it: ItemBerkas) =>
-    jenisManual === "drillbit"
+    jenisManual === "parafrase"
+      ? it.kata ? hitungBiaya(it.kata, "parafrase", tarifParafrase, { parafrase: manual.parafraseMin }) : 0
+      : jenisManual === "drillbit"
       ? manual.drillbit
       : formatLaporan === "lama" ? manual.lama : manual.kecil;
   const totalManual = daftar.reduce((s, it) => s + hargaItem(it), 0);
@@ -173,12 +179,14 @@ export function KotakPeriksa({
   const terlaluPendek = jumlahKata > 0 && jumlahKata < MIN_KATA;
   const terlaluPanjang = instan && jumlahKata > maksKata(jenis);
   const waValid = wa.replace(/\D/g, "").length >= 9;
-  const parafraseMati = tab === "parafrase" && !parafraseSiap;
+  const parafraseMati = tab === "parafrase" && !manual.parafraseAktif;
+  // Parafrase: semua file harus terbaca & cukup panjang sebelum bisa dibayar.
+  const parafraseKurang = jenisManual === "parafrase" && daftar.some((it) => !it.membaca && (it.kata ?? 0) < MIN_KATA);
   const siap = tabHabis
     ? false
     : instan
     ? !parafraseMati && jumlahKata >= MIN_KATA && !terlaluPanjang && !memproses && !membaca && !tunggu
-    : daftar.length > 0 && waValid && !memproses && !adaMembaca;
+    : daftar.length > 0 && waValid && !memproses && !adaMembaca && !parafraseMati && !parafraseKurang;
 
   const adaPanel = memproses || !!tunggu || !!galat || !!hasil || !!pesananManual;
 
@@ -197,8 +205,10 @@ export function KotakPeriksa({
     setGalat(null);
     setAksi(null);
     setPesananManual(null);
+    // Parafrase hanya menerima .docx (kata dihitung untuk tagihan per 1.000 kata).
+    if (t === "parafrase") setDaftar((d) => d.filter((x) => ekstensi(x.file.name) === ".docx"));
     // Berkas PDF/DOC tidak bisa dipakai di tab instan (teksnya tidak terbaca).
-    if ((t === "ai" || t === "parafrase") && berkas && !EKSTENSI_DIDUKUNG.includes(ekstensi(berkas.name) as (typeof EKSTENSI_DIDUKUNG)[number])) {
+    if (t === "ai" && berkas && !EKSTENSI_DIDUKUNG.includes(ekstensi(berkas.name) as (typeof EKSTENSI_DIDUKUNG)[number])) {
       hapusBerkas();
     }
   }
@@ -279,14 +289,14 @@ export function KotakPeriksa({
     const ditolak: string[] = [];
     for (const f of files) {
       const ext = ekstensi(f.name);
-      if (!EKSTENSI_MANUAL.includes(ext)) { ditolak.push(`${f.name} (format)`); continue; }
+      if (!ekstensiManual.includes(ext)) { ditolak.push(`${f.name} (format)`); continue; }
       if (f.size > MAKS_UKURAN) { ditolak.push(`${f.name} (>50 MB)`); continue; }
       if (daftar.some((d) => d.file.name === f.name && d.file.size === f.size)) continue;
       if (diterima.length >= sisa) { ditolak.push(`${f.name} (lebih dari ${MAKS_FILE} file)`); continue; }
       const bisaDibaca = (EKSTENSI_DIDUKUNG as readonly string[]).includes(ext);
       diterima.push({ kunci: `${Date.now()}-${Math.random()}`, file: f, kata: null, besar: false, membaca: bisaDibaca });
     }
-    if (ditolak.length) setGalat(`Tidak ditambahkan: ${ditolak.join(", ")}. Format yang diterima PDF, DOCX, DOC, maks 50 MB.`);
+    if (ditolak.length) setGalat(`Tidak ditambahkan: ${ditolak.join(", ")}. Format yang diterima ${jenisManual === "parafrase" ? "DOCX (Word)" : "PDF, DOCX, DOC"}, maks 50 MB per file.`);
     if (!diterima.length) return;
     setDaftar((d) => [...d, ...diterima]);
     // Hitung kata untuk DOCX/TXT di latar; PDF/DOC memakai pilihan ukuran.
@@ -656,15 +666,22 @@ export function KotakPeriksa({
       format: "PDF, DOCX, DOC · Maks 50 MB",
     },
     parafrase: {
-      judul: ["Jasa ", "Parafrase", ""],
+      judul: ["Jasa ", "Parafrase", " Manual"],
       deskripsi:
-        "Susun ulang kalimat dengan bahasa yang berbeda tanpa mengubah makna dan tanpa menghapus sitasi. " +
-        "Hasilnya bisa disalin atau diunduh sebagai file Word.",
-      chips: [`${rupiah(tarif.parafrase)} / 1.000 kata`, "Hasil 1–5 menit", "File Word (.docx)"],
-      rumus: rumusInstan("parafrase"),
-      badge: "Hasil 1–5 menit",
+        "Naskahmu diparafrase manual oleh tim kami, bukan mesin otomatis: kalimat disusun ulang tanpa mengubah makna " +
+        "dan tanpa menghapus sitasi. Hasil berupa file Word dikirim lewat WhatsApp maks. 1×24 jam setelah dibayar.",
+      chips: [`${rupiah(manual.parafrase)} / 1.000 kata`, "Dikerjakan manual", "Maks. 1×24 jam", "Hasil via WhatsApp"],
+      rumus: [
+        ...(manual.parafraseMin > manual.parafrase
+          ? [`Sampai ${angka(Math.floor(manual.parafraseMin / manual.parafrase) * 1000)} kata = ${rupiah(manual.parafraseMin)} / file.`]
+          : []),
+        `Tiap 1.000 kata ${rupiah(manual.parafrase)} (dibulatkan ke atas), dihitung per file.`,
+        `Hingga ${MAKS_FILE} file sekaligus, tanpa batas jumlah kata.`,
+        "Hasil (Word) dikirim ke WhatsApp-mu & tersimpan di Riwayat Pesanan.",
+      ],
+      badge: "Maks. 1×24 jam",
       tombol: "Bayar Parafrase (QRIS)",
-      format: `${EKSTENSI_DIDUKUNG.join(", ").toUpperCase().replace(/\./g, "")} atau tempel teks`,
+      format: `DOCX (Word) · Maks 50 MB per file · hingga ${MAKS_FILE} file`,
     },
   };
 
@@ -763,7 +780,7 @@ export function KotakPeriksa({
         )}
         {parafraseMati && (
           <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-            Jasa Parafrase sedang disiapkan dan belum bisa dipesan. Coba lagi nanti atau hubungi admin lewat WhatsApp.
+            Jasa Parafrase sedang ditutup sementara dan belum bisa dipesan. Coba lagi nanti atau hubungi admin lewat WhatsApp.
           </p>
         )}
       </div>
@@ -790,7 +807,7 @@ export function KotakPeriksa({
               id="berkas-periksa"
               type="file"
               multiple={!instan}
-              accept={(instan ? [...EKSTENSI_DIDUKUNG] : EKSTENSI_MANUAL).join(",")}
+              accept={(instan ? [...EKSTENSI_DIDUKUNG] : ekstensiManual).join(",")}
               className="sr-only"
               onChange={(e) => {
                 const files = Array.from(e.target.files ?? []);
@@ -815,6 +832,9 @@ export function KotakPeriksa({
                         <span className="block text-xs text-slate-500">
                           {(it.file.size / 1024 / 1024).toFixed(2)} MB
                           {it.membaca ? " · menghitung kata…" : it.kata != null ? ` · ${angka(it.kata)} kata` : ""}
+                          {jenisManual === "parafrase" && !it.membaca && (it.kata ?? 0) < MIN_KATA && (
+                            <span className="font-semibold text-amber-700"> · {it.kata == null ? "isi file tidak terbaca, simpan ulang dari Word" : `terlalu pendek (min. ${angka(MIN_KATA)} kata)`}</span>
+                          )}
                         </span>
                       </span>
                       <span className="text-sm font-bold text-slate-900">{rupiah(hargaItem(it))}</span>
@@ -872,7 +892,7 @@ export function KotakPeriksa({
                 </span>
                 <span className="mt-4 font-bold text-slate-900">Pilih atau seret file ke sini</span>
                 <span className="mt-3 flex flex-wrap justify-center gap-1.5">
-                  {(instan ? [...EKSTENSI_DIDUKUNG] : EKSTENSI_MANUAL).map((x) => (
+                  {(instan ? [...EKSTENSI_DIDUKUNG] : ekstensiManual).map((x) => (
                     <span key={x} className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-600">
                       {x.slice(1).toUpperCase()}
                     </span>
@@ -949,7 +969,7 @@ export function KotakPeriksa({
                 <span className="text-brand">{nomorKontak}.</span> Kontak
               </h4>
               <label htmlFor="wa-periksa" className="mt-4 block text-sm font-bold text-slate-800">
-                Nomor WhatsApp <span className="font-medium text-slate-500">(untuk kabar laporan)</span>
+                Nomor WhatsApp <span className="font-medium text-slate-500">({jenisManual === "parafrase" ? "wajib, hasil dikirim ke sini" : "untuk kabar laporan"})</span>
               </label>
               <div className="mt-2 flex overflow-hidden rounded-xl border border-slate-200 focus-within:border-brand">
                 <span className="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-sm font-bold text-green-600">WA</span>
@@ -973,7 +993,11 @@ export function KotakPeriksa({
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-500">Tarif</dt>
                 <dd className="text-right font-semibold text-slate-900">
-                  {instan ? `${rupiah(tarif[jenis])} / 1.000 kata` : `${rupiah(jenisManual === "drillbit" ? manual.drillbit : formatLaporan === "lama" ? manual.lama : manual.kecil)} / file`}
+                  {instan
+                    ? `${rupiah(tarif[jenis])} / 1.000 kata`
+                    : jenisManual === "parafrase"
+                      ? `${rupiah(manual.parafrase)} / 1.000 kata`
+                      : `${rupiah(jenisManual === "drillbit" ? manual.drillbit : formatLaporan === "lama" ? manual.lama : manual.kecil)} / file`}
                 </dd>
               </div>
               {instan && minimum[jenis] > 0 && (

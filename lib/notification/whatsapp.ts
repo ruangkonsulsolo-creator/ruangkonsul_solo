@@ -117,6 +117,11 @@ export const waTemplates = {
     `.\n\nLihat & unduh di sini:\n${linkOrId.startsWith("http") ? linkOrId : `${appUrl()}/cek-plagiarisme/pesanan/${linkOrId}`}\n\n` +
     `Laporan tersimpan di Riwayat Pesanan dan bisa diunduh lagi kapan saja.`,
 
+  parafraseSelesai: (orderNumber: string, link: string) =>
+    `🎉 *${BRAND.name}*\n\nHasil *Jasa Parafrase* pesanan *${orderNumber}* sudah selesai dikerjakan tim kami.` +
+    `\n\nUnduh file Word-nya di sini:\n${link}\n\n` +
+    `Baca ulang hasilnya sebelum dipakai, dan tetap cantumkan sitasi untuk gagasan dari sumber lain.`,
+
   referralCredited: (jumlah: string) =>
     `🎁 *${BRAND.name}*\n\nTemanmu baru saja menyelesaikan pembayaran pertamanya. ` +
     `Komisi referral *${jumlah}* sudah masuk ke saldomu.\n\nCek saldo: ${appUrl()}/dashboard`,

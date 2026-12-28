@@ -62,6 +62,8 @@ export async function HalamanLaporanManual({
   const siap = o.status === "selesai" && !!o.report_storage_path;
   const tahap: TahapPesanan = siap ? "selesai" : o.status === "selesai" ? "diproses" : TAHAP[o.status] ?? "diproses";
   const drillbit = o.mesin_laporan === "DrillBit";
+  const parafrase = o.mesin_laporan === "Parafrase";
+  const word = (o.report_storage_path ?? "").endsWith(".docx");
   const mesin = o.mesin_laporan && o.mesin_laporan !== "Lainnya" ? o.mesin_laporan : null;
   const format = o.format_laporan ? FORMAT_LAPORAN[o.format_laporan as "baru" | "lama"] : null;
   const persen = o.persen_kemiripan != null ? Number(o.persen_kemiripan) : null;
@@ -90,48 +92,52 @@ export async function HalamanLaporanManual({
   }
 
   const judul = {
-    selesai: "Laporan siap",
+    selesai: parafrase ? "Hasil parafrase siap" : "Laporan siap",
     menunggu: "Menunggu pembayaran",
-    dibayar: "Sedang diperiksa tim",
-    diproses: "Sedang diperiksa tim",
+    dibayar: parafrase ? "Sedang dikerjakan tim" : "Sedang diperiksa tim",
+    diproses: parafrase ? "Sedang dikerjakan tim" : "Sedang diperiksa tim",
     batal: "Pesanan dibatalkan",
     gagal: "Sedang dicek admin",
   }[tahap];
 
   const info =
     tahap === "selesai"
-      ? { judul: "Tersimpan permanen", teks: "Laporan ini bisa kamu unduh lagi kapan saja dari Riwayat Pesanan." }
+      ? { judul: "Tersimpan permanen", teks: parafrase ? "Hasil ini bisa kamu unduh lagi kapan saja dari Riwayat Pesanan. Baca ulang sebelum dipakai dan tetap cantumkan sitasi." : "Laporan ini bisa kamu unduh lagi kapan saja dari Riwayat Pesanan." }
       : tahap === "menunggu"
-        ? { judul: "Belum dibayar", teks: "Selesaikan pembayaran QRIS agar naskahmu masuk antrean pemeriksaan." }
+        ? { judul: "Belum dibayar", teks: parafrase ? "Selesaikan pembayaran QRIS agar naskahmu masuk antrean pengerjaan." : "Selesaikan pembayaran QRIS agar naskahmu masuk antrean pemeriksaan." }
         : tahap === "batal"
           ? { judul: "Pesanan tidak diproses", teks: "Pesanan ini dibatalkan. Hubungi admin kalau sudah terlanjur membayar." }
-          : { judul: "Laporan maks. 1×24 jam", teks: "Tim sedang memeriksa naskahmu. Kami kabari lewat notifikasi & WhatsApp begitu laporan siap." };
+          : parafrase
+            ? { judul: "Hasil maks. 1×24 jam", teks: "Tim sedang memparafrase naskahmu secara manual. File Word hasilnya kami kirim lewat WhatsApp begitu selesai." }
+            : { judul: "Laporan maks. 1×24 jam", teks: "Tim sedang memeriksa naskahmu. Kami kabari lewat notifikasi & WhatsApp begitu laporan siap." };
 
   return (
     <div className="space-y-6">
       <StatusPesanan
         kembali={kembali}
-        layanan={drillbit ? "Cek DrillBit" : "Cek Plagiasi"}
+        layanan={parafrase ? "Jasa Parafrase" : drillbit ? "Cek DrillBit" : "Cek Plagiasi"}
         waktu={o.created_at}
         tahap={tahap}
         judul={judul}
         namaBerkas={berkas}
         keterangan={
-          siap
-            ? [mesin ? `Laporan ${mesin}` : "Laporan PDF asli", format].filter(Boolean).join(" · ")
-            : "Laporan dikirim maks. 1×24 jam setelah dibayar."
+          parafrase
+            ? siap ? "Hasil parafrase manual oleh tim" : "Hasil dikirim maks. 1×24 jam setelah dibayar, via WhatsApp."
+            : siap
+              ? [mesin ? `Laporan ${mesin}` : "Laporan PDF asli", format].filter(Boolean).join(" · ")
+              : "Laporan dikirim maks. 1×24 jam setelah dibayar."
         }
         kode={o.order_number}
-        skor={{
+        skor={parafrase ? undefined : {
           label: "Similarity Score",
           persen: siap ? persen : null,
           vonis: siap ? (persen != null ? labelKemiripan(persen) : "Lihat persentase di laporan") : "Skor muncul setelah laporan selesai",
           jenis: "kemiripan",
         }}
         info={info}
-        unduh={siap ? { href: `/api/report/${o.id}${lewatToken ? `?t=${token}` : ""}`, label: `Unduh ${mesin ? `File ${mesin}` : "Laporan"} (PDF)` } : undefined}
+        unduh={siap ? { href: `/api/report/${o.id}${lewatToken ? `?t=${token}` : ""}`, label: parafrase ? `Unduh Hasil Parafrase (${word ? "Word" : "PDF"})` : `Unduh ${mesin ? `File ${mesin}` : "Laporan"} (PDF)` } : undefined}
         lanjut={undefined}
-        bukaTab={url ? { href: url, label: "Buka laporan di tab baru" } : undefined}
+        bukaTab={url && !word ? { href: url, label: parafrase ? "Buka hasil di tab baru" : "Buka laporan di tab baru" } : undefined}
         orderBaru="/cek-plagiarisme"
         ajakSimpanWa={tahap === "menunggu" || tahap === "dibayar" || tahap === "diproses"}
       />
@@ -143,7 +149,7 @@ export async function HalamanLaporanManual({
         </div>
       )}
 
-      {siap && (
+      {siap && !word && (
         <section className="mx-auto max-w-3xl">
           <h3 className="mb-3 text-lg font-extrabold text-slate-900">Pratinjau laporan</h3>
           {url ? (

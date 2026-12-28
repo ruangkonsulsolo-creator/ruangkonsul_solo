@@ -5,7 +5,7 @@ export const LAYANAN_24JAM: { tab: TabLayanan; label: string; slugs: string[] }[
   { tab: "plagiasi", label: "Cek Turnitin", slugs: ["plagiasi-manual", "plagiasi-manual-lama"] },
   { tab: "ai", label: "Cek AI (ZeroGPT)", slugs: ["cek-ai"] },
   { tab: "drillbit", label: "Cek DrillBit", slugs: ["drillbit-manual"] },
-  { tab: "parafrase", label: "Jasa Parafrase", slugs: ["parafrase"] },
+  { tab: "parafrase", label: "Jasa Parafrase", slugs: ["parafrase", "parafrase-manual"] },
 ];
 
 export const TANPA_HABIS: Record<TabLayanan, boolean> = { plagiasi: false, ai: false, drillbit: false, parafrase: false };

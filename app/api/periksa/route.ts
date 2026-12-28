@@ -2,7 +2,6 @@ import { tolakJikaBanjir } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { NextRequest, NextResponse } from "next/server";
 import { bersihkanKodeSitasi } from "@/lib/periksa/bersihkan";
-import { parafraseSiap } from "@/lib/periksa/penyedia-parafrase";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -21,6 +20,9 @@ import {
 import { ambilTarifPeriksa } from "@/lib/periksa/tarif";
 import { PESAN_HABIS } from "@/lib/periksa/stok";
 import { persenBerubah } from "@/lib/periksa/persen-berubah";
+
+/** Bukan type guard sengaja: sisa kode instan lama tetap bisa dikompilasi. */
+const jalurInstanDitutup = (j: string): boolean => j === "parafrase";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -53,10 +55,13 @@ export async function POST(request: NextRequest) {
   // naskah 20.000 kata dengan tarif satu rupiah lewat curl.
   const jumlahKata = hitungKata(teks);
 
-  if (jenis === "parafrase" && !parafraseSiap()) {
+  // Parafrase kini dikerjakan manual oleh tim lewat /api/periksa/manual (tanpa
+  // model bahasa otomatis). Jalur instan ditutup agar tidak ada naskah yang
+  // terkirim ke Gemini/LLM mana pun.
+  if (jalurInstanDitutup(jenis)) {
     return NextResponse.json(
-      { error: "Layanan parafrase sedang tidak tersedia. Tidak ada biaya yang dipotong." },
-      { status: 503 }
+      { error: "Jasa Parafrase sekarang dikerjakan manual oleh tim (maks. 1×24 jam). Unggah file Word di tab Jasa Parafrase. Tidak ada biaya yang dipotong." },
+      { status: 410 }
     );
   }
 

@@ -88,7 +88,7 @@ export async function ambilDataArel(): Promise<DataArel> {
   const cek: ItemHarga[] = [];
   if (tarif.aktif.kemiripan) cek.push({ nama: "Cek Plagiarisme instan", harga: tarif.tarif.kemiripan, mulai: false, satuan: "per 1.000 kata", url: `${situs}/cek-plagiarisme`, kategori: null });
   if (tarif.aktif.ai) cek.push({ nama: "Cek AI (deteksi tulisan AI)", harga: tarif.tarif.ai, mulai: false, satuan: "per 1.000 kata", url: `${situs}/cek-ai`, kategori: null });
-  if (tarif.aktif.parafrase) cek.push({ nama: "Parafrase", harga: tarif.tarif.parafrase, mulai: false, satuan: "per 1.000 kata", url: `${situs}/parafrase`, kategori: null });
+  if (tarif.manual.parafraseAktif || tarif.aktif.parafrase) cek.push({ nama: "Parafrase manual (hasil Word via WhatsApp, maks. 1x24 jam)", harga: tarif.manual.parafraseAktif ? tarif.manual.parafrase : tarif.tarif.parafrase, mulai: false, satuan: "per 1.000 kata", url: `${situs}/parafrase`, kategori: null });
   if (tarif.manual.aktif) {
     cek.push({ nama: "Cek Turnitin No Repository (laporan PDF)", harga: tarif.manual.kecil, mulai: true, satuan: "per berkas", url: `${situs}/cek-turnitin`, kategori: null });
   }

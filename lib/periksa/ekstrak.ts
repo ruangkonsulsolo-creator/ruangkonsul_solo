@@ -139,9 +139,11 @@ function docxXmlKeTeks(xml: string): string {
 
 export async function ekstrakTeks(
   namaBerkas: string,
-  buf: ArrayBuffer
+  buf: ArrayBuffer,
+  /** Batas byte; pesanan manual (parafrase) memakai batas bucket. */
+  maksByte: number = MAKS_BYTE
 ): Promise<string> {
-  if (buf.byteLength > MAKS_BYTE) {
+  if (buf.byteLength > maksByte) {
     throw new BerkasTidakDidukung(
       "Berkasnya lebih dari 10 MB. Kirim per bab saja — hasilnya juga lebih " +
         "mudah ditindaklanjuti."

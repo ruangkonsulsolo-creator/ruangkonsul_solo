@@ -24,7 +24,7 @@ const navItems = [
   { label: "Calva (HR)",       href: "/admin/tim/calva",         icon: Users },
   { type: "section" as const, label: "Operasional" },
   { label: "Pesanan",         href: "/admin/pesanan",      icon: ClipboardList },
-  { label: "Cek Turnitin & DrillBit", href: "/admin/cek-manual", icon: FileCheck2 },
+  { label: "Cek Manual & Parafrase", href: "/admin/cek-manual", icon: FileCheck2 },
   { label: "Pesanan Produk",  href: "/admin/pesanan-produk", icon: ShoppingBag },
   { label: "Bayar Manual",    href: "/admin/bayar-manual", icon: QrCode },
   { label: "Pembayaran",      href: "/admin/pembayaran",   icon: CreditCard },

@@ -94,12 +94,12 @@ export async function GET() {
     const tahap = tahapDasar === "selesai" && !o.report_storage_path ? "diproses" : tahapDasar;
     item.push({
       id: o.id,
-      jenis: o.mesin_laporan === "DrillBit" ? "drillbit" : "turnitin",
+      jenis: o.mesin_laporan === "DrillBit" ? "drillbit" : o.mesin_laporan === "Parafrase" ? "parafrase" : "turnitin",
       judul: berkas ?? "Naskah",
       kode: o.order_number as string,
       waktu: o.created_at as string,
       tahap,
-      skor: tahap === "selesai" && o.persen_kemiripan != null ? Math.round(Number(o.persen_kemiripan)) : null,
+      skor: o.mesin_laporan !== "Parafrase" && tahap === "selesai" && o.persen_kemiripan != null ? Math.round(Number(o.persen_kemiripan)) : null,
       href: `/cek-plagiarisme/pesanan/${o.id}`,
     });
   }

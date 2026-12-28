@@ -8,6 +8,13 @@ import { rateLimit } from "@/lib/security/rate-limit";
 import { generateOrderNumber } from "@/lib/utils/generate-order-number";
 import { BATAS_KATA_BESAR, JENIS_MANUAL, SLUG_MANUAL } from "@/lib/periksa/manual";
 import { PESAN_HABIS } from "@/lib/periksa/stok";
+import { ekstrakTeks } from "@/lib/periksa/ekstrak";
+import { bersihkanKodeSitasi } from "@/lib/periksa/bersihkan";
+import { hitungBiaya, hitungKata, MIN_KATA, TARIF } from "@/lib/periksa/types";
+
+/** Parafrase manual hanya menerima Word (.docx): jumlah katanya harus bisa dihitung ulang di server. */
+const MIME_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const BATAS_BUCKET = 50 * 1024 * 1024;
 
 export const dynamic = "force-dynamic";
 
@@ -78,18 +85,42 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  const parafrase = d.jenis_manual === "parafrase";
+  // Parafrase ditagih per 1.000 kata: hitung ulang kata dari berkas yang benar-benar
+  // terunggah (angka dari browser tidak dipercaya).
+  if (parafrase) {
+    for (const b of daftar) {
+      if (b.mime !== MIME_DOCX || !b.nama_berkas.toLowerCase().endsWith(".docx")) {
+        return NextResponse.json({ error: `${b.nama_berkas}: Jasa Parafrase menerima file Word (.docx). Simpan ulang dari Word sebagai .docx.` }, { status: 422 });
+      }
+      const { data: blob, error: eUnduh } = await admin.storage.from("documents").download(b.storage_path);
+      if (eUnduh || !blob) return NextResponse.json({ error: `Gagal membaca ${b.nama_berkas}. Coba unggah ulang.` }, { status: 400 });
+      try {
+        const teks = await ekstrakTeks(b.nama_berkas, await blob.arrayBuffer(), BATAS_BUCKET);
+        b.jumlah_kata = hitungKata(bersihkanKodeSitasi(teks));
+      } catch (e) {
+        return NextResponse.json({ error: `${b.nama_berkas}: ${e instanceof Error ? e.message : "tidak bisa dibaca"}` }, { status: 422 });
+      }
+      if (b.jumlah_kata < MIN_KATA) {
+        return NextResponse.json({ error: `${b.nama_berkas} terlalu pendek (minimal ${MIN_KATA} kata).` }, { status: 422 });
+      }
+    }
+  }
+
   const wa = await requireWhatsApp(user.id, d.whatsapp);
   if (!wa.ok) return NextResponse.json({ error: wa.error, field: "whatsapp" }, { status: 400 });
 
   const drillbit = d.jenis_manual === "drillbit";
-  const formatLaporan = drillbit ? null : d.format_laporan ?? "baru";
+  const formatLaporan = drillbit || parafrase ? null : d.format_laporan ?? "baru";
   // Harga Turnitin ditentukan tampilan laporan (lama/baru), bukan jumlah halaman.
-  const slugUntuk = (_kata: number) => (drillbit ? SLUG_MANUAL.drillbit : formatLaporan === "lama" ? SLUG_MANUAL.lama : SLUG_MANUAL.kecil);
+  const slugUntuk = (_kata: number) =>
+    parafrase ? SLUG_MANUAL.parafrase : drillbit ? SLUG_MANUAL.drillbit : formatLaporan === "lama" ? SLUG_MANUAL.lama : SLUG_MANUAL.kecil;
+  const mesin = parafrase ? "Parafrase" : drillbit ? "DrillBit" : "Turnitin";
   const slugDipakai = [...new Set(daftar.map((b) => slugUntuk(b.jumlah_kata)))];
   const { data: layananRows } = await admin.from("services").select("*").in("slug", slugDipakai);
   const layananPer = new Map((layananRows ?? []).map((l) => [l.slug, l]));
   if (slugDipakai.some((sl) => !layananPer.get(sl)?.is_active)) {
-    return NextResponse.json({ error: drillbit ? "Cek DrillBit sedang tidak tersedia." : "Cek plagiarisme manual sedang tidak tersedia." }, { status: 409 });
+    return NextResponse.json({ error: parafrase ? "Jasa Parafrase sedang tidak tersedia." : drillbit ? "Cek DrillBit sedang tidak tersedia." : "Cek plagiarisme manual sedang tidak tersedia." }, { status: 409 });
   }
   // Ditutup admin karena stok habis (kolom stok_habis, migration 052).
   if (slugDipakai.some((sl) => layananPer.get(sl)?.stok_habis === true)) {
@@ -113,6 +144,10 @@ export async function POST(request: NextRequest) {
   for (const [i, b] of daftar.entries()) {
     const slug = slugUntuk(b.jumlah_kata);
     const layanan = layananPer.get(slug)!;
+    // Parafrase: tarif per 1.000 kata (price_idr) + biaya minimum per file; lainnya tarif per file.
+    const harga = parafrase
+      ? hitungBiaya(b.jumlah_kata, "parafrase", { ...TARIF, parafrase: Number(layanan.price_idr) || TARIF.parafrase }, { parafrase: Number(layanan.harga_minimum_idr) || 0 })
+      : layanan.price_idr;
     const { data: berkas, error: eBerkas } = await admin
       .from("uploaded_files")
       .insert({ user_id: user.id, original_name: b.nama_berkas, storage_path: b.storage_path, file_size_bytes: b.ukuran, mime_type: b.mime })
@@ -131,11 +166,11 @@ export async function POST(request: NextRequest) {
         user_id: user.id,
         service_id: layanan.id,
         file_id: berkas.id,
-        price_idr: layanan.price_idr,
+        price_idr: harga,
         payment_method: "midtrans",
         format_laporan: formatLaporan,
         jumlah_kata: b.jumlah_kata,
-        mesin_laporan: drillbit ? "DrillBit" : "Turnitin",
+        mesin_laporan: mesin,
         ...(i > 0 ? { grup_bayar: dibuat[0].id } : {}),
       })
       .select("id, order_number")
@@ -148,7 +183,7 @@ export async function POST(request: NextRequest) {
         : "Gagal membuat pesanan.";
       return NextResponse.json({ error: pesan }, { status: 500 });
     }
-    dibuat.push({ id: pesanan.id, order_number: pesanan.order_number, harga: layanan.price_idr, nama: layanan.name, slug });
+    dibuat.push({ id: pesanan.id, order_number: pesanan.order_number, harga, nama: parafrase ? `Jasa Parafrase ${b.jumlah_kata.toLocaleString("id-ID")} kata` : layanan.name, slug });
   }
   if (dibuat.length > 1) {
     await admin.from("orders").update({ grup_bayar: dibuat[0].id }).eq("id", dibuat[0].id);

@@ -4,9 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { idLayananManual } from "@/lib/periksa/layanan-manual";
 import { BarisCekManual, type BarisManual } from "@/components/admin/BarisCekManual";
+import { tautanPesanan } from "@/lib/periksa/tautan-aman";
+import { appUrl } from "@/lib/notification/whatsapp";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: `Cek Turnitin & DrillBit · Admin` };
+export const metadata: Metadata = { title: `Cek Turnitin, DrillBit & Parafrase · Admin` };
 
 const TAB = {
   pending: { label: "Perlu dikirim", status: ["dibayar", "diproses", "processing_failed"] },
@@ -76,7 +78,8 @@ export default async function AdminCekManualPage(props: { searchParams: Promise<
           dibuat: o.created_at,
           dibayar: o.paid_at,
           selesai: o.completed_at,
-          jenis: o.services?.slug === "drillbit-manual" ? "DrillBit" : "Turnitin",
+          jenis: o.services?.slug === "drillbit-manual" ? "DrillBit" : o.services?.slug === "parafrase-manual" ? "Parafrase" : "Turnitin",
+          tautan: tautanPesanan(appUrl(), o.id),
           format: o.format_laporan,
           persen: o.persen_kemiripan != null ? Number(o.persen_kemiripan) : null,
           kata: o.jumlah_kata,
@@ -95,9 +98,9 @@ export default async function AdminCekManualPage(props: { searchParams: Promise<
     <div className="max-w-6xl space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold text-slate-900">Cek Turnitin & DrillBit</h2>
+          <h2 className="text-xl font-extrabold text-slate-900">Cek Turnitin, DrillBit & Parafrase</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Unduh naskah → cek di Turnitin/DrillBit → unggah PDF laporan asli + isi persentase → Kirim. Customer langsung diberi tahu.
+            Unduh naskah → cek di Turnitin/DrillBit (unggah PDF + persentase) atau kerjakan parafrase (unggah file Word hasil) → Kirim. Customer langsung diberi tahu, dan tombol WhatsApp menyiapkan pesan berisi link unduhnya.
           </p>
         </div>
         <form method="GET" className="flex gap-2">
