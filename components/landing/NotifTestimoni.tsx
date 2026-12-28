@@ -164,7 +164,7 @@ export function NotifTestimoni() {
       aria-live="polite"
       style={{
         // Di iPhone, bagian bawah layar tertutup batang gestur Safari.
-        bottom: "max(1rem, env(safe-area-inset-bottom))",
+        bottom: "calc(max(1rem, env(safe-area-inset-bottom)) + var(--cta-tetap, 0px))",
       }}
       className="fixed left-4 z-50 w-[min(16.5rem,calc(100vw-2rem))] overflow-hidden rounded-xl bg-brand text-white shadow-2xl ring-1 ring-black/10 animate-in fade-in slide-in-from-bottom-4 duration-500"
     >

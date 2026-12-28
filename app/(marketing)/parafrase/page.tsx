@@ -266,7 +266,8 @@ export default async function HalamanParafrase(props: { searchParams: Promise<{ 
         </div>
       </section>
 
-      {/* ── Tombol tetap di HP ── */}
+      {/* ── Tombol tetap di HP (popup testimoni digeser ke atasnya) ── */}
+      <style>{`@media (max-width: 639px) { :root { --cta-tetap: 4.5rem; } }`}</style>
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:hidden">
         <a href="#pesan" className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3 text-sm font-extrabold text-white">
           <Upload className="h-4 w-4" aria-hidden="true" /> Upload Naskah · mulai {formatRupiah(per1000)}/1.000 kata
