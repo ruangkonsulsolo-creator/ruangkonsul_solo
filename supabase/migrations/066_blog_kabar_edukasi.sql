@@ -51,7 +51,7 @@ Jadwal dapat berubah sewaktu-waktu. Selalu cocokkan dengan laman resmi SNPMB seb
 
 **Sumber:** [Laman resmi SNPMB](https://snpmb.id), [Medcom.id](https://www.medcom.id/pendidikan/news-pendidikan/1bVznX1b-snbp-2027-dibuka-2-februari-simak-jadwal-lengkap-dan-komponen-nilai), [Okezone via RCTI+](https://www.rctiplus.com/news/detail/okezone/5538718/kapan-snpmb-2027-dibuka--ini-jadwalnya)
 $md$,
-  '/blog/snbp-snbt-2027-jadwal-lengkap.jpg', 'Seleksi PTN', '4 menit', 'Tim Ruang Konsul Solo', true, '2026-12-29 09:00:00+07'
+  '/blog/snbp-snbt-2027-jadwal-lengkap-v2.jpg', 'Seleksi PTN', '4 menit', 'Tim Ruang Konsul Solo', true, '2026-12-29 09:00:00+07'
 ),
 (
   'beasiswa-garuda-2027-s1-luar-negeri',
@@ -93,7 +93,7 @@ Pendaftaran dilakukan secara daring melalui laman [beasiswagaruda.kemdiktisainte
 
 **Sumber:** [ANTARA](https://www.antaranews.com/berita/5861359), [Laman resmi Beasiswa Garuda](https://beasiswagaruda.kemdiktisaintek.go.id)
 $md$,
-  '/blog/beasiswa-garuda-2027-s1-luar-negeri.jpg', 'Beasiswa', '4 menit', 'Tim Ruang Konsul Solo', true, '2026-12-29 08:00:00+07'
+  '/blog/beasiswa-garuda-2027-s1-luar-negeri-v2.jpg', 'Beasiswa', '4 menit', 'Tim Ruang Konsul Solo', true, '2026-12-29 08:00:00+07'
 ),
 (
   'beasiswa-jakarta-unggul-2027',
@@ -124,7 +124,7 @@ Persyaratan administrasi dan akademik yang lengkap juga masih menunggu ketentuan
 
 **Sumber:** [LPDP Kemenkeu](https://lpdp.kemenkeu.go.id/en/), [Metro TV News](https://www.metrotvnews.com/read/N0BCglQl-pemprov-dki-gandeng-lpdp-pusat-untuk-beasiswa-jakarta-unggul), [Metro TV News: LPDP Kawal Tata Kelola BJU](https://www.metrotvnews.com/read/b3JC9yXO-lpdp-kawal-tata-kelola-beasiswa-jakarta-unggul)
 $md$,
-  '/blog/beasiswa-jakarta-unggul-2027.jpg', 'Beasiswa', '3 menit', 'Tim Ruang Konsul Solo', true, '2026-12-28 10:00:00+07'
+  '/blog/beasiswa-jakarta-unggul-2027-v2.jpg', 'Beasiswa', '3 menit', 'Tim Ruang Konsul Solo', true, '2026-12-28 10:00:00+07'
 ),
 (
   'lpdp-2027-prioritas-stem',
@@ -155,7 +155,7 @@ Data pendaftaran Tahap 1 Tahun 2026 menunjukkan:
 
 **Sumber:** [Pojoksatu](https://pojoksatu.id/edugov/beasiswa-lpdp-2027-tetap-fokus-pada-stem-80-persen-kuota-untuk-sains-dan-teknologi), [Laman resmi LPDP](https://lpdp.kemenkeu.go.id)
 $md$,
-  '/blog/lpdp-2027-prioritas-stem.jpg', 'Beasiswa', '3 menit', 'Tim Ruang Konsul Solo', true, '2026-12-27 10:00:00+07'
+  '/blog/lpdp-2027-prioritas-stem-v2.jpg', 'Beasiswa', '3 menit', 'Tim Ruang Konsul Solo', true, '2026-12-27 10:00:00+07'
 ),
 (
   'permendikdasmen-28-2026-karier-guru',
@@ -185,7 +185,7 @@ Untuk rincian teknis, rujuk naskah lengkap Permendikdasmen 28/2026 di laman resm
 
 **Sumber:** [Siaran pers Kemendikdasmen](https://www.kemendikdasmen.go.id/siaran-pers/16618)
 $md$,
-  '/blog/permendikdasmen-28-2026-karier-guru.jpg', 'Kebijakan', '3 menit', 'Tim Ruang Konsul Solo', true, '2026-12-26 10:00:00+07'
+  '/blog/permendikdasmen-28-2026-karier-guru-v2.jpg', 'Kebijakan', '3 menit', 'Tim Ruang Konsul Solo', true, '2026-12-26 10:00:00+07'
 ),
 (
   'se-mendikdasmen-18-2026-pembatasan-gawai',
@@ -214,7 +214,7 @@ Karena aturan teknisnya diserahkan ke masing-masing sekolah, cek tata tertib ter
 
 **Sumber:** [Bisnis.com](https://kabar24.bisnis.com/read/20260714/15/1987828/kemendikdasmen-terbitkan-se-pembatasan-pakai-gadget-di-sekolah), [Laman resmi Kemendikdasmen](https://www.kemendikdasmen.go.id)
 $md$,
-  '/blog/se-mendikdasmen-18-2026-pembatasan-gawai.jpg', 'Kebijakan', '3 menit', 'Tim Ruang Konsul Solo', true, '2026-12-24 10:00:00+07'
+  '/blog/se-mendikdasmen-18-2026-pembatasan-gawai-v2.jpg', 'Kebijakan', '3 menit', 'Tim Ruang Konsul Solo', true, '2026-12-24 10:00:00+07'
 ),
 (
   'skb-7-menteri-pedoman-ai-pendidikan',
@@ -248,6 +248,6 @@ AI boleh dipakai sebagai alat bantu belajar dan riset, misalnya untuk mencari re
 
 **Sumber:** [Kemdiktisaintek](https://www.kemdiktisaintek.go.id/en/news/article/skb-7-menteri-resmi-diteken-perkuat-pemanfaatan-ai-di-dunia-pendidikan)
 $md$,
-  '/blog/skb-7-menteri-pedoman-ai-pendidikan.jpg', 'Teknologi & AI', '3 menit', 'Tim Ruang Konsul Solo', true, '2026-12-22 10:00:00+07'
+  '/blog/skb-7-menteri-pedoman-ai-pendidikan-v2.jpg', 'Teknologi & AI', '3 menit', 'Tim Ruang Konsul Solo', true, '2026-12-22 10:00:00+07'
 )
 on conflict (slug) do nothing;
