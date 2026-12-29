@@ -4,6 +4,7 @@ import {
   MessageCircle, PenLine, QrCode, ScanSearch, ShieldCheck, Sparkles, Upload, UserCheck,
 } from "lucide-react";
 import Link from "next/link";
+import { HeroBackground } from "@/components/landing/HeroBackground";
 import { NavbarUtama } from "@/components/ui/NavbarUtama";
 import { KotakPeriksa, type Tab } from "@/components/periksa/KotakPeriksa";
 import { TestimoniWhatsApp } from "@/components/landing/TestimoniWhatsApp";
@@ -95,41 +96,40 @@ export default async function CekPlagiarismePage(props: { searchParams: Promise<
       <NavbarUtama />
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-brand-gradient px-4 pb-20 pt-12 text-white lg:pb-28 lg:pt-20">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-black/10 blur-2xl" aria-hidden="true" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="hero-gradient relative overflow-hidden px-4 pb-20 pt-12 lg:pb-28 lg:pt-20">
+        <HeroBackground />
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-widest">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Cek Plagiarisme · 24 Jam
+            <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> 100% Original
             </span>
-            <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-              Cek Turnitin, DrillBit &amp; AI{" "}
-              <span className="text-amber-300">sebelum dosen yang menemukannya</span>
+            <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem]">
+              Cek Turnitin, DrillBit, AI ZeroGPT &amp; Parafrase File Proposal{" "}
+              <span className="text-brand">100% Original dan Berkualitas</span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/85">
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
               Ketahui skor similarity dan bagian yang perlu diperbaiki di skripsi, tesis, atau jurnalmu. No Repository,
-              tanpa daftar akun, bayar QRIS mulai <b className="text-white">{hargaTermurah}</b>.
+              tanpa daftar akun, bayar QRIS mulai <b className="text-slate-900">{hargaTermurah}</b>.
             </p>
             <ul className="mt-6 grid max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
               {["No Repository, aman dicek ulang", "Laporan PDF lengkap", "Turnitin & DrillBit maks. 1×24 jam", "Cek AI keluar instan"].map((x) => (
-                <li key={x} className="flex items-center gap-2 text-sm font-semibold">
-                  <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-amber-300" aria-hidden="true" /> {x}
+                <li key={x} className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-brand" aria-hidden="true" /> {x}
                 </li>
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a href="#periksa" className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-extrabold text-brand shadow-lg transition-transform hover:-translate-y-0.5">
+              <a href="#periksa" className="inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-extrabold text-white shadow-brand transition-transform hover:-translate-y-0.5">
                 <Upload className="h-4 w-4" aria-hidden="true" /> Cek Naskah Sekarang
               </a>
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/50 px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-white/10">
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-slate-800 transition-colors hover:border-brand hover:text-brand">
                 <MessageCircle className="h-4 w-4" aria-hidden="true" /> Tanya Admin
               </a>
             </div>
           </div>
 
           {/* Kartu layanan & harga */}
-          <div className="rounded-3xl bg-white p-5 text-slate-900 shadow-2xl sm:p-7">
+          <div className="rounded-3xl border border-slate-100 bg-white p-5 text-slate-900 shadow-xl sm:p-7">
             <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Pilih layanan</p>
             <ul className="mt-3 space-y-2.5">
               {LAYANAN.map((l) => {
