@@ -47,7 +47,7 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
   const aktif: Record<JenisPeriksa, boolean> = { kemiripan: true, ai: true, parafrase: true };
   // Mode manual baru aktif bila migration 042 sudah menambah layanannya.
   const manual: TarifManual = { kecil: 15000, besar: 20000, lama: 8000, aktif: false, drillbit: 10000, drillbitAktif: false, parafrase: TARIF.parafrase, parafraseMin: 0, parafraseAktif: false,
-    parafrasePaket: { nyantai: { harga: 5000, jam: 72, aktif: false }, express: { harga: 6500, jam: 24, aktif: false }, mepet: { harga: 8000, jam: 12, aktif: false } } };
+    parafrasePaket: { nyantai: { harga: 5000, jam: 48, aktif: false }, express: { harga: 6500, jam: 24, aktif: false }, mepet: { harga: 8000, jam: 12, aktif: false } } };
   const minimum: Record<JenisPeriksa, number> = { kemiripan: 0, ai: 0, parafrase: 0 };
   const habis: Record<TabLayanan, boolean> = { ...TANPA_HABIS };
   try {

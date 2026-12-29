@@ -27,10 +27,12 @@ export function StatusStokLayanan({ rows }: { rows: Baris[] }) {
     const baru = !habis[tab];
     setProses(tab);
     setGalat(null);
+    // Saat dibuka, layanan juga diaktifkan supaya tab-nya pasti tampil di halaman customer
+    // (slug "parafrase" lama = jalur instan yang sudah ditutup, tidak ikut diaktifkan).
     const { error } = await supabase
       .from("services")
-      .update({ stok_habis: baru, updated_at: new Date().toISOString() })
-      .in("slug", l.slugs);
+      .update({ stok_habis: baru, ...(baru ? {} : { is_active: true }), updated_at: new Date().toISOString() })
+      .in("slug", baru ? l.slugs : l.slugs.filter((sl) => sl !== "parafrase"));
     if (error) setGalat(`Gagal mengubah ${l.label}: ${error.message}`);
     else setHabis((h) => ({ ...h, [tab]: baru }));
     setProses(null);

@@ -84,7 +84,7 @@ export function KotakPeriksa({
   tarif = TARIF,
   aktif = { kemiripan: true, ai: true, parafrase: true },
   manual = { kecil: 15000, besar: 20000, lama: 8000, aktif: false, drillbit: 10000, drillbitAktif: false, parafrase: 5000, parafraseMin: 0, parafraseAktif: false,
-    parafrasePaket: { nyantai: { harga: 5000, jam: 72, aktif: true }, express: { harga: 6500, jam: 24, aktif: true }, mepet: { harga: 8000, jam: 12, aktif: true } } },
+    parafrasePaket: { nyantai: { harga: 5000, jam: 48, aktif: true }, express: { harga: 6500, jam: 24, aktif: true }, mepet: { harga: 8000, jam: 12, aktif: true } } },
   minimum = { kemiripan: 0, ai: 0, parafrase: 0 },
   awalRiwayat = false,
   parafraseSiap = true,
