@@ -29,6 +29,7 @@ import { MenuAkun } from "@/components/ui/MenuAkun";
 type Tautan = { label: string; href: string };
 
 const UTAMA: Tautan[] = [
+  { label: "Beranda", href: "/" },
   { label: "Cek Plagiarisme", href: "/cek-plagiarisme" },
   { label: "Bimbingan", href: "/jadwal" },
   { label: "Layanan", href: "/layanan" },
