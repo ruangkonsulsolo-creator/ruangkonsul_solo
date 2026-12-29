@@ -45,3 +45,21 @@ export const LABEL_JENIS_PARAFRASE: Record<JenisParafrase, string> = {
   drillbit: "Turunkan similarity DrillBit",
   umum: "Parafrase umum",
 };
+
+/**
+ * Biaya tambahan berdasarkan kedalaman penurunan similarity (poin = skor awal − target):
+ * s.d. 20 poin +15%, 21–50 poin +25%, di atas 50 poin +30%. Parafrase umum tanpa biaya tambahan.
+ */
+export function persenTambahanPenurunan(skorAwal: number | null | undefined, target: number | null | undefined): number {
+  if (skorAwal == null || target == null || !(skorAwal > target)) return 0;
+  const poin = skorAwal - target;
+  if (poin <= 20) return 15;
+  if (poin <= 50) return 25;
+  return 30;
+}
+
+/** Harga dasar + biaya tambahan penurunan, dibulatkan ke atas per Rp100. */
+export function hargaDenganTambahan(dasar: number, persen: number): number {
+  if (!persen) return dasar;
+  return Math.ceil((dasar * (100 + persen)) / 100 / 100) * 100;
+}

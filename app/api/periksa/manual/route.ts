@@ -8,7 +8,7 @@ import { rateLimit } from "@/lib/security/rate-limit";
 import { generateOrderNumber } from "@/lib/utils/generate-order-number";
 import { BATAS_KATA_BESAR, JENIS_MANUAL, SLUG_MANUAL } from "@/lib/periksa/manual";
 import { PESAN_HABIS } from "@/lib/periksa/stok";
-import { JENIS_PARAFRASE, LABEL_JENIS_PARAFRASE, LABEL_PAKET_PARAFRASE, PAKET_PARAFRASE, SLUG_PAKET_PARAFRASE } from "@/lib/periksa/manual";
+import { JENIS_PARAFRASE, LABEL_JENIS_PARAFRASE, LABEL_PAKET_PARAFRASE, PAKET_PARAFRASE, SLUG_PAKET_PARAFRASE, hargaDenganTambahan, persenTambahanPenurunan } from "@/lib/periksa/manual";
 import { ekstrakTeks } from "@/lib/periksa/ekstrak";
 import { bersihkanKodeSitasi } from "@/lib/periksa/bersihkan";
 import { hitungBiaya, hitungKata, MIN_KATA, TARIF } from "@/lib/periksa/types";
@@ -50,6 +50,8 @@ const skema = z
     target_skor: z.number().min(5, "Target minimal 5%.").max(100).nullable().optional(),
     catatan: z.string().trim().max(500).optional(),
     bidang: z.string().trim().max(100).optional(),
+    // Laporan similarity awal (PDF Turnitin/DrillBit), opsional, sudah diunggah ke folder user.
+    laporan_awal: z.object({ storage_path: z.string().min(3).max(400), nama_berkas: z.string().min(1).max(255) }).optional(),
   })
   .and(skemaBerkas.partial());
 
@@ -103,13 +105,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Target skor harus lebih rendah dari skor awal." }, { status: 422 });
     }
   }
+  if (d.laporan_awal) {
+    const [folder, ...sisa] = d.laporan_awal.storage_path.split("/");
+    if (!parafrase || folder !== user.id || sisa.length !== 1 || sisa[0].includes("..") || !sisa[0].toLowerCase().endsWith(".pdf")) {
+      return NextResponse.json({ error: "Laporan awal harus file PDF yang kamu unggah sendiri." }, { status: 400 });
+    }
+    const { data: ada } = await admin.storage.from("documents").list(user.id, { search: sisa[0], limit: 1 });
+    if (!Array.isArray(ada) || !ada.some((o) => o.name === sisa[0])) {
+      return NextResponse.json({ error: "Laporan awal belum terunggah. Coba unggah ulang." }, { status: 400 });
+    }
+  }
+  const persenTambahan = parafrase && d.jenis_parafrase !== "umum" ? persenTambahanPenurunan(d.skor_awal, d.target_skor) : 0;
   const permintaan = parafrase
     ? {
         paket: d.paket_parafrase,
         paket_label: LABEL_PAKET_PARAFRASE[d.paket_parafrase],
         jenis: d.jenis_parafrase,
         jenis_label: LABEL_JENIS_PARAFRASE[d.jenis_parafrase],
-        ...(d.jenis_parafrase !== "umum" ? { skor_awal: d.skor_awal, target_skor: d.target_skor } : {}),
+        ...(d.jenis_parafrase !== "umum" ? { skor_awal: d.skor_awal, target_skor: d.target_skor, tambahan_persen: persenTambahan } : {}),
+        ...(d.laporan_awal ? { laporan_awal: d.laporan_awal } : {}),
         ...(d.catatan ? { catatan: d.catatan } : {}),
         ...(d.bidang ? { bidang: d.bidang } : {}),
       }
@@ -174,7 +188,10 @@ export async function POST(request: NextRequest) {
     const layanan = layananPer.get(slug)!;
     // Parafrase: tarif per 1.000 kata (price_idr) + biaya minimum per file; lainnya tarif per file.
     const harga = parafrase
-      ? hitungBiaya(b.jumlah_kata, "parafrase", { ...TARIF, parafrase: Number(layanan.price_idr) || TARIF.parafrase }, { parafrase: Number(layanan.harga_minimum_idr) || 0 })
+      ? hargaDenganTambahan(
+          hitungBiaya(b.jumlah_kata, "parafrase", { ...TARIF, parafrase: Number(layanan.price_idr) || TARIF.parafrase }, { parafrase: Number(layanan.harga_minimum_idr) || 0 }),
+          persenTambahan
+        )
       : layanan.price_idr;
     const { data: berkas, error: eBerkas } = await admin
       .from("uploaded_files")

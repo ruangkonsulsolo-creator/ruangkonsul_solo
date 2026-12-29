@@ -1,6 +1,6 @@
 "use client";
 
-import { JENIS_PARAFRASE, LABEL_JENIS_PARAFRASE, LABEL_PAKET_PARAFRASE, PAKET_PARAFRASE, type JenisParafrase, type PaketParafrase } from "@/lib/periksa/manual";
+import { JENIS_PARAFRASE, LABEL_JENIS_PARAFRASE, LABEL_PAKET_PARAFRASE, PAKET_PARAFRASE, hargaDenganTambahan, persenTambahanPenurunan, type JenisParafrase, type PaketParafrase } from "@/lib/periksa/manual";
 import type { TarifManual } from "@/lib/periksa/tarif";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { TANPA_HABIS, type TabLayanan } from "@/lib/periksa/stok";
@@ -151,6 +151,8 @@ export function KotakPeriksa({
   const [targetSkor, setTargetSkor] = useState("");
   const [catatanParafrase, setCatatanParafrase] = useState("");
   const [bidang, setBidang] = useState("");
+  const [laporanAwal, setLaporanAwal] = useState<File | null>(null);
+  const [galatLaporan, setGalatLaporan] = useState<string | null>(null);
   const [wa, setWa] = useState("");
   const [pesananManual, setPesananManual] = useState<{ id: string; nomor: string; lunas: boolean; waktu: string; jumlah: number; namaPertama: string; paymentId?: string } | null>(null);
   // Pembayaran QRIS yang sedang ditunggu (Cek AI / Parafrase). Disimpan juga di
@@ -186,6 +188,9 @@ export function KotakPeriksa({
             : nTarget >= nSkorAwal
               ? "Target harus lebih rendah dari skor awal."
               : null;
+  // Biaya tambahan kedalaman penurunan (sama dengan server).
+  const persenTambahan =
+    jenisManual === "parafrase" && jenisParafrase !== "umum" && !pesanTarget ? persenTambahanPenurunan(nSkorAwal, nTarget) : 0;
 
   // Sama dengan server: kode sitasi Mendeley/Zotero tidak dihitung & tidak ditagih.
   const jumlahKata = useMemo(() => hitungKata(bersihkanKodeSitasi(teks)), [teks]);
@@ -195,7 +200,7 @@ export function KotakPeriksa({
   const biayaInstan = jumlahKata > 0 ? hitungBiaya(jumlahKata, jenis, tarif, minimum) : 0;
   const hargaItem = (it: ItemBerkas) =>
     jenisManual === "parafrase"
-      ? it.kata ? hitungBiaya(it.kata, "parafrase", tarifParafrase, { parafrase: manual.parafraseMin }) : 0
+      ? it.kata ? hargaDenganTambahan(hitungBiaya(it.kata, "parafrase", tarifParafrase, { parafrase: manual.parafraseMin }), persenTambahan) : 0
       : jenisManual === "drillbit"
       ? manual.drillbit
       : formatLaporan === "lama" ? manual.lama : manual.kecil;
@@ -381,6 +386,16 @@ export function KotakPeriksa({
         });
       }
 
+      let laporan_awal: { storage_path: string; nama_berkas: string } | undefined;
+      if (jenisManual === "parafrase" && jenisParafrase !== "umum" && laporanAwal) {
+        const path = `${user.id}/${Date.now()}_laporan-awal.pdf`;
+        const { error: eLap } = await supabase.storage
+          .from("documents")
+          .upload(path, laporanAwal, { contentType: "application/pdf", upsert: false });
+        if (eLap) throw new Error(`Gagal mengunggah laporan awal: ${eLap.message}`);
+        laporan_awal = { storage_path: path, nama_berkas: laporanAwal.name };
+      }
+
       const res = await fetch("/api/periksa/manual", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -397,6 +412,7 @@ export function KotakPeriksa({
                 target_skor: jenisParafrase === "umum" ? null : nTarget,
                 catatan: catatanParafrase.trim() || undefined,
                 bidang: bidang.trim() || undefined,
+                laporan_awal,
               }
             : {}),
         }),
@@ -1039,8 +1055,36 @@ export function KotakPeriksa({
                       placeholder="min. 5 (contoh: 15)" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-base focus:border-brand focus:outline-none" />
                   </label>
                   <p className={`text-sm sm:col-span-2 ${pesanTarget ? "font-semibold text-red-600" : "text-slate-500"}`}>
-                    {pesanTarget ?? `Target penurunan: ${angka(nSkorAwal ?? 0)}% → ${angka(nTarget ?? 0)}%. Minimal 5%, tidak bisa di bawahnya.`}
+                    {pesanTarget ??
+                      `Turun ${angka((nSkorAwal ?? 0) - (nTarget ?? 0))} poin (${angka(nSkorAwal ?? 0)}% → ${angka(nTarget ?? 0)}%) · biaya tambahan +${persenTambahan}%.`}
                   </p>
+                  <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 sm:col-span-2">
+                    Biaya tambahan sesuai kedalaman penurunan: turun s.d. 20 poin <b>+15%</b> · 21–50 poin <b>+25%</b> · di atas 50 poin <b>+30%</b>. Target minimal 5%.
+                  </p>
+                  <div className="sm:col-span-2">
+                    <span className="text-sm font-bold text-slate-800">Laporan similarity awal (PDF) <span className="font-normal text-slate-500">· opsional, sangat disarankan</span></span>
+                    <p className="text-xs text-slate-500">Supaya tim tahu persis bagian mana yang terdeteksi mirip.</p>
+                    <label className="mt-1.5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-dashed border-slate-200 px-3 py-2.5 text-sm hover:border-brand">
+                      <span className={`min-w-0 truncate ${laporanAwal ? "font-semibold text-slate-900" : "text-slate-500"}`}>
+                        {laporanAwal ? laporanAwal.name : "Pilih file PDF laporan Turnitin/DrillBit (maks. 20 MB)"}
+                      </span>
+                      <span className="shrink-0 font-bold text-brand">{laporanAwal ? "Ganti" : "Unggah"}</span>
+                      <input type="file" accept=".pdf,application/pdf" className="sr-only"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] ?? null;
+                          e.target.value = "";
+                          if (!f) return;
+                          if (!f.name.toLowerCase().endsWith(".pdf")) { setGalatLaporan("Laporan harus file PDF."); return; }
+                          if (f.size > 20 * 1024 * 1024) { setGalatLaporan("Ukuran laporan maksimal 20 MB."); return; }
+                          setGalatLaporan(null);
+                          setLaporanAwal(f);
+                        }} />
+                    </label>
+                    {laporanAwal && (
+                      <button type="button" onClick={() => setLaporanAwal(null)} className="mt-1 text-xs font-semibold text-slate-500 underline">Hapus laporan</button>
+                    )}
+                    {galatLaporan && <p className="mt-1 text-xs font-semibold text-red-600">{galatLaporan}</p>}
+                  </div>
                 </div>
               )}
 
@@ -1120,6 +1164,12 @@ export function KotakPeriksa({
                       : `${rupiah(jenisManual === "drillbit" ? manual.drillbit : formatLaporan === "lama" ? manual.lama : manual.kecil)} / file`}
                 </dd>
               </div>
+              {persenTambahan > 0 && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-slate-500">Tambahan penurunan</dt>
+                  <dd className="font-semibold text-slate-900">+{persenTambahan}%</dd>
+                </div>
+              )}
               {instan && minimum[jenis] > 0 && (
                 <div className="flex justify-between gap-3">
                   <dt className="text-slate-500">Biaya minimum</dt>

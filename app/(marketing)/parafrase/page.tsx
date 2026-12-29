@@ -41,7 +41,7 @@ const LANGKAH = [
 const FAQ = [
   { t: "Apakah parafrasenya pakai AI?", j: "Tidak. Naskahmu dikerjakan manual oleh tim Ruang Konsul, kalimat demi kalimat. Itulah kenapa prosesnya dalam hitungan jam, bukan menit. Pilih paket Nyantai, Express (1×24 jam), atau Mepet (maks. 12 jam) sesuai deadline-mu." },
   { t: "File apa yang bisa dikirim?", j: "File Word (.docx), maksimal 50 MB per file, hingga 5 file dalam satu pesanan. Kalau naskahmu PDF atau .doc, buka di Word lalu simpan sebagai .docx." },
-  { t: "Bagaimana biayanya dihitung?", j: "Per file, tiap 1.000 kata dibulatkan ke atas. Jumlah kata dan totalnya muncul otomatis begitu file diunggah, sebelum kamu membayar." },
+  { t: "Bagaimana biayanya dihitung?", j: "Per file, tiap 1.000 kata dibulatkan ke atas, sesuai paket waktu. Kalau kamu minta target turun similarity, ada tambahan +15% (turun s.d. 20 poin), +25% (21–50 poin), atau +30% (di atas 50 poin). Jumlah kata dan totalnya muncul otomatis begitu file diunggah, sebelum kamu membayar." },
   { t: "Apakah sitasi dan daftar pustaka ikut diubah?", j: "Tidak. Kutipan, nama penulis, tahun, angka, dan istilah teknis dipertahankan. Parafrase menyusun ulang kalimatmu, bukan menghapus sumbernya." },
   { t: "Hasilnya dikirim ke mana?", j: "Ke nomor WhatsApp yang kamu isi saat memesan, berupa link unduh file Word. Hasilnya juga tersimpan di Riwayat Pesanan dan bisa diunduh lagi kapan saja." },
   { t: "Apakah naskahku aman?", j: "Ya. File disimpan di penyimpanan privat yang hanya bisa dibuka tim yang mengerjakan, dan tidak kami bagikan ke pihak lain." },
@@ -119,7 +119,7 @@ export default async function HalamanParafrase(props: { searchParams: Promise<{ 
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-slate-500">Pilih paket sesuai deadline. Total pasti muncul otomatis setelah file diunggah.</p>
+            <p className="mt-3 text-xs text-slate-500">Pilih paket sesuai deadline. Untuk target turun similarity ada tambahan +15% (s.d. 20 poin), +25% (21–50 poin), atau +30% (di atas 50 poin). Total pasti muncul otomatis setelah file diunggah.</p>
             <a href="#pesan" className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-sm font-extrabold text-white transition-colors hover:bg-brand-light">
               Hitung biaya naskahku <ArrowDown className="h-4 w-4" aria-hidden="true" />
             </a>

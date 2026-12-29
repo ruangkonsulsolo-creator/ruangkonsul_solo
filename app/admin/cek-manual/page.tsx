@@ -70,7 +70,12 @@ export default async function AdminCekManualPage(props: { searchParams: Promise<
         const laporan = o.report_storage_path
           ? (await admin.storage.from("reports").createSignedUrl(o.report_storage_path, 3600)).data?.signedUrl ?? null
           : null;
+        const lapAwal = (o.permintaan as { laporan_awal?: { storage_path?: string } } | null)?.laporan_awal?.storage_path;
+        const urlLaporanAwal = lapAwal
+          ? (await admin.storage.from("documents").createSignedUrl(lapAwal, 3600)).data?.signedUrl ?? null
+          : null;
         return {
+          urlLaporanAwal,
           id: o.id,
           nomor: o.order_number,
           status: o.status,

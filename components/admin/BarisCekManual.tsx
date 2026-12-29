@@ -31,8 +31,11 @@ export type BarisManual = {
   /** Detail permintaan Jasa Parafrase (paket, tujuan, target, catatan). */
   permintaan: {
     paket_label?: string; jenis_label?: string; skor_awal?: number | null; target_skor?: number | null;
-    catatan?: string; bidang?: string;
+    catatan?: string; bidang?: string; tambahan_persen?: number;
+    laporan_awal?: { storage_path: string; nama_berkas: string };
   } | null;
+  /** Link unduh laporan similarity awal dari customer (opsional). */
+  urlLaporanAwal?: string | null;
 };
 
 const waktu = (iso: string | null) =>
@@ -135,6 +138,10 @@ export function BarisCekManual({ r }: { r: BarisManual }) {
               <b>{r.permintaan.jenis_label ?? "Parafrase"}</b>
               {r.permintaan.skor_awal != null && r.permintaan.target_skor != null && (
                 <> · skor {r.permintaan.skor_awal}% → target <b>{r.permintaan.target_skor}%</b></>
+              )}
+              {!!r.permintaan.tambahan_persen && <> · tambahan +{r.permintaan.tambahan_persen}%</>}
+              {r.urlLaporanAwal && (
+                <> · <a href={r.urlLaporanAwal} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Lihat laporan awal (PDF)</a></>
               )}
               {r.permintaan.bidang && <> · bidang {r.permintaan.bidang}</>}
               {r.permintaan.catatan && <p className="mt-0.5 whitespace-pre-wrap text-emerald-800">Catatan: {r.permintaan.catatan}</p>}
