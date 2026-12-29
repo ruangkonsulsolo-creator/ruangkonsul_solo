@@ -26,15 +26,22 @@ export type BarisManual = {
   berkas: string;
   urlNaskah: string | null;
   urlLaporan: string | null;
+  /** Janji waktu layanan (jam sejak dibayar). */
+  slaJam: number;
+  /** Detail permintaan Jasa Parafrase (paket, tujuan, target, catatan). */
+  permintaan: {
+    paket_label?: string; jenis_label?: string; skor_awal?: number | null; target_skor?: number | null;
+    catatan?: string; bidang?: string;
+  } | null;
 };
 
 const waktu = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) : "-";
 
-/** Sisa waktu dari janji 1×24 jam sejak dibayar. */
-function sisaSla(dibayar: string | null): { teks: string; telat: boolean } | null {
+/** Sisa waktu dari janji layanan (default 1×24 jam) sejak dibayar. */
+function sisaSla(dibayar: string | null, slaJam = 24): { teks: string; telat: boolean } | null {
   if (!dibayar) return null;
-  const sisa = new Date(dibayar).getTime() + 24 * 3600_000 - Date.now();
+  const sisa = new Date(dibayar).getTime() + slaJam * 3600_000 - Date.now();
   const jam = Math.floor(Math.abs(sisa) / 3600_000);
   const menit = Math.floor((Math.abs(sisa) % 3600_000) / 60_000);
   return sisa >= 0 ? { teks: `sisa ${jam}j ${menit}m`, telat: false } : { teks: `telat ${jam}j ${menit}m`, telat: true };
@@ -51,7 +58,7 @@ export function BarisCekManual({ r }: { r: BarisManual }) {
   const [ganti, setGanti] = useState(false);
 
   const bisaKirim = ["dibayar", "diproses", "processing_failed"].includes(r.status) || (r.status === "selesai" && ganti);
-  const sla = r.status !== "selesai" ? sisaSla(r.dibayar) : null;
+  const sla = r.status !== "selesai" ? sisaSla(r.dibayar, r.slaJam) : null;
   const parafrase = r.jenis === "Parafrase";
   const teksWa = parafrase
     ? `Halo ${r.customer}, hasil Jasa Parafrase untuk pesanan ${r.nomor} sudah selesai. Unduh file Word-nya di sini:\n${r.tautan ?? "(Riwayat Pesanan Ruang Konsul)"}\n\nTerima kasih sudah memakai Ruang Konsul 🙏`
@@ -104,7 +111,7 @@ export function BarisCekManual({ r }: { r: BarisManual }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${r.jenis === "DrillBit" ? "bg-indigo-100 text-indigo-700" : parafrase ? "bg-emerald-100 text-emerald-700" : "bg-brand-50 text-brand"}`}>
-              {r.jenis}{r.format ? ` · tampilan ${r.format}` : ""}
+              {r.jenis}{r.format ? ` · tampilan ${r.format}` : ""}{r.permintaan?.paket_label ? ` · ${r.permintaan.paket_label}` : ""}
             </span>
             <span className="font-mono text-xs text-slate-500">{r.nomor}</span>
             {r.status === "selesai" && (
@@ -123,6 +130,16 @@ export function BarisCekManual({ r }: { r: BarisManual }) {
             <FileText className="h-3.5 w-3.5 shrink-0" /> {r.berkas}
             {r.kata ? <span className="text-slate-400"> · ±{r.kata.toLocaleString("id-ID")} kata</span> : null}
           </p>
+          {r.permintaan && (
+            <div className="mt-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-900">
+              <b>{r.permintaan.jenis_label ?? "Parafrase"}</b>
+              {r.permintaan.skor_awal != null && r.permintaan.target_skor != null && (
+                <> · skor {r.permintaan.skor_awal}% → target <b>{r.permintaan.target_skor}%</b></>
+              )}
+              {r.permintaan.bidang && <> · bidang {r.permintaan.bidang}</>}
+              {r.permintaan.catatan && <p className="mt-0.5 whitespace-pre-wrap text-emerald-800">Catatan: {r.permintaan.catatan}</p>}
+            </div>
+          )}
           <p className="text-xs text-slate-400">
             {formatRupiah(r.harga)} · dipesan {waktu(r.dibuat)}{r.dibayar ? ` · dibayar ${waktu(r.dibayar)}` : ""}
           </p>

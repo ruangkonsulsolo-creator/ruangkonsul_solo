@@ -8,6 +8,7 @@ import { rateLimit } from "@/lib/security/rate-limit";
 import { generateOrderNumber } from "@/lib/utils/generate-order-number";
 import { BATAS_KATA_BESAR, JENIS_MANUAL, SLUG_MANUAL } from "@/lib/periksa/manual";
 import { PESAN_HABIS } from "@/lib/periksa/stok";
+import { JENIS_PARAFRASE, LABEL_JENIS_PARAFRASE, LABEL_PAKET_PARAFRASE, PAKET_PARAFRASE, SLUG_PAKET_PARAFRASE } from "@/lib/periksa/manual";
 import { ekstrakTeks } from "@/lib/periksa/ekstrak";
 import { bersihkanKodeSitasi } from "@/lib/periksa/bersihkan";
 import { hitungBiaya, hitungKata, MIN_KATA, TARIF } from "@/lib/periksa/types";
@@ -42,6 +43,13 @@ const skema = z
     jenis_manual: z.enum(JENIS_MANUAL).default("turnitin"),
     format_laporan: z.enum(["baru", "lama"]).optional(),
     whatsapp: z.string().optional(),
+    // Khusus Jasa Parafrase.
+    paket_parafrase: z.enum(PAKET_PARAFRASE).default("nyantai"),
+    jenis_parafrase: z.enum(JENIS_PARAFRASE).default("umum"),
+    skor_awal: z.number().min(0).max(100).nullable().optional(),
+    target_skor: z.number().min(5, "Target minimal 5%.").max(100).nullable().optional(),
+    catatan: z.string().trim().max(500).optional(),
+    bidang: z.string().trim().max(100).optional(),
   })
   .and(skemaBerkas.partial());
 
@@ -86,6 +94,26 @@ export async function POST(request: NextRequest) {
   }
 
   const parafrase = d.jenis_manual === "parafrase";
+  // Target similarity wajib untuk parafrase Turnitin/DrillBit, dan harus di bawah skor awal.
+  if (parafrase && d.jenis_parafrase !== "umum") {
+    if (d.skor_awal == null || d.target_skor == null) {
+      return NextResponse.json({ error: "Isi skor similarity awal dan target penurunannya." }, { status: 422 });
+    }
+    if (d.target_skor >= d.skor_awal) {
+      return NextResponse.json({ error: "Target skor harus lebih rendah dari skor awal." }, { status: 422 });
+    }
+  }
+  const permintaan = parafrase
+    ? {
+        paket: d.paket_parafrase,
+        paket_label: LABEL_PAKET_PARAFRASE[d.paket_parafrase],
+        jenis: d.jenis_parafrase,
+        jenis_label: LABEL_JENIS_PARAFRASE[d.jenis_parafrase],
+        ...(d.jenis_parafrase !== "umum" ? { skor_awal: d.skor_awal, target_skor: d.target_skor } : {}),
+        ...(d.catatan ? { catatan: d.catatan } : {}),
+        ...(d.bidang ? { bidang: d.bidang } : {}),
+      }
+    : null;
   // Parafrase ditagih per 1.000 kata: hitung ulang kata dari berkas yang benar-benar
   // terunggah (angka dari browser tidak dipercaya).
   if (parafrase) {
@@ -114,7 +142,7 @@ export async function POST(request: NextRequest) {
   const formatLaporan = drillbit || parafrase ? null : d.format_laporan ?? "baru";
   // Harga Turnitin ditentukan tampilan laporan (lama/baru), bukan jumlah halaman.
   const slugUntuk = (_kata: number) =>
-    parafrase ? SLUG_MANUAL.parafrase : drillbit ? SLUG_MANUAL.drillbit : formatLaporan === "lama" ? SLUG_MANUAL.lama : SLUG_MANUAL.kecil;
+    parafrase ? SLUG_PAKET_PARAFRASE[d.paket_parafrase] : drillbit ? SLUG_MANUAL.drillbit : formatLaporan === "lama" ? SLUG_MANUAL.lama : SLUG_MANUAL.kecil;
   const mesin = parafrase ? "Parafrase" : drillbit ? "DrillBit" : "Turnitin";
   const slugDipakai = [...new Set(daftar.map((b) => slugUntuk(b.jumlah_kata)))];
   const { data: layananRows } = await admin.from("services").select("*").in("slug", slugDipakai);
@@ -171,6 +199,7 @@ export async function POST(request: NextRequest) {
         format_laporan: formatLaporan,
         jumlah_kata: b.jumlah_kata,
         mesin_laporan: mesin,
+        ...(permintaan ? { permintaan } : {}),
         ...(i > 0 ? { grup_bayar: dibuat[0].id } : {}),
       })
       .select("id, order_number")
@@ -183,7 +212,7 @@ export async function POST(request: NextRequest) {
         : "Gagal membuat pesanan.";
       return NextResponse.json({ error: pesan }, { status: 500 });
     }
-    dibuat.push({ id: pesanan.id, order_number: pesanan.order_number, harga, nama: parafrase ? `Jasa Parafrase ${b.jumlah_kata.toLocaleString("id-ID")} kata` : layanan.name, slug });
+    dibuat.push({ id: pesanan.id, order_number: pesanan.order_number, harga, nama: parafrase ? `Jasa Parafrase ${LABEL_PAKET_PARAFRASE[d.paket_parafrase]} ${b.jumlah_kata.toLocaleString("id-ID")} kata` : layanan.name, slug });
   }
   if (dibuat.length > 1) {
     await admin.from("orders").update({ grup_bayar: dibuat[0].id }).eq("id", dibuat[0].id);

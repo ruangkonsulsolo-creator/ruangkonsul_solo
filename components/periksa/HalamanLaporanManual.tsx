@@ -108,7 +108,7 @@ export async function HalamanLaporanManual({
         : tahap === "batal"
           ? { judul: "Pesanan tidak diproses", teks: "Pesanan ini dibatalkan. Hubungi admin kalau sudah terlanjur membayar." }
           : parafrase
-            ? { judul: "Hasil maks. 1×24 jam", teks: "Tim sedang memparafrase naskahmu secara manual. File Word hasilnya kami kirim lewat WhatsApp begitu selesai." }
+            ? { judul: "Sesuai paket waktumu", teks: "Tim sedang memparafrase naskahmu secara manual. File Word hasilnya kami kirim lewat WhatsApp begitu selesai, sesuai paket waktu yang kamu pilih." }
             : { judul: "Laporan maks. 1×24 jam", teks: "Tim sedang memeriksa naskahmu. Kami kabari lewat notifikasi & WhatsApp begitu laporan siap." };
 
   return (
@@ -122,7 +122,7 @@ export async function HalamanLaporanManual({
         namaBerkas={berkas}
         keterangan={
           parafrase
-            ? siap ? "Hasil parafrase manual oleh tim" : "Hasil dikirim maks. 1×24 jam setelah dibayar, via WhatsApp."
+            ? siap ? "Hasil parafrase manual oleh tim" : "Hasil dikirim via WhatsApp sesuai paket waktu yang dipilih."
             : siap
               ? [mesin ? `Laporan ${mesin}` : "Laporan PDF asli", format].filter(Boolean).join(" · ")
               : "Laporan dikirim maks. 1×24 jam setelah dibayar."

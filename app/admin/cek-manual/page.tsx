@@ -49,8 +49,8 @@ export default async function AdminCekManualPage(props: { searchParams: Promise<
     let query = supabase
       .from("orders")
       .select(
-        "id, order_number, status, price_idr, created_at, paid_at, completed_at, format_laporan, persen_kemiripan, jumlah_kata, mesin_laporan, report_storage_path, " +
-          "services ( slug, name ), profiles:profiles!orders_user_id_fkey ( full_name, whatsapp ), uploaded_files ( original_name, storage_path )"
+        "id, order_number, status, price_idr, created_at, paid_at, completed_at, format_laporan, persen_kemiripan, jumlah_kata, mesin_laporan, report_storage_path, permintaan, " +
+          "services ( slug, name, sla_hours ), profiles:profiles!orders_user_id_fkey ( full_name, whatsapp ), uploaded_files ( original_name, storage_path )"
       )
       .in("service_id", idManual)
       .in("status", [...TAB[tab].status])
@@ -78,7 +78,9 @@ export default async function AdminCekManualPage(props: { searchParams: Promise<
           dibuat: o.created_at,
           dibayar: o.paid_at,
           selesai: o.completed_at,
-          jenis: o.services?.slug === "drillbit-manual" ? "DrillBit" : o.services?.slug === "parafrase-manual" ? "Parafrase" : "Turnitin",
+          jenis: o.services?.slug === "drillbit-manual" ? "DrillBit" : String(o.services?.slug ?? "").startsWith("parafrase-manual") ? "Parafrase" : "Turnitin",
+          slaJam: Number(o.services?.sla_hours) > 0 ? Number(o.services.sla_hours) : 24,
+          permintaan: (o.permintaan as BarisManual["permintaan"]) ?? null,
           tautan: tautanPesanan(appUrl(), o.id),
           format: o.format_laporan,
           persen: o.persen_kemiripan != null ? Number(o.persen_kemiripan) : null,

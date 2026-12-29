@@ -3,7 +3,7 @@ import "server-only";
 import { unstable_noStore as noStore } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TARIF, type JenisPeriksa } from "@/lib/periksa/types";
-import { SLUG_MANUAL } from "@/lib/periksa/manual";
+import { SLUG_MANUAL, SLUG_PAKET_PARAFRASE, type PaketParafrase } from "@/lib/periksa/manual";
 import { LAYANAN_24JAM, TANPA_HABIS, type TabLayanan } from "@/lib/periksa/stok";
 
 /** Slug layanan di tabel services untuk tiap jenis periksa (lihat migration 024/035). */
@@ -19,6 +19,8 @@ export type TarifManual = {
   kecil: number; besar: number; lama: number; aktif: boolean; drillbit: number; drillbitAktif: boolean;
   /** Parafrase manual (dikerjakan tim, 1x24 jam): tarif per 1.000 kata & biaya minimum per file. */
   parafrase: number; parafraseMin: number; parafraseAktif: boolean;
+  /** Tarif per 1.000 kata & estimasi jam per paket waktu parafrase. */
+  parafrasePaket: Record<PaketParafrase, { harga: number; jam: number; aktif: boolean }>;
 };
 export type StatusPeriksa = {
   tarif: TarifPeriksa;
@@ -44,7 +46,8 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
   const tarif: TarifPeriksa = { ...TARIF };
   const aktif: Record<JenisPeriksa, boolean> = { kemiripan: true, ai: true, parafrase: true };
   // Mode manual baru aktif bila migration 042 sudah menambah layanannya.
-  const manual: TarifManual = { kecil: 15000, besar: 20000, lama: 8000, aktif: false, drillbit: 10000, drillbitAktif: false, parafrase: TARIF.parafrase, parafraseMin: 0, parafraseAktif: false };
+  const manual: TarifManual = { kecil: 15000, besar: 20000, lama: 8000, aktif: false, drillbit: 10000, drillbitAktif: false, parafrase: TARIF.parafrase, parafraseMin: 0, parafraseAktif: false,
+    parafrasePaket: { nyantai: { harga: 5000, jam: 72, aktif: false }, express: { harga: 6500, jam: 24, aktif: false }, mepet: { harga: 8000, jam: 12, aktif: false } } };
   const minimum: Record<JenisPeriksa, number> = { kemiripan: 0, ai: 0, parafrase: 0 };
   const habis: Record<TabLayanan, boolean> = { ...TANPA_HABIS };
   try {
@@ -54,7 +57,7 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
     const { data } = await createAdminClient()
       .from("services")
       .select("*")
-      .in("slug", [...Object.values(SLUG_PERIKSA), SLUG_MANUAL.kecil, SLUG_MANUAL.lama, SLUG_MANUAL.besar, SLUG_MANUAL.drillbit, SLUG_MANUAL.parafrase]);
+      .in("slug", [...Object.values(SLUG_PERIKSA), SLUG_MANUAL.kecil, SLUG_MANUAL.lama, SLUG_MANUAL.besar, SLUG_MANUAL.drillbit, ...Object.values(SLUG_PAKET_PARAFRASE)]);
     for (const jenis of Object.keys(SLUG_PERIKSA) as JenisPeriksa[]) {
       const row = data?.find((r) => r.slug === SLUG_PERIKSA[jenis]);
       if (!row) continue;
@@ -86,6 +89,17 @@ export async function ambilTarifPeriksa(): Promise<StatusPeriksa> {
       manual.parafraseMin = Number(pf.harga_minimum_idr) > 0 ? Number(pf.harga_minimum_idr) : 0;
       manual.parafraseAktif = pf.is_active !== false;
     }
+    for (const [paket, slug] of Object.entries(SLUG_PAKET_PARAFRASE) as [PaketParafrase, string][]) {
+      const r = data?.find((x) => x.slug === slug);
+      if (!r) continue;
+      manual.parafrasePaket[paket] = {
+        harga: Number(r.price_idr) > 0 ? Number(r.price_idr) : manual.parafrasePaket[paket].harga,
+        jam: Number(r.sla_hours) > 0 ? Number(r.sla_hours) : manual.parafrasePaket[paket].jam,
+        aktif: r.is_active !== false,
+      };
+    }
+    // Paket mana pun yang aktif membuka tab parafrase.
+    manual.parafraseAktif = Object.values(manual.parafrasePaket).some((p) => p.aktif);
   } catch (err) {
     console.warn("[periksa] tarif dari DB gagal dibaca, pakai bawaan:", err);
   }

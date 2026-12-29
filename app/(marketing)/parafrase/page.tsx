@@ -13,7 +13,7 @@ import { waLink } from "@/lib/brand";
 
 const JUDUL = "Jasa Parafrase File Proposal 100% Garansi Manual, Akurat & No AI";
 const DESKRIPSI =
-  "Parafrase skripsi, proposal, tesis, dan jurnal dikerjakan manual oleh tim, bukan AI. Makna, sitasi, dan istilah teknis tetap utuh. Mulai Rp5.000/1.000 kata, hasil Word dikirim via WhatsApp maks. 1×24 jam.";
+  "Parafrase skripsi, proposal, tesis, dan jurnal dikerjakan manual oleh tim, bukan AI. Makna, sitasi, dan istilah teknis tetap utuh. Mulai Rp5.000/1.000 kata, ada paket kilat maks. 12 jam. Hasil Word dikirim via WhatsApp.";
 
 export const metadata: Metadata = {
   title: { absolute: JUDUL },
@@ -35,11 +35,11 @@ const LANGKAH = [
   { Ikon: Upload, judul: "Upload file Word", teks: "Hingga 5 file .docx sekaligus, tanpa batas jumlah kata." },
   { Ikon: FileText, judul: "Biaya langsung muncul", teks: "Dihitung otomatis per 1.000 kata, transparan sebelum bayar." },
   { Ikon: QrCode, judul: "Bayar QRIS", teks: "Pakai e-wallet atau m-banking apa pun, tanpa perlu daftar akun." },
-  { Ikon: MessageCircle, judul: "Hasil via WhatsApp", teks: "File Word hasil parafrase dikirim maks. 1×24 jam setelah dibayar." },
+  { Ikon: MessageCircle, judul: "Hasil via WhatsApp", teks: "File Word dikirim sesuai paket: Nyantai, Express (1×24 jam), atau Mepet (maks. 12 jam)." },
 ];
 
 const FAQ = [
-  { t: "Apakah parafrasenya pakai AI?", j: "Tidak. Naskahmu dikerjakan manual oleh tim Ruang Konsul, kalimat demi kalimat. Itulah kenapa prosesnya maks. 1×24 jam, bukan hitungan menit." },
+  { t: "Apakah parafrasenya pakai AI?", j: "Tidak. Naskahmu dikerjakan manual oleh tim Ruang Konsul, kalimat demi kalimat. Itulah kenapa prosesnya dalam hitungan jam, bukan menit. Pilih paket Nyantai, Express (1×24 jam), atau Mepet (maks. 12 jam) sesuai deadline-mu." },
   { t: "File apa yang bisa dikirim?", j: "File Word (.docx), maksimal 50 MB per file, hingga 5 file dalam satu pesanan. Kalau naskahmu PDF atau .doc, buka di Word lalu simpan sebagai .docx." },
   { t: "Bagaimana biayanya dihitung?", j: "Per file, tiap 1.000 kata dibulatkan ke atas. Jumlah kata dan totalnya muncul otomatis begitu file diunggah, sebelum kamu membayar." },
   { t: "Apakah sitasi dan daftar pustaka ikut diubah?", j: "Tidak. Kutipan, nama penulis, tahun, angka, dan istilah teknis dipertahankan. Parafrase menyusun ulang kalimatmu, bukan menghapus sumbernya." },
@@ -51,14 +51,15 @@ const FAQ = [
 export default async function HalamanParafrase(props: { searchParams: Promise<{ tab?: string }> }) {
   const searchParams = await props.searchParams;
   const tarif = await ambilTarifPeriksa();
-  const per1000 = tarif.manual.parafrase;
-  const biaya = (kata: number) =>
-    hitungBiaya(kata, "parafrase", { ...TARIF, parafrase: per1000 }, { parafrase: tarif.manual.parafraseMin });
-  const CONTOH = [
-    { nama: "Satu bab / artikel", kata: 3000 },
-    { nama: "Proposal BAB 1–3", kata: 8000 },
-    { nama: "Skripsi BAB 1–5", kata: 20000 },
-  ];
+  const paket = tarif.manual.parafrasePaket;
+  const per1000 = paket.nyantai.harga;
+  const biaya = (kata: number, harga: number) =>
+    hitungBiaya(kata, "parafrase", { ...TARIF, parafrase: harga }, { parafrase: tarif.manual.parafraseMin });
+  const estimasi = (jam: number) => (jam > 24 ? `maks. ${Math.round(jam / 24)} hari` : jam === 24 ? "maks. 1×24 jam" : `maks. ${jam} jam`);
+  const PAKET = (["nyantai", "express", "mepet"] as const).map((k) => ({
+    nama: { nyantai: "Nyantai", express: "Express", mepet: "Mepet" }[k],
+    ...paket[k],
+  }));
   const wa = waLink("Halo Min! Saya mau tanya soal jasa parafrase file proposal/skripsi saya.");
 
   return (
@@ -83,7 +84,7 @@ export default async function HalamanParafrase(props: { searchParams: Promise<{ 
               sitasinya utuh, bahasanya rapi khas tulisan akademik.
             </p>
             <ul className="mt-6 grid max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
-              {["Dikerjakan manual, bukan AI", "Sitasi & istilah teknis aman", "Maks. 1×24 jam", "Hasil Word via WhatsApp"].map((x) => (
+              {["Dikerjakan manual, bukan AI", "Sitasi & istilah teknis aman", "Paket kilat maks. 12 jam", "Hasil Word via WhatsApp"].map((x) => (
                 <li key={x} className="flex items-center gap-2 text-sm font-semibold">
                   <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-amber-300" aria-hidden="true" /> {x}
                 </li>
@@ -108,17 +109,17 @@ export default async function HalamanParafrase(props: { searchParams: Promise<{ 
               <span className="text-sm font-medium text-slate-500">/ 1.000 kata</span>
             </p>
             <ul className="mt-5 divide-y divide-slate-100 rounded-2xl border border-slate-100">
-              {CONTOH.map((c) => (
+              {PAKET.map((c) => (
                 <li key={c.nama} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                   <span>
-                    <span className="block font-bold text-slate-800">{c.nama}</span>
-                    <span className="text-xs text-slate-500">±{c.kata.toLocaleString("id-ID")} kata</span>
+                    <span className="block font-bold text-slate-800">{c.nama} · {formatRupiah(c.harga)}/1.000 kata</span>
+                    <span className="text-xs text-slate-500">{estimasi(c.jam)} · proposal 8.000 kata</span>
                   </span>
-                  <span className="font-extrabold text-slate-900">{formatRupiah(biaya(c.kata))}</span>
+                  <span className="font-extrabold text-slate-900">{formatRupiah(biaya(8000, c.harga))}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-slate-500">Estimasi. Total pasti muncul otomatis setelah file diunggah.</p>
+            <p className="mt-3 text-xs text-slate-500">Pilih paket sesuai deadline. Total pasti muncul otomatis setelah file diunggah.</p>
             <a href="#pesan" className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-sm font-extrabold text-white transition-colors hover:bg-brand-light">
               Hitung biaya naskahku <ArrowDown className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -201,7 +202,7 @@ export default async function HalamanParafrase(props: { searchParams: Promise<{ 
             <h2 className="mt-2 text-2xl font-extrabold text-slate-900 lg:text-3xl">Upload naskahmu, biaya langsung terhitung</h2>
             <p className="mx-auto mt-2 max-w-xl text-slate-600">
               <Clock className="-mt-0.5 mr-1 inline h-4 w-4 text-brand" aria-hidden="true" />
-              Hasil dikirim ke WhatsApp maks. 1×24 jam setelah pembayaran terkonfirmasi.
+              Hasil dikirim ke WhatsApp sesuai paket waktu yang kamu pilih, dihitung sejak pembayaran terkonfirmasi.
             </p>
           </div>
           <KotakPeriksa
@@ -254,7 +255,7 @@ export default async function HalamanParafrase(props: { searchParams: Promise<{ 
         <div className="mx-auto flex max-w-4xl flex-col items-center gap-5 rounded-3xl bg-brand-gradient p-8 text-center shadow-brand sm:p-12">
           <BadgeCheck className="h-10 w-10 text-amber-300" aria-hidden="true" />
           <h2 className="text-2xl font-extrabold text-white lg:text-3xl">Proposalmu siap diparafrase hari ini</h2>
-          <p className="max-w-lg text-white/80">Upload sekarang, bayar QRIS, dan terima file Word hasil parafrase manual di WhatsApp maks. 1×24 jam.</p>
+          <p className="max-w-lg text-white/80">Upload sekarang, bayar QRIS, dan terima file Word hasil parafrase manual di WhatsApp, bahkan maks. 12 jam dengan paket Mepet.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <a href="#pesan" className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-extrabold text-brand shadow-md">
               <Upload className="h-4 w-4" aria-hidden="true" /> Upload Naskah

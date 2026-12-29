@@ -1,5 +1,6 @@
 "use client";
 
+import { JENIS_PARAFRASE, LABEL_JENIS_PARAFRASE, LABEL_PAKET_PARAFRASE, PAKET_PARAFRASE, type JenisParafrase, type PaketParafrase } from "@/lib/periksa/manual";
 import type { TarifManual } from "@/lib/periksa/tarif";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { TANPA_HABIS, type TabLayanan } from "@/lib/periksa/stok";
@@ -82,7 +83,8 @@ function ekstensi(nama: string) {
 export function KotakPeriksa({
   tarif = TARIF,
   aktif = { kemiripan: true, ai: true, parafrase: true },
-  manual = { kecil: 15000, besar: 20000, lama: 8000, aktif: false, drillbit: 10000, drillbitAktif: false, parafrase: 1500, parafraseMin: 0, parafraseAktif: false },
+  manual = { kecil: 15000, besar: 20000, lama: 8000, aktif: false, drillbit: 10000, drillbitAktif: false, parafrase: 5000, parafraseMin: 0, parafraseAktif: false,
+    parafrasePaket: { nyantai: { harga: 5000, jam: 72, aktif: true }, express: { harga: 6500, jam: 24, aktif: true }, mepet: { harga: 8000, jam: 12, aktif: true } } },
   minimum = { kemiripan: 0, ai: 0, parafrase: 0 },
   awalRiwayat = false,
   parafraseSiap = true,
@@ -142,6 +144,13 @@ export function KotakPeriksa({
   const [membaca, setMembaca] = useState(false);
   const [seret, setSeret] = useState(false);
   const [formatLaporan, setFormatLaporan] = useState<"baru" | "lama">("baru");
+  // Jasa Parafrase: paket waktu (mempengaruhi tarif) + detail permintaan untuk tim.
+  const [paketParafrase, setPaketParafrase] = useState<PaketParafrase>("nyantai");
+  const [jenisParafrase, setJenisParafrase] = useState<JenisParafrase>("turnitin");
+  const [skorAwal, setSkorAwal] = useState("");
+  const [targetSkor, setTargetSkor] = useState("");
+  const [catatanParafrase, setCatatanParafrase] = useState("");
+  const [bidang, setBidang] = useState("");
   const [wa, setWa] = useState("");
   const [pesananManual, setPesananManual] = useState<{ id: string; nomor: string; lunas: boolean; waktu: string; jumlah: number; namaPertama: string; paymentId?: string } | null>(null);
   // Pembayaran QRIS yang sedang ditunggu (Cek AI / Parafrase). Disimpan juga di
@@ -160,7 +169,23 @@ export function KotakPeriksa({
   const jenis: JenisPeriksa = "ai";
   const jenisManual = tab === "drillbit" ? "drillbit" : tab === "parafrase" ? "parafrase" : "turnitin";
   const ekstensiManual = jenisManual === "parafrase" ? [".docx"] : EKSTENSI_MANUAL;
-  const tarifParafrase = { ...tarif, parafrase: manual.parafrase };
+  const paketAktif = manual.parafrasePaket[paketParafrase];
+  const tarifParafrase = { ...tarif, parafrase: paketAktif.harga };
+  const estimasiJam = (jam: number) => (jam > 24 ? `Maks. ${Math.round(jam / 24)} hari` : jam === 24 ? "Maks. 1×24 jam" : `Maks. ${jam} jam`);
+  const nSkorAwal = skorAwal.trim() === "" ? null : Number(skorAwal.replace(",", "."));
+  const nTarget = targetSkor.trim() === "" ? null : Number(targetSkor.replace(",", "."));
+  const pesanTarget =
+    jenisManual !== "parafrase" || jenisParafrase === "umum"
+      ? null
+      : nSkorAwal == null || nTarget == null
+        ? "Isi skor awal dan target penurunan."
+        : Number.isNaN(nSkorAwal) || nSkorAwal < 0 || nSkorAwal > 100
+          ? "Skor awal 0–100%."
+          : Number.isNaN(nTarget) || nTarget < 5
+            ? "Target minimal 5%."
+            : nTarget >= nSkorAwal
+              ? "Target harus lebih rendah dari skor awal."
+              : null;
 
   // Sama dengan server: kode sitasi Mendeley/Zotero tidak dihitung & tidak ditagih.
   const jumlahKata = useMemo(() => hitungKata(bersihkanKodeSitasi(teks)), [teks]);
@@ -189,7 +214,7 @@ export function KotakPeriksa({
     ? false
     : instan
     ? !parafraseMati && jumlahKata >= MIN_KATA && !terlaluPanjang && !memproses && !membaca && !tunggu
-    : daftar.length > 0 && waValid && !memproses && !adaMembaca && !parafraseMati && !parafraseKurang;
+    : daftar.length > 0 && waValid && !memproses && !adaMembaca && !parafraseMati && !parafraseKurang && !pesanTarget && paketAktif.aktif;
 
   const adaPanel = memproses || !!tunggu || !!galat || !!hasil || !!pesananManual;
 
@@ -364,6 +389,16 @@ export function KotakPeriksa({
           jenis_manual: jenisManual,
           format_laporan: jenisManual === "turnitin" ? formatLaporan : undefined,
           whatsapp: wa,
+          ...(jenisManual === "parafrase"
+            ? {
+                paket_parafrase: paketParafrase,
+                jenis_parafrase: jenisParafrase,
+                skor_awal: jenisParafrase === "umum" ? null : nSkorAwal,
+                target_skor: jenisParafrase === "umum" ? null : nTarget,
+                catatan: catatanParafrase.trim() || undefined,
+                bidang: bidang.trim() || undefined,
+              }
+            : {}),
         }),
       });
       const json = await res.json();
@@ -672,17 +707,17 @@ export function KotakPeriksa({
       judul: ["Jasa ", "Parafrase", " File Proposal 100% Garansi Manual, Akurat & No AI"],
       deskripsi:
         "Naskahmu diparafrase manual oleh tim kami, bukan mesin otomatis: kalimat disusun ulang tanpa mengubah makna " +
-        "dan tanpa menghapus sitasi. Hasil berupa file Word dikirim lewat WhatsApp maks. 1×24 jam setelah dibayar.",
-      chips: [`${rupiah(manual.parafrase)} / 1.000 kata`, "Dikerjakan manual", "Maks. 1×24 jam", "Hasil via WhatsApp"],
+        "dan tanpa menghapus sitasi. Pilih paket waktu sesuai deadline-mu; hasil berupa file Word dikirim lewat WhatsApp.",
+      chips: [`Mulai ${rupiah(manual.parafrasePaket.nyantai.harga)} / 1.000 kata`, "Dikerjakan manual", `Paket kilat ${estimasiJam(manual.parafrasePaket.mepet.jam).toLowerCase()}`, "Hasil via WhatsApp"],
       rumus: [
         ...(manual.parafraseMin > manual.parafrase
           ? [`Sampai ${angka(Math.floor(manual.parafraseMin / manual.parafrase) * 1000)} kata = ${rupiah(manual.parafraseMin)} / file.`]
           : []),
-        `Tiap 1.000 kata ${rupiah(manual.parafrase)} (dibulatkan ke atas), dihitung per file.`,
+        `Tiap 1.000 kata ${rupiah(paketAktif.harga)} untuk paket ${LABEL_PAKET_PARAFRASE[paketParafrase]} (dibulatkan ke atas), dihitung per file.`,
         `Hingga ${MAKS_FILE} file sekaligus, tanpa batas jumlah kata.`,
         "Hasil (Word) dikirim ke WhatsApp-mu & tersimpan di Riwayat Pesanan.",
       ],
-      badge: "Maks. 1×24 jam",
+      badge: estimasiJam(paketAktif.jam),
       tombol: "Bayar Parafrase (QRIS)",
       format: `DOCX (Word) · Maks 50 MB per file · hingga ${MAKS_FILE} file`,
     },
@@ -697,7 +732,7 @@ export function KotakPeriksa({
   }
 
   const info = INFO[tab];
-  const nomorKontak = !instan && tab === "plagiasi" ? 3 : 2;
+  const nomorKontak = !instan && (tab === "plagiasi" || tab === "parafrase") ? 3 : 2;
 
   return (
     <div ref={akar} className="scroll-mt-24">
@@ -966,6 +1001,82 @@ export function KotakPeriksa({
               </div>
             </section>
           )}
+
+          {tab === "parafrase" && (
+            <section className="space-y-6 rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+              <div>
+                <h4 className="text-lg font-extrabold text-slate-900">
+                  <span className="text-brand">2.</span> Detail permintaan
+                </h4>
+                <p className="mt-1 text-sm text-slate-500">Pilih tujuan parafrase dan paket waktunya. Paket menentukan tarif.</p>
+              </div>
+
+              <div>
+                <p className="text-sm font-bold text-slate-800">Tujuan parafrase</p>
+                <div role="radiogroup" aria-label="Tujuan parafrase" className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {JENIS_PARAFRASE.map((j) => (
+                    <button key={j} type="button" role="radio" aria-checked={jenisParafrase === j} onClick={() => setJenisParafrase(j)}
+                      className={`rounded-2xl border-2 px-4 py-3 text-left transition-colors ${jenisParafrase === j ? "border-brand bg-brand-50" : "border-slate-200 hover:border-slate-300"}`}>
+                      <span className="block text-sm font-bold text-slate-900">{LABEL_JENIS_PARAFRASE[j]}</span>
+                      <span className="mt-0.5 block text-xs text-slate-500">
+                        {j === "umum" ? "Tanpa target skor, cukup kalimat baru" : "Isi skor awal & target dari laporanmu"}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {jenisParafrase !== "umum" && (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="text-sm font-bold text-slate-800">Skor similarity awal (%)<span className="text-red-600">*</span></span>
+                    <input type="number" inputMode="decimal" min={0} max={100} step="0.1" value={skorAwal} onChange={(e) => setSkorAwal(e.target.value)}
+                      placeholder="contoh: 45" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-base focus:border-brand focus:outline-none" />
+                  </label>
+                  <label className="block">
+                    <span className="text-sm font-bold text-slate-800">Target turun ke (%)<span className="text-red-600">*</span></span>
+                    <input type="number" inputMode="decimal" min={5} max={100} step="0.1" value={targetSkor} onChange={(e) => setTargetSkor(e.target.value)}
+                      placeholder="min. 5 (contoh: 15)" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-base focus:border-brand focus:outline-none" />
+                  </label>
+                  <p className={`text-sm sm:col-span-2 ${pesanTarget ? "font-semibold text-red-600" : "text-slate-500"}`}>
+                    {pesanTarget ?? `Target penurunan: ${angka(nSkorAwal ?? 0)}% → ${angka(nTarget ?? 0)}%. Minimal 5%, tidak bisa di bawahnya.`}
+                  </p>
+                </div>
+              )}
+
+              <div>
+                <p className="text-sm font-bold text-slate-800">Paket waktu</p>
+                <div role="radiogroup" aria-label="Paket waktu" className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {PAKET_PARAFRASE.map((pk) => {
+                    const info = manual.parafrasePaket[pk];
+                    return (
+                      <button key={pk} type="button" role="radio" aria-checked={paketParafrase === pk} disabled={!info.aktif}
+                        onClick={() => setPaketParafrase(pk)}
+                        className={`rounded-2xl border-2 px-4 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${paketParafrase === pk ? "border-brand bg-brand-50" : "border-slate-200 hover:border-slate-300"}`}>
+                        <span className="block text-sm font-bold text-slate-900">{LABEL_PAKET_PARAFRASE[pk]}</span>
+                        <span className="block text-lg font-extrabold text-brand">{rupiah(info.harga)}</span>
+                        <span className="block text-xs text-slate-500">per 1.000 kata · {info.aktif ? estimasiJam(info.jam) : "sedang ditutup"}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                <label className="block">
+                  <span className="text-sm font-bold text-slate-800">Catatan untuk tim <span className="font-medium text-slate-500">(opsional)</span></span>
+                  <textarea value={catatanParafrase} onChange={(e) => setCatatanParafrase(e.target.value.slice(0, 500))} rows={3}
+                    placeholder="Misalnya: fokus BAB 2, jangan ubah judul subbab"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-base focus:border-brand focus:outline-none" />
+                </label>
+                <label className="block">
+                  <span className="text-sm font-bold text-slate-800">Bidang <span className="font-medium text-slate-500">(opsional)</span></span>
+                  <input value={bidang} onChange={(e) => setBidang(e.target.value.slice(0, 100))} placeholder="Contoh: Kedokteran, Manajemen, Hukum"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-base focus:border-brand focus:outline-none" />
+                </label>
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Kanan */}
@@ -1005,7 +1116,7 @@ export function KotakPeriksa({
                   {instan
                     ? `${rupiah(tarif[jenis])} / 1.000 kata`
                     : jenisManual === "parafrase"
-                      ? `${rupiah(manual.parafrase)} / 1.000 kata`
+                      ? `${rupiah(paketAktif.harga)} / 1.000 kata (${LABEL_PAKET_PARAFRASE[paketParafrase]})`
                       : `${rupiah(jenisManual === "drillbit" ? manual.drillbit : formatLaporan === "lama" ? manual.lama : manual.kecil)} / file`}
                 </dd>
               </div>
