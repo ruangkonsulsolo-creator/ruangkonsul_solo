@@ -11,7 +11,7 @@ export function KotakTestimoni({ daftar, judul = "Kata Mereka yang Sudah Pakai" 
         <span className="h-0.5 w-8 rounded-full bg-brand" aria-hidden="true" /> Testimoni
       </p>
       <h2 className="mb-8 mt-2 text-2xl font-extrabold text-slate-900">{judul}</h2>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {daftar.map((t, i) => {
           const bintang = Math.min(5, Math.max(1, t.bintang ?? 5));
           return (
