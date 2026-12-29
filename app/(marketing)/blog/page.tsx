@@ -156,13 +156,13 @@ export default async function BlogPage(
               href={`/blog/${utama.slug}`}
               className="group grid grid-cols-1 gap-6 overflow-hidden rounded-2xl border border-slate-200 transition-colors hover:border-brand lg:grid-cols-2"
             >
-              <div className="relative aspect-[16/10] lg:aspect-auto lg:min-h-[320px]">
+              <div className="relative aspect-[16/10] lg:aspect-[16/9] lg:self-center">
                 <Image
                   src={utama.cover}
                   alt=""
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
+                  className="object-cover object-left"
                   priority
                 />
               </div>
