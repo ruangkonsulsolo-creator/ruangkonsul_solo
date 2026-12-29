@@ -8,6 +8,8 @@ import { HeroBackground } from "@/components/landing/HeroBackground";
 import { NavbarUtama } from "@/components/ui/NavbarUtama";
 import { KotakPeriksa, type Tab } from "@/components/periksa/KotakPeriksa";
 import { TestimoniWhatsApp } from "@/components/landing/TestimoniWhatsApp";
+import { KotakTestimoni } from "@/components/landing/KotakTestimoni";
+import { TESTIMONI_TEKS } from "@/lib/landing/testimoni-teks";
 import { ambilTarifPeriksa } from "@/lib/periksa/tarif";
 import { formatRupiah } from "@/lib/utils/format-currency";
 import { waLink } from "@/lib/brand";
@@ -246,6 +248,7 @@ export default async function CekPlagiarismePage(props: { searchParams: Promise<
       {/* ── Testimoni ── */}
       <section className="bg-slate-50 px-4 py-16 lg:py-20">
         <TestimoniWhatsApp />
+        <KotakTestimoni daftar={TESTIMONI_TEKS} />
       </section>
 
       {/* ── FAQ ── */}
