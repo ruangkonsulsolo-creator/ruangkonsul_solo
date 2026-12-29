@@ -36,84 +36,10 @@ type Artikel = {
  * yang tidak ada akan membawa pengunjung ke jalan buntu, jadi topiknya
  * diganti ke bimbingan.
  */
-const ARTIKEL_CADANGAN: Artikel[] = [
-  {
-    slug: "menyusun-rumusan-masalah-yang-tidak-ditolak",
-    title: "Menyusun Rumusan Masalah yang Tidak Ditolak Pembimbing",
-    excerpt:
-      "Kebanyakan proposal ditolak bukan karena topiknya buruk, tapi karena rumusan masalahnya belum menunjukkan ada yang benar-benar perlu dijawab.",
-    cover: "/promo-konsultasi.jpeg",
-    category: "Metodologi",
-    readTime: "7 menit",
-    date: "20 Oktober 2026",
-    author: `Tim ${BRAND.shortName}`,
-  },
-  {
-    slug: "memilih-uji-statistik-sesuai-data",
-    title: "Memilih Uji Statistik yang Sesuai dengan Datamu",
-    excerpt:
-      "Pohon keputusan sederhana: dari jenis variabel dan jumlah kelompok, sampai ke uji yang tepat — lengkap dengan syarat yang sering terlewat.",
-    cover: "/promo-bimbingan.jpeg",
-    category: "Olah Data",
-    readTime: "9 menit",
-    date: "14 Oktober 2026",
-    author: `Tim ${BRAND.shortName}`,
-  },
-  {
-    slug: "menerjemahkan-catatan-dosen-pembimbing",
-    title: "Menerjemahkan Catatan Dosen Pembimbing Jadi Langkah Konkret",
-    excerpt:
-      "“Perdalam lagi” dan “kurang tajam” sebenarnya menunjuk masalah yang spesifik. Begini cara membacanya.",
-    cover: "/promo-bundling.jpeg",
-    category: "Bimbingan",
-    readTime: "6 menit",
-    date: "7 Oktober 2026",
-    author: `Tim ${BRAND.shortName}`,
-  },
-  {
-    slug: "menghindari-jurnal-predator",
-    title: "Cara Mengenali Jurnal Predator Sebelum Naskahmu Terlanjur Masuk",
-    excerpt:
-      "Biaya publikasi murah dan janji terbit seminggu adalah tanda bahaya. Ini daftar periksa sebelum submit.",
-    cover: "/promo-konsultasi.jpeg",
-    category: "Publikasi",
-    readTime: "8 menit",
-    date: "29 September 2026",
-    author: `Tim ${BRAND.shortName}`,
-  },
-  {
-    slug: "menyiapkan-diri-menghadapi-sidang",
-    title: "Menyiapkan Diri Menghadapi Sidang: Pertanyaan yang Hampir Pasti Muncul",
-    excerpt:
-      "Penguji jarang menanyakan hal yang tidak terduga. Sembilan pertanyaan ini muncul di hampir semua sidang.",
-    cover: "/promo-bimbingan.jpeg",
-    category: "Sidang",
-    readTime: "10 menit",
-    date: "21 September 2026",
-    author: `Tim ${BRAND.shortName}`,
-  },
-  {
-    slug: "mengutip-dengan-benar",
-    title: "Mengutip dengan Benar: Parafrase, Kutipan Langsung, dan Sitasi",
-    excerpt:
-      "Kemiripan tinggi biasanya berakar di cara mengutip, bukan di pilihan kata. Ini bedanya dan kapan memakai yang mana.",
-    cover: "/promo-parafrase.jpeg",
-    category: "Penulisan",
-    readTime: "7 menit",
-    date: "12 September 2026",
-    author: `Tim ${BRAND.shortName}`,
-  },
-];
+/** Tidak ada artikel cadangan: semua artikel dikelola dari tabel blog_posts (Admin → Blog). */
+const ARTIKEL_CADANGAN: Artikel[] = [];
 
-const KATEGORI = [
-  "Semua",
-  "Metodologi",
-  "Olah Data",
-  "Bimbingan",
-  "Publikasi",
-  "Sidang",
-  "Penulisan",
-];
+const KATEGORI = ["Semua", "Seleksi PTN", "Beasiswa", "Kebijakan", "Teknologi & AI"];
 
 async function ambilArtikel(kategori?: string): Promise<Artikel[]> {
   try {
@@ -176,12 +102,12 @@ export default async function BlogPage(
         <div className="mx-auto max-w-4xl text-center">
           <IkonLini lini="news" />
           <h1 className="mt-5 text-3xl font-extrabold leading-tight text-slate-900 lg:text-5xl">
-            Panduan menyusun penelitian,{" "}
-            <span className="text-brand">ditulis mentor kami</span>
+            Kabar edukasi terkini,{" "}
+            <span className="text-brand">dirangkum untukmu</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate-600">
-            Dari merumuskan masalah sampai menghadapi penguji. Semuanya bisa
-            kamu kerjakan sendiri — artikel ini menunjukkan caranya.
+            Seleksi masuk PTN, beasiswa, dan kebijakan pendidikan terbaru,
+            diringkas tim Ruang Konsul lengkap dengan tautan ke sumber resminya.
           </p>
         </div>
       </section>
