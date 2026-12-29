@@ -976,14 +976,16 @@ export function KotakPeriksa({
                 <span className="text-brand">{nomorKontak}.</span> Kontak
               </h4>
               <label htmlFor="wa-periksa" className="mt-4 block text-sm font-bold text-slate-800">
-                Nomor WhatsApp <span className="font-medium text-slate-500">({jenisManual === "parafrase" ? "wajib, hasil dikirim ke sini" : "untuk kabar laporan"})</span>
+                Nomor WhatsApp{!waValid && <span className="ml-0.5 text-base font-extrabold text-red-600" aria-hidden="true">*</span>}{" "}
+                <span className="font-medium text-slate-500">({jenisManual === "parafrase" ? "wajib, hasil dikirim ke sini" : "untuk kabar laporan"})</span>
               </label>
-              <div className="mt-2 flex overflow-hidden rounded-xl border border-slate-200 focus-within:border-brand">
+              <div className={`mt-2 flex overflow-hidden rounded-xl border focus-within:border-brand ${!waValid && daftar.length > 0 ? "border-red-400 ring-2 ring-red-100" : "border-slate-200"}`}>
                 <span className="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-sm font-bold text-green-600">WA</span>
                 <input id="wa-periksa" type="tel" inputMode="tel" value={wa} onChange={(e) => setWa(e.target.value)}
-                  placeholder="0812xxxxxxxx" className="min-w-0 flex-1 px-3 py-2.5 text-sm focus:outline-none" />
+                  aria-required="true" aria-invalid={!waValid && daftar.length > 0}
+                  placeholder="0812xxxxxxxx" className="min-w-0 flex-1 px-3 py-2.5 text-base focus:outline-none" />
               </div>
-              {wa && !waValid && <p className="mt-1.5 text-xs font-semibold text-amber-700">Nomor WhatsApp belum lengkap.</p>}
+              {wa && !waValid && <p className="mt-1.5 text-sm font-bold text-red-600">* Nomor WhatsApp belum lengkap.</p>}
               <AjakSimpanWa className="mt-4" />
             </section>
           )}
@@ -1059,7 +1061,17 @@ export function KotakPeriksa({
                 : "Pembayaran QRIS dikonfirmasi otomatis, lalu pesanan langsung masuk antrean tim."}
             </p>
             {!instan && !waValid && daftar.length > 0 && (
-              <p className="mt-2 text-center text-xs font-semibold text-amber-700">Isi nomor WhatsApp dulu.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById("wa-periksa");
+                  el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  el?.focus({ preventScroll: true });
+                }}
+                className="mt-3 w-full rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-center text-sm font-bold text-red-700 transition-colors hover:bg-red-100"
+              >
+                <span className="text-base text-red-600">*</span> Isi nomor WhatsApp dulu agar bisa bayar <span className="underline">(klik di sini)</span>
+              </button>
             )}
           </section>
 
