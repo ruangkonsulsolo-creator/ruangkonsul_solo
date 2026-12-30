@@ -4,6 +4,8 @@ import "./globals.css";
 import { BRAND } from "@/lib/brand";
 import { urlSitus } from "@/lib/seo/situs";
 import { Analytics } from "@vercel/analytics/next";
+import { Suspense } from "react";
+import { ProgresNavigasi } from "@/components/ui/ProgresNavigasi";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -65,6 +67,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={jakarta.variable}>
       <body className={`${jakarta.className} antialiased`}>
+        <Suspense fallback={null}><ProgresNavigasi /></Suspense>
         {children}
         <Analytics />
       </body>
