@@ -40,7 +40,7 @@ export function KartuProduk({ produk }: { produk: Produk }) {
             src={p.gambar[0]}
             alt={p.nama}
             fill
-            className="object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+            className="object-contain transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 300px"
           />
         ) : (
