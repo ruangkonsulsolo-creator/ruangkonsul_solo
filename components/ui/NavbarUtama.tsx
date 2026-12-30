@@ -91,7 +91,7 @@ export function NavbarUtama() {
 
   return (
     <nav className="sticky top-0 z-30 border-b border-slate-100 bg-white/95 shadow-sm backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4">
         <div className="shrink-0">
           <Logo href="/" size="sm" />
         </div>
@@ -154,7 +154,7 @@ export function NavbarUtama() {
         </div>
 
         {/* ── Kanan ── */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <MenuAkun />
           <button
             type="button"
@@ -171,6 +171,28 @@ export function NavbarUtama() {
           </button>
         </div>
       </div>
+
+      {/* ── Tab geser di ponsel: tautan utama selalu terlihat ── */}
+      {!bukaPonsel && (
+        <div className="border-t border-slate-100 lg:hidden">
+          <ul className="mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {UTAMA.map((t) => (
+              <li key={t.href} className="shrink-0">
+                <Link
+                  href={t.href}
+                  className={`inline-block whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                    aktif(pathname, t.href)
+                      ? "bg-brand text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand"
+                  }`}
+                >
+                  {t.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* ── Menu ponsel ── */}
       {bukaPonsel && (

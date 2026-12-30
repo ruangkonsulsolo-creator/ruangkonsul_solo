@@ -179,7 +179,7 @@ export function MenuAkun() {
       <>
         <Link
           href="/daftar"
-          className="inline-flex h-8 items-center rounded-lg border border-brand px-3 text-sm font-bold text-brand transition-colors hover:bg-brand-50"
+          className="hidden h-8 items-center rounded-lg border border-brand px-3 text-sm font-bold text-brand transition-colors hover:bg-brand-50 sm:inline-flex"
         >
           Daftar
         </Link>
