@@ -44,7 +44,21 @@ export async function ambilMentorPublik(opsi: { limit?: number } = {}): Promise<
       if (!error.message.includes("Dynamic server usage")) console.error("[mentor-publik]", error.message);
       return [];
     }
-    const rows = (data ?? []) as unknown as Array<Record<string, unknown>>;
+    let rows = (data ?? []) as unknown as Array<Record<string, unknown>>;
+
+    // Hanya akun ber-role mentor yang tampil sebagai mentor. Admin/superadmin yang
+    // kebetulan punya baris mentor_profiles (mis. sisa uji coba) tidak ditampilkan.
+    try {
+      const { createAdminClient } = await import("@/lib/supabase/admin");
+      const ids = rows.map((m) => m.user_id as string).filter(Boolean);
+      if (ids.length) {
+        const { data: peran } = await createAdminClient().from("profiles").select("id, role").in("id", ids);
+        const mentorSah = new Set((peran ?? []).filter((p) => p.role === "mentor").map((p) => p.id));
+        rows = rows.filter((m) => mentorSah.has(m.user_id as string));
+      }
+    } catch {
+      /* service role tidak tersedia saat build: tampilkan apa adanya */
+    }
 
     const tanpaNama = rows.filter((m) => !String(m.display_name ?? "").trim()).map((m) => m.user_id as string);
     const namaCadangan = new Map<string, string>();

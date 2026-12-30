@@ -238,15 +238,10 @@ export default function LoginPage() {
             </Label>
             <div className="relative">
               <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
-              <Input id="kode" type="password" placeholder={adminMasuk ? "Kode dari superadmin" : "Khusus admin & mentor"} value={kode}
+              <Input id="kode" type="password" placeholder={adminMasuk ? "Kode dari superadmin" : ""} value={kode}
                 onChange={(e) => setKode(e.target.value)} className="pl-9" required={Boolean(adminMasuk)} autoComplete="one-time-code"
                 maxLength={100} disabled={loading} />
             </div>
-            {!adminMasuk && (
-              <p className="text-xs text-muted-foreground">
-                Customer cukup dikosongkan. Admin: kode akses panel. Mentor baru: kode MTR-… dari admin.
-              </p>
-            )}
           </div>
 
           <Button type="submit" className="w-full mt-2" size="lg" disabled={loading}>

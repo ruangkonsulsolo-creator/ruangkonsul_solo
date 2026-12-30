@@ -15,7 +15,10 @@ async function getMentorProfile() {
   if (!user) redirect("/login");
   const { data: profile } = await supabase
     .from("profiles").select("role, full_name, is_active").eq("id", user.id).single();
-  if (!profile || profile.is_active === false || !["mentor", "admin", "superadmin"].includes(profile.role)) redirect("/dashboard");
+  if (!profile || profile.is_active === false) redirect("/dashboard");
+  // Panel mentor khusus role mentor. Admin & superadmin dikembalikan ke panel admin.
+  if (profile.role === "admin" || profile.role === "superadmin") redirect("/admin");
+  if (profile.role !== "mentor") redirect("/dashboard");
   return profile;
 }
 

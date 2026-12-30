@@ -249,7 +249,7 @@ export function MenuAkun() {
                 </Link>
               </li>
             )}
-            {(profil.peran === "mentor" || staf) && (
+            {profil.peran === "mentor" && (
               <li>
                 <Link
                   href="/mentor"

@@ -79,10 +79,10 @@ export default async function BookingPage(
 
   if (error) console.error("[booking] gagal memuat mentor:", error.message);
 
-  const mentors = (data ?? []) as MentorRow[];
-
   // Data kartu yang sama dengan beranda (foto, gelar, headline, pendidikan).
+  // ambilMentorPublik hanya memuat akun ber-role mentor, jadi dipakai juga sebagai saringan.
   const kartu = new Map((await ambilMentorPublik()).map((k) => [k.id, k]));
+  const mentors = ((data ?? []) as MentorRow[]).filter((m) => kartu.size === 0 || kartu.has(m.id));
   const dataKartu = (m: MentorRow) =>
     kartu.get(m.id) ?? {
       id: m.id,
