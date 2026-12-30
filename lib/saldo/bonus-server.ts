@@ -8,9 +8,10 @@ export async function statusBonus(user: { id: string; is_anonymous?: boolean } |
   if (!user) return "belum_masuk";
   const admin = createAdminClient();
   const [{ data: profil }, { data: bonus }] = await Promise.all([
-    admin.from("profiles").select("is_tamu").eq("id", user.id).maybeSingle(),
+    admin.from("profiles").select("is_tamu, registrasi_selesai").eq("id", user.id).maybeSingle(),
     admin.from("bonus_saldo").select("user_id").eq("user_id", user.id).maybeSingle(),
   ]);
-  if (user.is_anonymous || profil?.is_tamu) return "tamu";
+  // Bonus hanya untuk akun yang sudah sign up lengkap (bukan tamu/anonim).
+  if (user.is_anonymous || profil?.is_tamu || profil?.registrasi_selesai === false) return "tamu";
   return bonus ? "sudah" : "layak";
 }

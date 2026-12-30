@@ -89,7 +89,7 @@ export function RiwayatPeriksa({
           <p>
             Kamu memesan <b>tanpa akun</b>, jadi riwayat ini tersimpan di <b>browser ini saja</b>. Kalau pindah perangkat,
             login, atau menghapus data browser, riwayat ini tidak ikut terbawa. Link laporan juga kami kirim ke WhatsApp-mu,
-            dan link itu bisa dibuka dari perangkat mana pun.
+            dan link itu bisa dibuka dari perangkat mana pun. Berkas pesanan tanpa akun bisa diunduh <b>maks. 1×24 jam</b> setelah selesai.
           </p>
         </div>
       )}
@@ -150,6 +150,13 @@ export function RiwayatPeriksa({
                     {waktuWIB(it.waktu)} WIB
                     {it.kode && <span className="font-mono">· {it.kode}</span>}
                   </p>
+                  {it.batasUnduh && (
+                    <p className={`mt-0.5 text-xs font-semibold ${new Date(it.batasUnduh).getTime() < Date.now() ? "text-red-600" : "text-amber-700"}`}>
+                      {new Date(it.batasUnduh).getTime() < Date.now()
+                        ? "Batas unduh 1×24 jam sudah berakhir"
+                        : `Bisa diunduh sampai ${waktuWIB(it.batasUnduh)} WIB`}
+                    </p>
+                  )}
                 </div>
                 {it.skor != null && (
                   <div className="shrink-0 text-right">

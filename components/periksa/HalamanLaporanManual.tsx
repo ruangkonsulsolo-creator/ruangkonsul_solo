@@ -8,6 +8,7 @@ import { StatusPesanan, type TahapPesanan } from "@/components/periksa/StatusPes
 import { BayarUlangPesanan } from "@/components/katalog/BayarUlangPesanan";
 import { PantauPembayaran } from "@/components/payment/PantauPembayaran";
 import { tokenPesananValid } from "@/lib/periksa/tautan-aman";
+import { batasUnduh, pemilikTamu, sudahKedaluwarsa } from "@/lib/periksa/batas-tamu";
 
 /**
  * Status satu pesanan laporan (Turnitin/DrillBit): langkah pesanan, kode order,
@@ -52,7 +53,7 @@ export async function HalamanLaporanManual({
 
   let q = supabase
     .from("orders")
-    .select("id, order_number, status, created_at, persen_kemiripan, report_storage_path, format_laporan, mesin_laporan, grup_bayar, uploaded_files ( original_name )")
+    .select("id, user_id, completed_at, updated_at, order_number, status, created_at, persen_kemiripan, report_storage_path, format_laporan, mesin_laporan, grup_bayar, uploaded_files ( original_name )")
     .eq("id", id);
   if (!lewatToken) q = q.eq("user_id", user!.id);
   const { data: o } = await q.maybeSingle();
@@ -85,8 +86,17 @@ export async function HalamanLaporanManual({
     if (p?.snap_token) bayar = { paymentId: p.id, snapToken: p.snap_token, referensi };
   }
 
+  // Pemesan tanpa akun (tamu): unduh hanya 1×24 jam sejak laporan selesai.
+  const tamu = await pemilikTamu(o.user_id as string);
+  const selesaiPada = (o.completed_at ?? o.updated_at) as string | null;
+  const batas = tamu && siap ? batasUnduh(selesaiPada) : null;
+  const habis = Boolean(tamu && siap && sudahKedaluwarsa(selesaiPada));
+  const fmtBatas = batas
+    ? batas.toLocaleString("id-ID", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) + " WIB"
+    : "";
+
   let url: string | null = null;
-  if (siap) {
+  if (siap && !habis) {
     const { data: tanda } = await createAdminClient().storage.from("reports").createSignedUrl(o.report_storage_path!, 3600);
     url = tanda?.signedUrl ?? null;
   }
@@ -102,7 +112,11 @@ export async function HalamanLaporanManual({
 
   const info =
     tahap === "selesai"
-      ? { judul: "Tersimpan permanen", teks: parafrase ? "Hasil ini bisa kamu unduh lagi kapan saja dari Riwayat Pesanan. Baca ulang sebelum dipakai dan tetap cantumkan sitasi." : "Laporan ini bisa kamu unduh lagi kapan saja dari Riwayat Pesanan." }
+      ? habis
+        ? { judul: "Batas unduh berakhir", teks: "Pesanan tanpa akun hanya bisa diunduh 1×24 jam setelah selesai. Hubungi admin lewat WhatsApp bila butuh berkasnya lagi, atau daftar akun agar laporan berikutnya tersimpan permanen." }
+        : tamu
+          ? { judul: "Unduh maks. 1×24 jam", teks: `Kamu memesan tanpa akun, jadi berkas ini bisa diunduh sampai ${fmtBatas}. Simpan berkasnya sekarang, atau daftar akun agar pesanan berikutnya tersimpan permanen.` }
+          : { judul: "Tersimpan permanen", teks: parafrase ? "Hasil ini bisa kamu unduh lagi kapan saja dari Riwayat Pesanan. Baca ulang sebelum dipakai dan tetap cantumkan sitasi." : "Laporan ini bisa kamu unduh lagi kapan saja dari Riwayat Pesanan." }
       : tahap === "menunggu"
         ? { judul: "Belum dibayar", teks: parafrase ? "Selesaikan pembayaran QRIS agar naskahmu masuk antrean pengerjaan." : "Selesaikan pembayaran QRIS agar naskahmu masuk antrean pemeriksaan." }
         : tahap === "batal"
@@ -135,7 +149,7 @@ export async function HalamanLaporanManual({
           jenis: "kemiripan",
         }}
         info={info}
-        unduh={siap ? { href: `/api/report/${o.id}${lewatToken ? `?t=${token}` : ""}`, label: parafrase ? `Unduh Hasil Parafrase (${word ? "Word" : "PDF"})` : `Unduh ${mesin ? `File ${mesin}` : "Laporan"} (PDF)` } : undefined}
+        unduh={siap && !habis ? { href: `/api/report/${o.id}${lewatToken ? `?t=${token}` : ""}`, label: parafrase ? `Unduh Hasil Parafrase (${word ? "Word" : "PDF"})` : `Unduh ${mesin ? `File ${mesin}` : "Laporan"} (PDF)` } : undefined}
         lanjut={undefined}
         bukaTab={url && !word ? { href: url, label: parafrase ? "Buka hasil di tab baru" : "Buka laporan di tab baru" } : undefined}
         orderBaru="/cek-plagiarisme"

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { tokenPesananValid } from "@/lib/periksa/tautan-aman";
+import { pemilikTamu, responKedaluwarsa, sudahKedaluwarsa } from "@/lib/periksa/batas-tamu";
 
 /** Kirim ke signed URL laporan (bucket reports privat, berlaku 1 jam). */
 async function arahkanKeLaporan(path: string) {
@@ -16,10 +17,11 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
   const t = request.nextUrl.searchParams.get("t");
   if (/^[0-9a-f-]{36}$/i.test(params.id) && tokenPesananValid(params.id, t)) {
     const { data: o } = await createAdminClient()
-      .from("orders").select("status, report_storage_path").eq("id", params.id).maybeSingle();
+      .from("orders").select("status, report_storage_path, user_id, completed_at, updated_at").eq("id", params.id).maybeSingle();
     if (!o || o.status !== "selesai" || !o.report_storage_path) {
       return NextResponse.json({ error: "Laporan belum tersedia." }, { status: 404 });
     }
+    if (sudahKedaluwarsa(o.completed_at ?? o.updated_at) && (await pemilikTamu(o.user_id))) return responKedaluwarsa();
     return arahkanKeLaporan(o.report_storage_path);
   }
 
@@ -41,7 +43,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
 
   const query = supabase
     .from("orders")
-    .select("id, user_id, status, report_storage_path")
+    .select("id, user_id, status, report_storage_path, completed_at, updated_at")
     .eq("id", params.id);
 
   // Non-admin hanya bisa akses order milik sendiri
@@ -60,6 +62,11 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
       { error: "Laporan belum tersedia. Pesanan belum selesai." },
       { status: 400 }
     );
+  }
+
+  // Tamu (tanpa akun): unduh dibatasi 1×24 jam sejak laporan selesai.
+  if (!isAdmin && sudahKedaluwarsa(order.completed_at ?? order.updated_at) && (await pemilikTamu(order.user_id))) {
+    return responKedaluwarsa();
   }
 
   if (!order.report_storage_path) {

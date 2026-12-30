@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getUserTermasukTamu } from "@/lib/supabase/tamu";
+import { batasUnduh } from "@/lib/periksa/batas-tamu";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,8 @@ export type ItemRiwayat = {
   biaya?: number | null;
   /** Status permintaan refund ke rekening, bila pernah diajukan. */
   refund?: { status: "menunggu" | "selesai" | "ditolak"; catatan: string | null } | null;
+  /** Sesi tamu: batas unduh (ISO) 1×24 jam sejak selesai; lewat → tidak bisa diunduh. */
+  batasUnduh?: string | null;
 };
 
 const TAHAP_ORDER: Record<string, ItemRiwayat["tahap"]> = {
@@ -46,7 +49,7 @@ export async function GET() {
       .limit(40),
     supabase
       .from("orders")
-      .select("id, order_number, status, created_at, persen_kemiripan, mesin_laporan, report_storage_path, uploaded_files ( original_name )")
+      .select("id, order_number, status, created_at, completed_at, updated_at, persen_kemiripan, mesin_laporan, report_storage_path, uploaded_files ( original_name )")
       .eq("user_id", user.id)
       .not("mesin_laporan", "is", null)
       .order("created_at", { ascending: false })
@@ -63,6 +66,7 @@ export async function GET() {
   );
 
   const item: ItemRiwayat[] = [];
+  const tamu = user.is_anonymous === true;
 
   for (const r of instan.data ?? []) {
     const h = (r.hasil ?? {}) as Record<string, unknown>;
@@ -85,6 +89,7 @@ export async function GET() {
       href: tahap === "selesai" ? `/cek-plagiarisme/hasil/${r.id}` : null,
       biaya: Number(r.biaya_idr ?? 0),
       refund: (petaRefund.get(r.id) as ItemRiwayat["refund"]) ?? null,
+      batasUnduh: tamu && tahap === "selesai" ? batasUnduh(r.dibuat_pada as string)?.toISOString() ?? null : null,
     });
   }
 
@@ -101,6 +106,7 @@ export async function GET() {
       tahap,
       skor: o.mesin_laporan !== "Parafrase" && tahap === "selesai" && o.persen_kemiripan != null ? Math.round(Number(o.persen_kemiripan)) : null,
       href: `/cek-plagiarisme/pesanan/${o.id}`,
+      batasUnduh: tamu && tahap === "selesai" ? batasUnduh((o.completed_at ?? o.updated_at) as string)?.toISOString() ?? null : null,
     });
   }
 

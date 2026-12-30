@@ -6,6 +6,7 @@ import { renderParafraseDocx } from "@/lib/periksa/parafrase-docx";
 import type { HasilPeriksa } from "@/lib/periksa/types";
 import { ambilPdfResmiZeroGpt } from "@/lib/periksa/penyedia-zerogpt";
 import { PDFDocument } from "pdf-lib";
+import { pemilikTamu, responKedaluwarsa, sudahKedaluwarsa } from "@/lib/periksa/batas-tamu";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -25,12 +26,14 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
 
   const { data: row } = await supabase
     .from("pemeriksaan")
-    .select("id, user_id, jenis, status, hasil")
+    .select("id, user_id, jenis, status, hasil, dibuat_pada")
     .eq("id", params.id)
     .maybeSingle();
   if (!row || row.status !== "selesai" || !row.hasil) {
     return NextResponse.json({ error: "Hasil tidak ditemukan atau belum selesai." }, { status: 404 });
   }
+  // Tamu (tanpa akun): unduh dibatasi 1×24 jam.
+  if (row.user_id === user.id && sudahKedaluwarsa(row.dibuat_pada as string) && (await pemilikTamu(row.user_id))) return responKedaluwarsa();
   const h = row.hasil as HasilPeriksa;
   const kode = row.id.slice(0, 8).toUpperCase();
 
