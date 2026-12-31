@@ -1,5 +1,7 @@
 "use client";
 
+import { TombolUnduh } from "@/components/periksa/TombolUnduh";
+
 import { JENIS_PARAFRASE, LABEL_JENIS_PARAFRASE, LABEL_PAKET_PARAFRASE, PAKET_PARAFRASE, hargaDenganTambahan, persenTambahanPenurunan, type JenisParafrase, type PaketParafrase } from "@/lib/periksa/manual";
 import type { TarifManual } from "@/lib/periksa/tarif";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
@@ -1600,13 +1602,14 @@ function IsiHasil({ h }: { h: HasilPeriksa }) {
           >
             Bedah bersama mentor <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
-          <a
-            href={`/api/periksa/${h.id}/unduh`}
-            className="inline-flex items-center gap-2 rounded-xl border-2 border-brand px-4 py-2 text-xs font-bold text-brand transition-colors hover:bg-brand-50"
-          >
-            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-            {labelUnduh(h)}
-          </a>
+          <div className="inline-block">
+            <TombolUnduh
+              href={`/api/periksa/${h.id}/unduh`}
+              label={labelUnduh(h)}
+              ikonKecil
+              className="inline-flex items-center gap-2 rounded-xl border-2 border-brand px-4 py-2 text-xs font-bold text-brand transition-colors hover:bg-brand-50"
+            />
+          </div>
         </div>
       </section>
     </div>

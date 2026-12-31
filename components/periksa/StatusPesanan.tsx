@@ -1,5 +1,7 @@
 "use client";
 
+import { TombolUnduh } from "@/components/periksa/TombolUnduh";
+
 import { useState } from "react";
 import Link from "next/link";
 import { AjakSimpanWa } from "@/components/periksa/AjakSimpanWa";
@@ -212,13 +214,11 @@ export function StatusPesanan({
         {ajakSimpanWa && <AjakSimpanWa kode={kode} />}
 
         {unduh && (
-          <a
+          <TombolUnduh
             href={unduh.href}
-            download=""
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 py-4 text-lg font-bold text-white transition-colors hover:bg-brand-light"
-          >
-            <Download className="h-5 w-5" aria-hidden="true" /> {unduh.label}
-          </a>
+            label={unduh.label}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 py-4 text-lg font-bold text-white transition-colors hover:bg-brand-light aria-busy:opacity-80"
+          />
         )}
         {lanjut && (
           <Link
