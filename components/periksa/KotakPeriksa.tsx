@@ -156,6 +156,8 @@ export function KotakPeriksa({
   const [laporanAwal, setLaporanAwal] = useState<File | null>(null);
   const [galatLaporan, setGalatLaporan] = useState<string | null>(null);
   const [wa, setWa] = useState("");
+  // Halaman bayar iPaymu yang belum terbuka (tab baru diblokir browser).
+  const [urlBayar, setUrlBayar] = useState<string | null>(null);
   const [pesananManual, setPesananManual] = useState<{ id: string; nomor: string; lunas: boolean; waktu: string; jumlah: number; namaPertama: string; paymentId?: string } | null>(null);
   // Pembayaran QRIS yang sedang ditunggu (Cek AI / Parafrase). Disimpan juga di
   // localStorage supaya pindah tab / muat ulang halaman tidak menghilangkannya.
@@ -552,6 +554,15 @@ export function KotakPeriksa({
   }
 
   async function bukaQr(token: string) {
+    // iPaymu: halaman bayar dibuka di TAB BARU supaya tab ini tetap memantau
+    // status & melanjutkan otomatis (halaman sukses iPaymu tidak kembali sendiri).
+    // Harus dipanggil sinkron agar tidak diblokir; bila diblokir, tampilkan tombol.
+    if (/^https:\/\/([a-z0-9-]+\.)*ipaymu\.com\//.test(token)) {
+      const w = window.open(token, "_blank");
+      setUrlBayar(w ? null : token);
+      setPemicu((n) => n + 1);
+      return;
+    }
     try {
       const { openSnap } = await import("@/lib/payment/use-snap");
       await openSnap(token);
@@ -565,6 +576,7 @@ export function KotakPeriksa({
   function batalTunggu() {
     hapusTertunda();
     setTunggu(null);
+    setUrlBayar(null);
     try { window.snap?.hide(); } catch { /* popup sudah tertutup */ }
   }
 
@@ -599,6 +611,7 @@ export function KotakPeriksa({
         selesai = true;
         hapusTertunda();
         setTunggu(null);
+        setUrlBayar(null);
         try { window.snap?.hide(); } catch { /* sudah tertutup */ }
         await kirim(false, job.teks, job.jenis, job.nama);
       } else if (st && st !== "pending") {
@@ -637,6 +650,7 @@ export function KotakPeriksa({
       if (st === "paid") {
         selesai = true;
         setPesananManual((x) => (x && x.id === p.id ? { ...x, lunas: true } : x));
+        setUrlBayar(null);
       } else if (st && st !== "pending") {
         selesai = true;
       }
@@ -1250,6 +1264,17 @@ export function KotakPeriksa({
       {/* ── Hasil / status pesanan ── */}
       {adaPanel && (
         <div ref={panelHasil} className="mt-8 scroll-mt-24" aria-live="polite">
+          {urlBayar && !memproses && (
+            <div className="mb-4 rounded-3xl border-2 border-brand bg-brand-50 p-5 text-center">
+              <p className="font-bold text-slate-900">Satu langkah lagi: buka halaman pembayaran</p>
+              <p className="mt-1 text-sm text-slate-600">Browser menahan tab baru. Klik tombol ini, bayar di tab tersebut, lalu kembali ke sini.</p>
+              <button type="button"
+                onClick={() => { const w = window.open(urlBayar, "_blank"); if (w) setUrlBayar(null); else window.location.assign(urlBayar); }}
+                className="mt-3 rounded-xl bg-brand px-5 py-3 text-sm font-extrabold text-white hover:bg-brand-light">
+                Buka halaman pembayaran {NAMA_GATEWAY}
+              </button>
+            </div>
+          )}
           {memproses ? (
             <div className="rounded-3xl border border-slate-200 bg-white p-6"><PanelMemproses pesan={pesanProses} /></div>
           ) : tunggu ? (
@@ -1257,6 +1282,7 @@ export function KotakPeriksa({
               nominal={tunggu.nominal}
               layanan={tunggu.jenis === "parafrase" ? "Jasa Parafrase" : "Cek AI"}
               onBukaQr={() => void bukaQr(tunggu.snapToken)}
+              ipaymu={/^https:\/\/([a-z0-9-]+\.)*ipaymu\.com\//.test(tunggu.snapToken)}
               onCek={() => setPemicu((n) => n + 1)}
               onBatal={batalTunggu}
             />
@@ -1361,16 +1387,17 @@ function PanelMemproses({ pesan = PESAN_PERIKSA }: { pesan?: string }) {
 
 /** Menunggu pembayaran QRIS: status dicek otomatis; bisa buka QR lagi atau batal. */
 function PanelTunggu({
-  nominal, layanan, onBukaQr, onCek, onBatal,
-}: { nominal: number; layanan: string; onBukaQr: () => void; onCek: () => void; onBatal: () => void }) {
+  nominal, layanan, onBukaQr, onCek, onBatal, ipaymu = false,
+}: { nominal: number; layanan: string; onBukaQr: () => void; onCek: () => void; onBatal: () => void; ipaymu?: boolean }) {
   return (
     <div className="rounded-3xl border border-amber-200 bg-white p-6 text-center sm:p-8">
       <Clock className="mx-auto h-10 w-10 text-amber-500" aria-hidden="true" />
       <p className="mt-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">{layanan}</p>
       <h3 className="mt-1 text-2xl font-extrabold text-slate-900">Menunggu pembayaran {rupiah(nominal)}</h3>
       <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
-        Scan QR di jendela {NAMA_GATEWAY}. Setelah dibayar, pemeriksaan berjalan otomatis. Kamu boleh pindah tab;
-        status dicek lagi begitu kamu kembali.
+        {ipaymu
+          ? <>Halaman pembayaran {NAMA_GATEWAY} terbuka di <b>tab baru</b>. Setelah bayar, tutup tab itu dan kembali ke sini — pemeriksaan berjalan otomatis.</>
+          : <>Scan QR di jendela {NAMA_GATEWAY}. Setelah dibayar, pemeriksaan berjalan otomatis. Kamu boleh pindah tab; status dicek lagi begitu kamu kembali.</>}
       </p>
       <p className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Mengecek status pembayaran…
@@ -1378,7 +1405,7 @@ function PanelTunggu({
       <div className="mt-5 flex flex-wrap justify-center gap-2">
         <button type="button" onClick={onBukaQr}
           className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-light">
-          Buka QR lagi
+          {ipaymu ? "Buka halaman pembayaran" : "Buka QR lagi"}
         </button>
         <button type="button" onClick={onCek}
           className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">
