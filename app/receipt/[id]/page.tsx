@@ -7,6 +7,7 @@ import { formatWhatsApp } from "@/lib/validators/whatsapp";
 import { BRAND } from "@/lib/brand";
 import { PrintButton } from "@/components/payment/PrintButton";
 import { KonfirmasiWhatsApp } from "@/components/payment/KonfirmasiWhatsApp";
+import { KonfirmasiWaBooking } from "@/components/payment/KonfirmasiWaBooking";
 import { ReceiptPendingSync } from "@/components/payment/ReceiptPendingSync";
 import type { Metadata } from "next";
 import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
@@ -14,8 +15,9 @@ import { NAMA_GATEWAY } from "@/lib/payment/nama-gateway";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: `Receipt`, robots: { index: false } };
 
-export default async function ReceiptPage(props: { params: Promise<{ id: string }> }) {
+export default async function ReceiptPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ konfirmasi?: string }> }) {
   const params = await props.params;
+  const sp = await props.searchParams;
   const res = await getReceiptForViewer(params.id);
   if (!res.ok) {
     if (res.status === 401) redirect(`/login?next=/receipt/${params.id}`);
@@ -56,7 +58,19 @@ export default async function ReceiptPage(props: { params: Promise<{ id: string 
           </div>
         </div>
 
-        {perluKonfirmasi && (
+        {perluKonfirmasi && r.purpose === "booking" && r.booking ? (
+          <KonfirmasiWaBooking
+            bookingId={r.booking.id}
+            nama={r.customer.name}
+            tanggal={r.booking.tanggal}
+            mulai={r.booking.mulai}
+            selesai={r.booking.selesai}
+            mentor={r.booking.mentor}
+            kode={r.referenceLabel ?? r.receiptNumber!}
+            sudahKonfirmasi={!!r.booking.konfirmasiWaAt}
+            otomatis={sp.konfirmasi === "1"}
+          />
+        ) : perluKonfirmasi && (
           <KonfirmasiWhatsApp
             jenis={r.perluKirim ? "kirim" : "layanan"}
             nama={r.customer.name}

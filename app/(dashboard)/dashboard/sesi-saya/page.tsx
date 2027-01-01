@@ -25,6 +25,7 @@ type Row = {
   cancel_reason: string | null;
   created_at: string;
   booking_slots: { slot_date: string; slot_start: string; slot_end: string } | null;
+  konfirmasi_wa_at?: string | null;
   mentor_id: string | null;
   mentor_profiles: { display_name: string | null } | null;
 };
@@ -84,7 +85,7 @@ export default async function SesiSayaPage(
     admin
       .from("bookings")
       .select(
-        "id, booking_number, mentor_id, status, topic, price_idr, paid_at, bayar_sebelum, midtrans_snap_token, meeting_link, cancel_reason, created_at, booking_slots:booking_slots!bookings_slot_id_fkey ( slot_date, slot_start, slot_end ), mentor_profiles ( display_name )"
+        "id, booking_number, mentor_id, status, topic, price_idr, paid_at, konfirmasi_wa_at, bayar_sebelum, midtrans_snap_token, meeting_link, cancel_reason, created_at, booking_slots:booking_slots!bookings_slot_id_fkey ( slot_date, slot_start, slot_end ), mentor_profiles ( display_name )"
       )
       .eq("customer_id", user.id)
       .order("created_at", { ascending: false })
@@ -127,6 +128,27 @@ export default async function SesiSayaPage(
       </div>
 
       {fokus?.status === "pending" && <ReceiptPendingSync paymentId={fokus.id} />}
+
+      {(() => {
+        // Booking lunas yang belum dikonfirmasi ke admin lewat WhatsApp (wajib).
+        const belum = rows.filter((b) => b.paid_at && !b.konfirmasi_wa_at && b.status !== "cancelled" && payBy.get(b.id)?.status === "paid");
+        if (!belum.length) return null;
+        const b = belum.find((x) => x.id === searchParams.booking) ?? belum[0];
+        return (
+          <div className="rounded-2xl border-2 border-red-600 bg-red-50 p-4 sm:p-5">
+            <p className="font-extrabold text-red-800">WAJIB: konfirmasi jadwal ke admin via WhatsApp</p>
+            <p className="mt-1 text-sm text-red-700">
+              {belum.length > 1 ? `${belum.length} booking` : "Booking"} sudah dibayar tapi belum dikonfirmasi. Jadwal baru diproses setelah kamu mengirim pesan konfirmasi ke admin.
+            </p>
+            <Link
+              href={`/receipt/${payBy.get(b.id)!.id}?konfirmasi=1`}
+              className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-extrabold text-white hover:opacity-90"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" /> Konfirmasi via WhatsApp
+            </Link>
+          </div>
+        );
+      })()}
 
       {rows.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-200 bg-white py-14 text-center">
@@ -215,7 +237,7 @@ export default async function SesiSayaPage(
                       href={`/receipt/${pay.id}`}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
                     >
-                      <Receipt className="h-3.5 w-3.5" aria-hidden="true" /> Receipt &amp; konfirmasi WA →
+                      <Receipt className="h-3.5 w-3.5" aria-hidden="true" /> {b.konfirmasi_wa_at ? "Receipt & konfirmasi WA →" : "Wajib konfirmasi WA →"}
                     </Link>
                   )}
                 </div>

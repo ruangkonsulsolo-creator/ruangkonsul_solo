@@ -26,6 +26,8 @@ export interface ReceiptData {
   customer: { name: string; email: string | null; whatsapp: string | null };
   items: ReceiptItem[];
   userId: string;
+  /** Detail jadwal untuk pembayaran booking bimbingan (pesan konfirmasi WA). */
+  booking?: { id: string; mentor: string; tanggal: string; mulai: string; selesai: string; konfirmasiWaAt: string | null } | null;
 }
 
 export const PURPOSE_LABEL: Record<ReceiptData["purpose"], string> = {
@@ -76,6 +78,7 @@ export async function getReceipt(paymentId: string): Promise<ReceiptData | null>
 
   let referenceLabel: string | null = null;
   let perluKirim = false;
+  let booking: ReceiptData["booking"] = null;
   const purpose = p.purpose as ReceiptData["purpose"];
   if (purpose === "order") {
     const { data } = await admin.from("orders").select("order_number").eq("id", p.reference_id).maybeSingle();
@@ -85,8 +88,28 @@ export async function getReceipt(paymentId: string): Promise<ReceiptData | null>
     referenceLabel = data?.nomor ?? null;
     perluKirim = !!data?.alamat;
   } else if (purpose === "booking") {
-    const { data } = await admin.from("bookings").select("booking_number").eq("id", p.reference_id).maybeSingle();
+    const { data } = await admin
+      .from("bookings")
+      .select("id, booking_number, konfirmasi_wa_at, booking_slots:booking_slots!bookings_slot_id_fkey ( slot_date, slot_start, slot_end ), mentor_profiles ( display_name )")
+      .eq("id", p.reference_id)
+      .maybeSingle();
     referenceLabel = data?.booking_number ?? null;
+    if (data) {
+      const satu = <T,>(v: T | T[] | null | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
+      const slot = satu(data.booking_slots as unknown as { slot_date: string; slot_start: string; slot_end: string } | null);
+      const mentor = satu(data.mentor_profiles as unknown as { display_name: string | null } | null);
+      booking = {
+        id: data.id as string,
+        mentor: mentor?.display_name ?? "mentor",
+        tanggal: slot
+          ? new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })
+              .format(new Date(`${slot.slot_date}T00:00:00+07:00`))
+          : "",
+        mulai: slot ? String(slot.slot_start).slice(0, 5).replace(":", ".") : "",
+        selesai: slot ? String(slot.slot_end).slice(0, 5).replace(":", ".") : "",
+        konfirmasiWaAt: (data as { konfirmasi_wa_at?: string | null }).konfirmasi_wa_at ?? null,
+      };
+    }
   }
 
   const items: ReceiptItem[] =
@@ -111,6 +134,7 @@ export async function getReceipt(paymentId: string): Promise<ReceiptData | null>
     customer,
     items,
     userId: p.user_id,
+    booking,
   };
 }
 

@@ -90,6 +90,38 @@ export default function KalenderBooking({
   const [berhasil, setBerhasil] = useState<string | null>(null);
   const [whatsapp, setWhatsapp] = useState("");
   const [galatWa, setGalatWa] = useState<string | null>(null);
+  // Menunggu pembayaran iPaymu di tab baru; tab ini memantau status.
+  const [tungguBayar, setTungguBayar] = useState<{ bookingId: string; paymentId: string | null; url: string; terbuka: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!tungguBayar) return;
+    let henti = false;
+    const job = tungguBayar;
+    const cek = async () => {
+      if (henti) return;
+      const st = await syncPaymentStatus({ purpose: "booking", referenceId: job.bookingId });
+      if (henti) return;
+      if (st === "paid") {
+        henti = true;
+        window.location.href = job.paymentId
+          ? `/receipt/${job.paymentId}?konfirmasi=1`
+          : `/dashboard/sesi-saya?booking=${job.bookingId}`;
+      } else if (st && st !== "pending") {
+        henti = true;
+        window.location.href = `/dashboard/sesi-saya?booking=${job.bookingId}`;
+      }
+    };
+    const t = window.setInterval(() => { if (document.visibilityState === "visible") void cek(); }, 3000);
+    const kembali = () => { if (document.visibilityState === "visible") void cek(); };
+    document.addEventListener("visibilitychange", kembali);
+    window.addEventListener("focus", kembali);
+    return () => {
+      henti = true;
+      window.clearInterval(t);
+      document.removeEventListener("visibilitychange", kembali);
+      window.removeEventListener("focus", kembali);
+    };
+  }, [tungguBayar]);
 
   const muatSlot = useCallback(async () => {
     setMemuat(true);
@@ -181,7 +213,15 @@ export default function KalenderBooking({
       if (json.data.snap_token) {
         const bookingId: string = json.data.id;
         const paymentId: string | undefined = json.data.payment_id;
-        const outcome = await openSnap(json.data.snap_token);
+        const token: string = json.data.snap_token;
+        // iPaymu: halaman bayar di tab baru, tab ini menunggu & lanjut otomatis
+        // (halaman sukses iPaymu tidak mengarahkan kembali ke website).
+        if (/^https:\/\/([a-z0-9-]+\.)*ipaymu\.com\//.test(token)) {
+          const w = window.open(token, "_blank");
+          setTungguBayar({ bookingId, paymentId: paymentId ?? null, url: token, terbuka: !!w });
+          return;
+        }
+        const outcome = await openSnap(token);
         let status: string | null = outcome === "success" ? "paid" : null;
         if (outcome !== "closed") {
           for (let i = 0; i < 4 && status !== "paid"; i++) {
@@ -192,7 +232,7 @@ export default function KalenderBooking({
         }
         window.location.href =
           status === "paid" && paymentId
-            ? `/receipt/${paymentId}`
+            ? `/receipt/${paymentId}?konfirmasi=1`
             : `/dashboard/sesi-saya?booking=${bookingId}`;
         return;
       }
@@ -206,6 +246,32 @@ export default function KalenderBooking({
     } finally {
       setMengirim(false);
     }
+  }
+
+  if (tungguBayar) {
+    return (
+      <div className="rounded-3xl border border-amber-200 bg-white p-6 text-center sm:p-8">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Booking bimbingan</p>
+        <h3 className="mt-1 text-2xl font-extrabold text-slate-900">Selesaikan pembayaran</h3>
+        <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
+          {tungguBayar.terbuka
+            ? "Halaman pembayaran terbuka di tab baru. Setelah bayar, kembali ke tab ini — kamu akan langsung diarahkan untuk konfirmasi jadwal ke admin via WhatsApp."
+            : "Klik tombol di bawah untuk membuka halaman pembayaran. Setelah bayar, kembali ke tab ini untuk konfirmasi jadwal ke admin via WhatsApp."}
+        </p>
+        <p className="mt-3 text-xs font-semibold text-slate-500">Jadwalmu sudah dikunci sementara. Status pembayaran dicek otomatis…</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <button type="button"
+            onClick={() => { const w = window.open(tungguBayar.url, "_blank"); if (w) setTungguBayar({ ...tungguBayar, terbuka: true }); else window.location.assign(tungguBayar.url); }}
+            className="rounded-xl bg-brand px-5 py-3 text-sm font-extrabold text-white hover:bg-brand-light">
+            {tungguBayar.terbuka ? "Buka halaman pembayaran lagi" : "Buka halaman pembayaran"}
+          </button>
+          <a href={`/dashboard/sesi-saya?booking=${tungguBayar.bookingId}`}
+            className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+            Lihat sesi saya
+          </a>
+        </div>
+      </div>
+    );
   }
 
   if (berhasil) {
