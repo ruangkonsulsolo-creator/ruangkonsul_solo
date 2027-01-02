@@ -73,6 +73,7 @@ export function BeliSaldo({
       }
       const { outcome, status } = await pay(j.data.snap_token, j.data.payment_id);
       if (status === "paid") {
+        try { window.sessionStorage.setItem("rk_sudah_topup", "1"); } catch { /* abaikan */ }
         const b = bonusAktif ? hitungBonus(p.harga_idr) : 0;
         setInfo(`Pembayaran diterima — saldo bertambah ${formatRupiah(p.saldo_idr)}${b > 0 ? ` + bonus ${formatRupiah(b)}` : ""}.`);
         router.refresh();

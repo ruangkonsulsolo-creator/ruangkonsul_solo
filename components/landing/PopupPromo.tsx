@@ -7,21 +7,40 @@ import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
+/** Ditandai setelah top up lunas di sesi ini (lihat BeliSaldo). */
+export const KUNCI_TOPUP = "rk_sudah_topup";
+
 /**
  * Poster promo bonus saldo — tampil setiap kali halaman publik dibuka
  * (refresh maupun pindah menu). Klik poster → halaman Isi Saldo; membeli
- * saldo di sana wajib punya akun terdaftar. Tidak tampil di Isi Saldo.
+ * saldo di sana wajib punya akun terdaftar. Tidak tampil di Isi Saldo, dan
+ * berhenti tampil untuk akun yang sudah pernah top up.
  */
 export function PopupPromo() {
   const pathname = usePathname();
   const [buka, setBuka] = useState(false);
+  // null = belum dicek; false = akun sudah pernah top up → popup berhenti.
+  const [boleh, setBoleh] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let batal = false;
+    try {
+      if (window.sessionStorage.getItem(KUNCI_TOPUP)) { setBoleh(false); return; }
+    } catch { /* abaikan */ }
+    fetch("/api/promo/popup", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => { if (!batal) setBoleh(j?.tampil !== false); })
+      .catch(() => { if (!batal) setBoleh(true); });
+    return () => { batal = true; };
+  }, []);
 
   useEffect(() => {
     setBuka(false);
+    if (!boleh) return;
     if (pathname?.startsWith("/isi-saldo")) return;
     const t = window.setTimeout(() => setBuka(true), 700);
     return () => window.clearTimeout(t);
-  }, [pathname]);
+  }, [pathname, boleh]);
 
   useEffect(() => {
     if (!buka) return;
