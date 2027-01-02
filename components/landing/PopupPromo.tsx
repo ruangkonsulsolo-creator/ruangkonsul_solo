@@ -7,28 +7,18 @@ import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
-const KUNCI = "rk_popup_bonus_saldo_v1";
-
 /**
- * Poster promo bonus saldo — tampil SEKALI saja, saat pengunjung pertama kali
- * membuka website (ditandai di localStorage). Klik poster → halaman Isi Saldo;
- * membeli saldo di sana wajib punya akun terdaftar.
+ * Poster promo bonus saldo — tampil setiap kali halaman publik dibuka
+ * (refresh maupun pindah menu). Klik poster → halaman Isi Saldo; membeli
+ * saldo di sana wajib punya akun terdaftar. Tidak tampil di Isi Saldo.
  */
 export function PopupPromo() {
   const pathname = usePathname();
-  const [buka, setBukaState] = useState(false);
-  // Ditandai "sudah dilihat" saat ditutup / diklik, bukan saat muncul —
-  // supaya popup yang tidak sempat dilihat (mis. di tab lain) tetap tampil.
-  const setBuka = (v: boolean) => {
-    if (!v) { try { window.localStorage.setItem(KUNCI, new Date().toISOString()); } catch { /* abaikan */ } }
-    setBukaState(v);
-  };
+  const [buka, setBuka] = useState(false);
 
   useEffect(() => {
+    setBuka(false);
     if (pathname?.startsWith("/isi-saldo")) return;
-    let sudah = true;
-    try { sudah = !!window.localStorage.getItem(KUNCI); } catch { sudah = true; }
-    if (sudah) return;
     const t = window.setTimeout(() => setBuka(true), 700);
     return () => window.clearTimeout(t);
   }, [pathname]);
