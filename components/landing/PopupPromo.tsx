@@ -16,17 +16,20 @@ const KUNCI = "rk_popup_bonus_saldo_v1";
  */
 export function PopupPromo() {
   const pathname = usePathname();
-  const [buka, setBuka] = useState(false);
+  const [buka, setBukaState] = useState(false);
+  // Ditandai "sudah dilihat" saat ditutup / diklik, bukan saat muncul —
+  // supaya popup yang tidak sempat dilihat (mis. di tab lain) tetap tampil.
+  const setBuka = (v: boolean) => {
+    if (!v) { try { window.localStorage.setItem(KUNCI, new Date().toISOString()); } catch { /* abaikan */ } }
+    setBukaState(v);
+  };
 
   useEffect(() => {
     if (pathname?.startsWith("/isi-saldo")) return;
     let sudah = true;
     try { sudah = !!window.localStorage.getItem(KUNCI); } catch { sudah = true; }
     if (sudah) return;
-    const t = window.setTimeout(() => {
-      setBuka(true);
-      try { window.localStorage.setItem(KUNCI, new Date().toISOString()); } catch { /* abaikan */ }
-    }, 700);
+    const t = window.setTimeout(() => setBuka(true), 700);
     return () => window.clearTimeout(t);
   }, [pathname]);
 
