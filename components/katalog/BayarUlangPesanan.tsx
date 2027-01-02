@@ -29,9 +29,9 @@ export function BayarUlangPesanan({
       onClick={async () => {
         setBusy(true);
         try {
-          await openSnap(snapToken);
           // Selalu cek ke server (popup bisa ditutup setelah membayar).
           const args = paymentId ? { paymentId } : { purpose, referenceId: pesananId };
+          await openSnap(snapToken, args);
           let st = await syncPaymentStatus(args);
           for (let i = 0; i < 3 && st === "pending"; i++) {
             await new Promise((r) => setTimeout(r, 2000));

@@ -229,14 +229,106 @@ async function openManual(orderId: string): Promise<SnapOutcome> {
   });
 }
 
-export async function openSnap(token: string): Promise<SnapOutcome> {
+export type PantauBayar = { paymentId: string } | { purpose: "order" | "produk" | "booking" | "saldo"; referenceId: string };
+
+export const isIpaymuUrl = (t: string) => /^https:\/\/([a-z0-9-]+\.)*ipaymu\.com\//.test(t);
+
+/**
+ * iPaymu (Redirect Payment): halaman bayar dibuka di TAB BARU, sementara tab
+ * website menampilkan panel tunggu yang mengecek status tiap 3 detik.
+ * Halaman sukses iPaymu sering tidak mengarahkan balik ke website, jadi
+ * website yang melanjutkan sendiri begitu pembayaran tercatat lunas.
+ */
+function openIpaymu(url: string, pantau?: PantauBayar): Promise<SnapOutcome> {
+  return new Promise<SnapOutcome>((resolve) => {
+    const el = (tag: string, cls = "", teks?: string) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (teks != null) e.textContent = teks;
+      return e;
+    };
+    let tab: Window | null = null;
+    try { tab = window.open(url, "_blank"); } catch { tab = null; }
+
+    const latar = el("div", "fixed inset-0 z-[9999] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4");
+    latar.setAttribute("role", "dialog");
+    latar.setAttribute("aria-modal", "true");
+    latar.setAttribute("aria-label", "Menunggu pembayaran");
+    const kotak = el("div", "w-full max-w-md rounded-t-2xl bg-white p-5 text-center shadow-xl sm:rounded-2xl");
+    latar.appendChild(kotak);
+
+    let timer: ReturnType<typeof setInterval> | null = null;
+    let beres = false;
+    const selesai = (h: SnapOutcome) => {
+      if (beres) return;
+      beres = true;
+      if (timer) clearInterval(timer);
+      document.removeEventListener("visibilitychange", cekSaatKembali);
+      window.removeEventListener("focus", cekSaatKembali);
+      latar.remove();
+      resolve(h);
+    };
+
+    kotak.appendChild(el("div", "mx-auto h-10 w-10 animate-spin rounded-full border-4 border-red-200 border-t-red-700"));
+    kotak.appendChild(el("h2", "mt-3 text-lg font-extrabold text-slate-900", "Selesaikan pembayaran"));
+    const info = el("p", "mt-1 text-sm text-slate-600", tab
+      ? "Halaman pembayaran iPaymu terbuka di tab baru. Setelah bayar, kembali ke tab ini — kamu akan diarahkan otomatis."
+      : "Klik tombol di bawah untuk membuka halaman pembayaran iPaymu. Setelah bayar, kembali ke tab ini.");
+    kotak.appendChild(info);
+    const status = el("p", "mt-3 text-xs font-semibold text-slate-500", pantau ? "Status pembayaran dicek otomatis…" : "");
+    kotak.appendChild(status);
+
+    const aksi = el("div", "mt-4 flex flex-col gap-2");
+    const buka = el("button", "rounded-lg bg-red-800 px-4 py-3 text-sm font-bold text-white hover:bg-red-900",
+      tab ? "Buka halaman pembayaran lagi" : "Buka halaman pembayaran") as HTMLButtonElement;
+    buka.type = "button";
+    buka.onclick = () => {
+      const w = window.open(url, "_blank");
+      if (!w) { window.location.assign(url); return; }
+      tab = w;
+      buka.textContent = "Buka halaman pembayaran lagi";
+    };
+    const sudah = el("button", "rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50",
+      "Saya sudah bayar") as HTMLButtonElement;
+    sudah.type = "button";
+    sudah.onclick = async () => {
+      if (!pantau) return selesai("pending");
+      sudah.disabled = true;
+      sudah.textContent = "Mengecek…";
+      const st = await syncPaymentStatus(pantau);
+      if (st === "paid") return selesai("success");
+      sudah.disabled = false;
+      sudah.textContent = "Saya sudah bayar";
+      status.textContent = "Pembayaran belum tercatat. Kalau sudah bayar, tunggu sebentar — dicek otomatis tiap 3 detik.";
+      status.className = "mt-3 text-xs font-semibold text-amber-700";
+    };
+    const nanti = el("button", "rounded-lg px-4 py-2 text-sm font-semibold text-slate-500 hover:text-slate-800", "Tutup, bayar nanti") as HTMLButtonElement;
+    nanti.type = "button";
+    nanti.onclick = () => selesai("closed");
+    aksi.appendChild(buka);
+    aksi.appendChild(sudah);
+    aksi.appendChild(nanti);
+    kotak.appendChild(aksi);
+    document.body.appendChild(latar);
+
+    const cek = async () => {
+      if (beres || !pantau) return;
+      const st = await syncPaymentStatus(pantau);
+      if (st === "paid") selesai("success");
+      else if (st && !["pending"].includes(st)) selesai("error");
+    };
+    function cekSaatKembali() { if (document.visibilityState === "visible") void cek(); }
+    if (pantau) {
+      timer = setInterval(() => { if (document.visibilityState === "visible") void cek(); }, 3000);
+      document.addEventListener("visibilitychange", cekSaatKembali);
+      window.addEventListener("focus", cekSaatKembali);
+    }
+  });
+}
+
+export async function openSnap(token: string, pantau?: PantauBayar): Promise<SnapOutcome> {
   if (token.startsWith("manual:")) return openManual(token.slice("manual:".length));
-  // iPaymu (Redirect Payment): token = URL halaman bayar. Pindah halaman;
-  // setelah bayar, iPaymu mengarahkan kembali ke finishPath.
-  if (/^https:\/\/([a-z0-9-]+\.)*ipaymu\.com\//.test(token)) {
-    window.location.assign(token);
-    return new Promise<SnapOutcome>(() => {});
-  }
+  if (isIpaymuUrl(token)) return openIpaymu(token, pantau);
   if (PAKAI_DUITKU) return openDuitku(token);
   await loadSnap();
   return new Promise<SnapOutcome>((resolve) => {
@@ -319,7 +411,7 @@ export function useSnapCheckout() {
   const pay = useCallback(async (token: string, paymentId?: string) => {
     setBusy(true);
     try {
-      const outcome = await openSnap(token);
+      const outcome = await openSnap(token, paymentId ? { paymentId } : undefined);
       let status: string | null = outcome === "success" ? "paid" : outcome === "pending" ? "pending" : null;
 
       if (paymentId && outcome !== "closed") {

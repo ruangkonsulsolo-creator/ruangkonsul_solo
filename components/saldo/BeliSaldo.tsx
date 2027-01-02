@@ -58,7 +58,8 @@ export function BeliSaldo({
       });
       const j = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        router.push(`/login?next=${encodeURIComponent(kembaliKe)}`);
+        // Top up wajib akun terdaftar → halaman daftar (ada tautan "Masuk" bila sudah punya akun).
+        router.push(`/daftar?next=${encodeURIComponent(kembaliKe)}`);
         return;
       }
       if (j.data?.sudah_lunas) {

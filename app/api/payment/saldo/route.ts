@@ -56,6 +56,16 @@ export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Paket tidak valid." }, { status: 422 });
 
+  // Top up dari halaman Isi Saldo (paket / nominal bebas) wajib akun terdaftar.
+  // Tamu tetap boleh membayar langsung kekurangan biaya cek naskah.
+  const topUp = !("nominal" in parsed.data) || !!parsed.data.kembali;
+  if (topUp) {
+    const { data: prof } = await createAdminClient().from("profiles").select("is_tamu").eq("id", user.id).maybeSingle();
+    if (user.is_anonymous || prof?.is_tamu) {
+      return NextResponse.json({ error: "Daftar akun dulu untuk top up saldo.", action: "daftar" }, { status: 401 });
+    }
+  }
+
   if (!(await rateLimit(`saldo:${user.id}`, 60, 6))) {
     return NextResponse.json({ error: "Terlalu banyak percobaan. Coba lagi sebentar." }, { status: 429 });
   }

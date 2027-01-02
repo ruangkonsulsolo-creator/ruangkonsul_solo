@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Toast, useToast } from "@/components/ui/toast";
 import { Eye, EyeOff, Mail, Lock, User, CheckCircle2 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import { safeRedirectPath } from "@/lib/utils/safe-redirect";
 
 export default function DaftarPage() {
   const supabase = createClient();
@@ -37,6 +38,19 @@ export default function DaftarPage() {
   const strengthLabel = ["", "Lemah", "Sedang", "Kuat"];
   const strengthColor = ["", "bg-red-400", "bg-amber-400", "bg-green-500"];
 
+  const [nextMasuk, setNextMasuk] = useState("");
+  useEffect(() => {
+    const n = new URLSearchParams(window.location.search).get("next");
+    const aman = safeRedirectPath(n);
+    if (n && aman !== "/dashboard") setNextMasuk(`?next=${encodeURIComponent(aman)}`);
+  }, []);
+
+  /** ?next= dari halaman asal (mis. Isi Saldo) → setelah daftar kembali ke sana. */
+  function tujuan() {
+    const n = safeRedirectPath(new URLSearchParams(window.location.search).get("next"));
+    return n && n !== "/dashboard" ? `?next=${encodeURIComponent(n)}` : "";
+  }
+
   async function handleDaftar(e: React.FormEvent) {
     e.preventDefault();
     if (password.length < 8) { showToast("Password minimal 8 karakter.", "error"); return; }
@@ -48,7 +62,7 @@ export default function DaftarPage() {
       email, password,
       options: {
         data: { full_name: fullName, referral_code_used: params.get("ref") ?? null },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: `${window.location.origin}/auth/callback${tujuan()}`,
       },
     });
 
@@ -65,7 +79,7 @@ export default function DaftarPage() {
     setGoogleLoading(true);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { redirectTo: `${window.location.origin}/auth/callback${tujuan()}` },
     });
     if (error) { showToast("Gagal daftar dengan Google.", "error"); setGoogleLoading(false); }
   }
@@ -99,7 +113,7 @@ export default function DaftarPage() {
           )}
           <p className="mt-1.5 text-sm text-muted-foreground">
             Sudah punya akun?{" "}
-            <Link href="/login" className="font-semibold text-[#8B0000] hover:text-brand-light">
+            <Link href={`/login${nextMasuk}`} className="font-semibold text-[#8B0000] hover:text-brand-light">
               Masuk di sini
             </Link>
           </p>

@@ -34,7 +34,7 @@ export function PaymentModal({
 
     (async () => {
       try {
-        const outcome = await openSnap(snapToken);
+        const outcome = await openSnap(snapToken, paymentId ? { paymentId } : undefined);
         if (outcome === "closed" || outcome === "error") {
           if (outcome === "error") onError?.("Pembayaran gagal. Silakan coba lagi.");
           onClose();

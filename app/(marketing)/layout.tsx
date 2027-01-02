@@ -1,4 +1,5 @@
 import { NotifTestimoni } from "@/components/landing/NotifTestimoni";
+import { PopupPromo } from "@/components/landing/PopupPromo";
 
 /**
  * Pembungkus semua halaman publik.
@@ -16,6 +17,7 @@ export default function MarketingLayout({
     <>
       {children}
       <NotifTestimoni />
+      <PopupPromo />
     </>
   );
 }
