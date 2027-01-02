@@ -14,7 +14,7 @@ export const KUNCI_TOPUP = "rk_sudah_topup";
  * Poster promo bonus saldo — tampil setiap kali halaman publik dibuka
  * (refresh maupun pindah menu). Klik poster → halaman Isi Saldo; membeli
  * saldo di sana wajib punya akun terdaftar. Tidak tampil di Isi Saldo, dan
- * berhenti tampil untuk akun yang sudah pernah top up.
+ * berhenti tampil begitu pengunjung sudah punya akun (login) atau top up.
  */
 export function PopupPromo() {
   const pathname = usePathname();
