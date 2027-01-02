@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 const KUNCI = "rk_popup_bonus_saldo_v1";
@@ -40,7 +41,9 @@ export function PopupPromo() {
 
   if (!buka) return null;
 
-  return (
+  // Portal ke <body>: pembungkus halaman yang memakai transform/animasi
+  // membuat "fixed" ikut tergulung, sehingga popup tidak di tengah layar.
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -85,6 +88,7 @@ export function PopupPromo() {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
